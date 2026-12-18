@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+# Built by scripts/build-shim.sh for the machine it runs on
+src/phosphor_doc_doc/engine/liblokshim.so
+# The engine is fetched by scripts/fetch_engine.py, never committed
+/engine/

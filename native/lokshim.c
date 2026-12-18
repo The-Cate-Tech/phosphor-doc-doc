@@ -1,0 +1,195 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Dennis Godowsky
+ *
+ * lokshim: a small flat C interface over LibreOfficeKit, so that Phosphor Doc Doc's
+ * Python code never has to know the layout of LibreOffice's C structs. It is compiled
+ * against the headers of the exact LibreOffice version that Doc Doc bundles
+ * (native/include/LibreOfficeKit, MPL-2.0), which is what keeps the two in step.
+ *
+ * Threading: LibreOffice calls back on its own thread. The shim does no work there;
+ * it copies each callback into a locked queue, and the user interface thread drains
+ * that queue on a timer. Python is therefore never entered from a foreign thread.
+ */
+#define LOK_USE_UNSTABLE_API
+#include <LibreOfficeKit/LibreOfficeKitInit.h>
+#include <LibreOfficeKit/LibreOfficeKit.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* LibreOfficeKitEnums.h cannot be included from C (its unstable-API part is C++), so the one
+ * value needed from it is repeated here. It is part of the engine's stable interface. */
+#define PDD_FEATURE_PART_IN_INVALIDATION (1ULL << 2)
+
+#define QUEUE_MAX 512
+#define PAYLOAD_MAX 512
+
+typedef struct { int type; char payload[PAYLOAD_MAX]; } Event;
+
+static LibreOfficeKit *g_office;
+static Event g_queue[QUEUE_MAX];
+static int g_count;
+static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void on_event(int type, const char *payload, void *data)
+{
+    (void)data;
+    pthread_mutex_lock(&g_lock);
+    if (g_count < QUEUE_MAX) {
+        g_queue[g_count].type = type;
+        snprintf(g_queue[g_count].payload, PAYLOAD_MAX, "%s", payload ? payload : "");
+        g_count++;
+    } else {
+        /* Queue full: collapse to one "repaint everything" so nothing is lost. */
+        g_count = 1;
+        g_queue[0].type = 0; /* LOK_CALLBACK_INVALIDATE_TILES */
+        snprintf(g_queue[0].payload, PAYLOAD_MAX, "EMPTY");
+    }
+    pthread_mutex_unlock(&g_lock);
+}
+
+/* Start the engine. install_path is LibreOffice's "program" directory; profile_url is a
+ * file:// URL of a private profile directory, so the user's own LibreOffice is untouched. */
+int pdd_init(const char *install_path, const char *profile_url)
+{
+    if (g_office) return 1;
+    g_office = lok_init_2(install_path, profile_url);
+    if (!g_office) return 0;
+    /* Report changed areas per document part. Without this the engine files its change
+     * reports under "all parts" but its record of what has been painted under part 0, the
+     * two never match, and it reports nothing: the page would never refresh as you type.
+     * (desktop/source/lib/init.cxx, CallbackFlushHandler::libreOfficeKitViewInvalidateTilesCallback) */
+    g_office->pClass->setOptionalFeatures(g_office, PDD_FEATURE_PART_IN_INVALIDATION);
+    return 1;
+}
+
+const char *pdd_error(void)
+{
+    static char buf[1024];
+    buf[0] = 0;
+    if (g_office) {
+        char *e = g_office->pClass->getError(g_office);
+        if (e) { snprintf(buf, sizeof buf, "%s", e); g_office->pClass->freeError(e); }
+    }
+    return buf;
+}
+
+void *pdd_load(const char *url)
+{
+    if (!g_office) return NULL;
+    LibreOfficeKitDocument *doc = g_office->pClass->documentLoad(g_office, url);
+    if (!doc) return NULL;
+    doc->pClass->initializeForRendering(doc, "{}");
+    doc->pClass->registerCallback(doc, on_event, NULL);
+    return doc;
+}
+
+void pdd_close(void *d)
+{
+    LibreOfficeKitDocument *doc = d;
+    if (doc) doc->pClass->destroy(doc);
+}
+
+void pdd_size(void *d, long *w, long *h)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->getDocumentSize(doc, w, h);
+}
+
+/* 0 = RGBA, 1 = BGRA (premultiplied), as LibreOffice reports it. */
+int pdd_tile_mode(void *d)
+{
+    LibreOfficeKitDocument *doc = d;
+    return doc->pClass->getTileMode(doc);
+}
+
+/* Paint the document rectangle (x, y, w, h in twips) into a px_w x px_h pixel buffer. */
+void pdd_paint(void *d, unsigned char *buf, int px_w, int px_h, int x, int y, int w, int h)
+{
+    LibreOfficeKitDocument *doc = d;
+    /* paintPartTile, not paintTile: only this call tells the engine which areas the
+     * interface is showing, and it only reports changes inside those areas. */
+    doc->pClass->paintPartTile(doc, buf, doc->pClass->getPart(doc), 0, px_w, px_h, x, y, w, h);
+}
+
+void pdd_key(void *d, int type, int char_code, int key_code)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->postKeyEvent(doc, type, char_code, key_code);
+}
+
+void pdd_mouse(void *d, int type, int x, int y, int count, int buttons, int modifier)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->postMouseEvent(doc, type, x, y, count, buttons, modifier);
+}
+
+void pdd_uno(void *d, const char *command, const char *args_json)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->postUnoCommand(doc, command, args_json, 0);
+}
+
+/* Returns a malloc'd JSON string, or NULL. Free with pdd_free. */
+char *pdd_values(void *d, const char *command)
+{
+    LibreOfficeKitDocument *doc = d;
+    return doc->pClass->getCommandValues(doc, command);
+}
+
+char *pdd_page_rects(void *d)
+{
+    LibreOfficeKitDocument *doc = d;
+    return doc->pClass->getPartPageRectangles(doc);
+}
+
+/* The current selection as the given MIME type ("text/plain;charset=utf-8", "text/html").
+ * Returns a malloc'd string, or NULL. Free with pdd_free. */
+char *pdd_selection(void *d, const char *mime)
+{
+    LibreOfficeKitDocument *doc = d;
+    char *used = NULL;
+    char *text = doc->pClass->getTextSelection(doc, mime, &used);
+    free(used);
+    return text;
+}
+
+int pdd_paste(void *d, const char *mime, const char *data, size_t size)
+{
+    LibreOfficeKitDocument *doc = d;
+    return doc->pClass->paste(doc, mime, data, size);
+}
+
+void pdd_free(char *p) { free(p); }
+
+int pdd_save_as(void *d, const char *url, const char *format, const char *options)
+{
+    LibreOfficeKitDocument *doc = d;
+    return doc->pClass->saveAs(doc, url, format, options);
+}
+
+void pdd_visible_area(void *d, int x, int y, int w, int h)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->setClientVisibleArea(doc, x, y, w, h);
+}
+
+/* Copy queued callbacks out as "type\tpayload\n" lines. Returns bytes written. */
+int pdd_drain(char *out, int out_size)
+{
+    int used = 0;
+    pthread_mutex_lock(&g_lock);
+    int i = 0;
+    for (; i < g_count; i++) {
+        int n = snprintf(out + used, out_size - used, "%d\t%s\n", g_queue[i].type, g_queue[i].payload);
+        if (n < 0 || n >= out_size - used) break;
+        used += n;
+    }
+    if (i < g_count) memmove(g_queue, g_queue + i, (size_t)(g_count - i) * sizeof(Event));
+    g_count -= i;
+    pthread_mutex_unlock(&g_lock);
+    if (used < out_size) out[used] = 0;
+    return used;
+}
+

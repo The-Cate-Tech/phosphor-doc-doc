@@ -1,0 +1,117 @@
+# Decisions, and why
+
+Newest decisions go at the bottom of each section. Each has a number so other documents can
+point at it. If you change one, say why here; do not delete the old reasoning.
+
+## Product
+
+- **D1. The word processor comes first.** Templates, screenplay tools and local AI are built
+  on top of a word processor that is already solid, never in place of it. Why: a screenplay
+  tool or an AI helper inside a word processor that loses formatting is worthless.
+- **D2. Opens like a traditional word processor.** One menu bar, one toolbar, the page, one
+  status line. Why: nobody should have to learn Doc Doc; the suite's look is the only thing
+  that should feel new.
+- **D3. The page sits a gentle step apart from the window; "Night sheet" is the default
+  view.** The window is the Phosphor Modern dark palette. The sheet is shown dark with light
+  text, lifted slightly above the window colour, matching the icon (a dark sheet with white
+  lines). Two other views are one click away: "Soft paper" (the true page under a warm tint)
+  and "True white" (the true page, untouched). Why: a white page in a dark window glares;
+  a black page in a dark window disappears. Cost, stated plainly: Night sheet is not what
+  will print. Photos in a document look wrong in it (their light and dark are flipped), so
+  True white exists for checking.
+- **D4. Views never change the file.** Night sheet and Soft paper are applied to pixels on
+  screen. Nothing about them is saved into the document. Why: a document must look the same
+  to whoever you send it to.
+- **D5. Default body font is Carlito, 11 pt.** Why: Carlito has the same letter widths as
+  Calibri, the font most .docx files use, so documents exchanged with Word users keep their
+  line and page breaks. Inter (the Phosphor Modern interface font) is in the font list for
+  anyone who wants it. *Open: Dennis has not confirmed this default; it was the
+  recommendation offered on 2026-12-18.*
+- **D6. Spelling is a dictionary, not a model.** Hunspell, inside the engine, on by default.
+  Why: a dictionary is instant, never invents a "correction", and works with no AI loaded.
+  The optional local model is for grammar, tone, ideas and feedback (planned, see ROADMAP).
+- **D7. Local AI is optional, loaded by the user, and absent until then.** The word processor
+  must be complete without it. Two ways to load a model are planned: a separate plug-in with
+  its own llama.cpp, or a running Phosphor. Why: no model is shipped, so nothing the user did
+  not choose runs on their machine.
+
+## Technology
+
+- **D8. The engine is LibreOffice, official and unmodified, through LibreOfficeKit.** Why:
+  "as solid as possible" and "opens formats back to 1995" cannot both be met by a new
+  engine; LibreOffice already does both. We use The Document Foundation's own build so that
+  its behaviour is exactly what LibreOffice users get, and so that we carry no engine
+  patches to maintain. Rejected: our own editor with LibreOffice only as a converter
+  (complex documents would lose formatting on every round trip), and an engine from scratch
+  (years of work for a worse result).
+- **D9. A small C shim sits between Python and the engine (`native/lokshim.c`).** Why: the
+  engine's interface is a C struct of function pointers whose layout changes between
+  versions. Compiling a shim against the headers of the exact version we bundle keeps the
+  two in step; Python then sees a few flat functions. Two things the shim does that are not
+  obvious, both found by testing against 26.2.7:
+  - It paints with `paintPartTile`, not `paintTile`. Only the former tells the engine which
+    areas are on screen, and the engine reports changes only inside those areas.
+  - It turns on "part in invalidation callback". Without it the engine files change reports
+    under "all parts" and its painted-area record under part 0, the two never match, and it
+    reports nothing: the page stays blank while you type. (LibreOffice 24.2 did not behave
+    this way; 26.2 does. `tests/test_window.py` checks that the page changes on screen.)
+- **D10. The interface is Python with PySide6 (Qt 6).** Why: it is what Phosphor, Phosphor
+  Photo and Phosphor Burn use, so the look, the build scripts and the know-how carry over.
+  LibreOffice has a ready-made GTK 3 widget for embedding; it does not help a Qt app, so
+  the page canvas (`ui/canvas.py`) is ours.
+- **D11. The engine is fetched, not committed, and pinned by SHA-256.** `scripts/fetch_engine.py`
+  downloads one named release, checks its hash, and unpacks only the modules Doc Doc uses.
+  Why: 210 MB of someone else's binaries do not belong in git, and a pinned hash means every
+  install and every package carries the same bytes.
+- **D12. The engine is pinned to LibreOffice 26.2.7, not the newest line.** On 2026-12-18 the
+  download server offered 25.8.7, 26.2.7 and 26.8.3. 26.2.7 is the most-patched release of a
+  line that has had seven fix releases; 26.8.3 has had three. Why: for a word processor,
+  fewer surprises beats newer features. Revisit when 26.8 reaches a comparable fix level.
+- **D13. The .deb set of the engine is used on every distro, Rocky included.** A .deb is an
+  `ar` archive around a tar, which Python's standard library unpacks without rpm2cpio, cpio
+  or dpkg. The files inside are the same as in the RPM set. Why: one code path, no extra
+  tools to ask users to install.
+- **D14. Modules left out of the engine:** online update, desktop integration (GNOME/KDE
+  plug-ins), Base and its database drivers, Impress, Calc, the Python bridge, the script
+  providers, extensions, help, gallery and templates. Why: Doc Doc does not use them, and
+  the update module in particular has no place in a program that promises no network use.
+  Calc is left out for now only because Doc Doc does not edit embedded spreadsheets yet;
+  the spreadsheet app will need it (see handoff/SPREADSHEET.md).
+- **D15. The engine gets a profile of its own** (`~/.config/phosphor-doc-doc/engine-profile`).
+  Why: a user's own LibreOffice settings, if they have LibreOffice, are never read or changed.
+- **D16. The app exits with `os._exit` after closing every document.** Why: the engine's own
+  exit handlers crash when it is hosted inside another process. The crash happens after
+  everything is saved and closed, but it would still leave a core dump and a scary message.
+  Leaving directly avoids it. Cost: Python exit handlers do not run, so nothing may rely on them.
+- **D17. Copy and paste.** The engine keeps its own rich clipboard; the desktop clipboard gets
+  plain text. Pasting what was just copied inside Doc Doc keeps its formatting; text copied
+  in another program arrives as plain text. Why: it is the smallest correct behaviour.
+  Rich paste from other programs is on the ROADMAP.
+- **D18. Icons are Phosphor Icons through QtAwesome,** as in Phosphor Photo. Every icon name
+  is checked by a test so a bad name cannot ship.
+
+## Packaging and distribution
+
+- **D19. Three packages: AppImage, tarball and Flatpak, published on GitHub releases, from a
+  new repository `The-Cate-Tech/phosphor-doc-doc`.** Each carries the engine, since RHEL 10
+  and Rocky 10 have none.
+- **D20. The Flatpak is built to Flathub's shape but not submitted** until every repository
+  in the suite is complete on GitHub (Dennis, 2026-12-18). Known obstacle: Flathub builds
+  from source, and LibreOffice is a very heavy source build; the route to check is
+  depending on or extending the existing LibreOffice Flatpak rather than rebuilding it.
+- **D21. Dennis pushes from his own terminal.** Work is handed over as a git bundle or a
+  source archive; releases are tagged only from the workstation.
+
+## Safety and privacy
+
+- **D22. No network code in Doc Doc, and the engine's update module is not installed.**
+  See PRIVACY.md for what has and has not been verified.
+- **D23. Saves go through the engine's own writer.** Export to PDF and "Save a copy" never
+  change which file the open document is.
+
+## Name and icon
+
+- **D24. The name is "Phosphor Doc Doc"** (Dennis, 2026-12-18, after three spellings). The
+  icon reads "Pd" on a dark ruled sheet, in the same stroked lettering as the other Phosphor
+  icons, with the suite's amber power light. "Pd" sits beside the terminal's "Pt".
+  At 48 px and below, the icon without ruled lines is used (`data/phosphor-doc-doc-small.svg`).

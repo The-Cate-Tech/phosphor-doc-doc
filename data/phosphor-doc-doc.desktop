@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Phosphor Doc Doc
+GenericName=Word processor
+Comment=Write documents, letters and screenplays
+Exec=phosphor-doc-doc %f
+Icon=phosphor-doc-doc
+Terminal=false
+Categories=Office;WordProcessor;
+MimeType=application/vnd.oasis.opendocument.text;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/msword;application/rtf;text/rtf;text/plain;application/vnd.wordperfect;application/vnd.ms-works;
+StartupWMClass=phosphor-doc-doc
+Keywords=word;document;writer;docx;odt;doc;rtf;letter;screenplay;

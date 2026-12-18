@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Phosphor Doc Doc</title>
+  <!-- Phosphor Doc Doc's icon: a Phosphor Modern dark sheet of paper with white ruled lines and a green-phosphor "Pd",
+       with the suite's amber power light. Lettering follows the other Phosphor icons.
+       Copyright (C) 2026 Dennis Godowsky. See TRADEMARKS.md.
+       Plain SVG (no filters, no patterns) so Qt, KDE, GNOME and browsers draw it alike. -->
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f27"/>
+      <stop offset="1" stop-color="#0d0f13"/>
+    </linearGradient>
+    <radialGradient id="led" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffb84a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffb84a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M66 24 H164 L204 64 V218 A14 14 0 0 1 190 232 H66 A14 14 0 0 1 52 218 V38 A14 14 0 0 1 66 24 Z" fill="url(#face)" stroke="#5a5243" stroke-opacity="0.7" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M164 24 V50 A14 14 0 0 0 178 64 H204 Z" fill="#2a303b" stroke="#5a5243" stroke-opacity="0.7" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.82" stroke-width="5" stroke-linecap="round">
+<path d="M74 62 H150"/>
+<path d="M74 82 H182"/>
+<path d="M74 102 H182"/>
+<path d="M74 122 H182"/>
+<path d="M74 142 H182"/>
+<path d="M74 162 H182"/>
+<path d="M74 182 H182"/>
+<path d="M74 202 H182"/>
+  </g>
+  <g transform="translate(128 130) scale(0.6) translate(-187 -118)" fill="none" stroke-linejoin="round" stroke-linecap="butt">
+<path d="M95 178 V72 H137 A32 32 0 0 1 137 136 H95 M279 58 V178 M279 130 A32 32 0 0 0 215 130 V146 A32 32 0 0 0 279 146" stroke="#33ff8a" stroke-width="52" stroke-opacity="0.06"/>
+<path d="M95 178 V72 H137 A32 32 0 0 1 137 136 H95 M279 58 V178 M279 130 A32 32 0 0 0 215 130 V146 A32 32 0 0 0 279 146" stroke="#33ff8a" stroke-width="44" stroke-opacity="0.09"/>
+<path d="M95 178 V72 H137 A32 32 0 0 1 137 136 H95 M279 58 V178 M279 130 A32 32 0 0 0 215 130 V146 A32 32 0 0 0 279 146" stroke="#33ff8a" stroke-width="37" stroke-opacity="0.14"/>
+<path d="M95 178 V72 H137 A32 32 0 0 1 137 136 H95 M279 58 V178 M279 130 A32 32 0 0 0 215 130 V146 A32 32 0 0 0 279 146" stroke="#33ff8a" stroke-width="28" stroke-opacity="1"/>
+<path d="M95 178 V72 H137 A32 32 0 0 1 137 136 H95 M279 58 V178 M279 130 A32 32 0 0 0 215 130 V146 A32 32 0 0 0 279 146" stroke="#b8f5c8" stroke-width="6" stroke-opacity="0.45"/>
+  </g>
+  <circle cx="186" cy="214" r="13" fill="url(#led)"/>
+  <circle cx="186" cy="214" r="5.5" fill="#ffb84a"/>
+  <circle cx="184.5" cy="212.5" r="1.8" fill="#fff3d6" fill-opacity="0.8"/>
+</svg>
