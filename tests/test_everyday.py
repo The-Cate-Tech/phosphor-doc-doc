@@ -98,6 +98,7 @@ def test_dialogs_still_open_after_other_documents(app, win, tmp_path):
     other = lok.Document(tmp_path / "x.odt")            # opened and closed beside the window's own
     pump(app, 0.2)
     other.close()
+    assert win.doc.save_as(tmp_path / "x.pdf", "pdf")     # this crashed the engine
     win.a_paragraph.trigger()
     wait_dialog(app, win).close()
     pump(app, 0.3)

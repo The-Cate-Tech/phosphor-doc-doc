@@ -242,6 +242,10 @@ class Document:
         if Document._current is not self:
             self._lib.pdd_set_view(self._doc, self._view)
             Document._current = self
+            # The keyboard focus may still belong to a window that is gone, and the engine's PDF
+            # writer follows it and crashes. Shift alone types nothing and brings it here.
+            for press in (KEY_DOWN, KEY_UP):
+                self._lib.pdd_key(self._doc, press, 0, 4096)
         return self._doc
 
     def close(self) -> None:
