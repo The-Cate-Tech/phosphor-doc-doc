@@ -93,6 +93,8 @@ def main(appdir: Path) -> int:
         freed += rm(sp / "numpy" / name)
     for f in list((py / "bin").glob("f2py*")) + list((py / "bin").glob("numpy-config*")):
         freed += rm(f)
+    # pypdfium2: its command-line tool.
+    freed += rm(sp / "pypdfium2_cli") + rm(py / "bin/pypdfium2")
     for d in list(py.rglob("__pycache__")):
         freed += rm(d)
 

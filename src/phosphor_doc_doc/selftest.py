@@ -59,6 +59,18 @@ def _checks(folder: Path):
         yield f".{ext} saves and reopens", ok and "Plain words. Bold words." in text
     pdf = folder / "c.pdf"
     yield "PDF export", win.doc.save_as(pdf, "pdf") and pdf.read_bytes()[:5] == b"%PDF-"
+    from .ui.windows import Preview
+
+    preview = Preview(str(pdf))
+    yield "print preview", preview.count == 1 and not preview.image(1, 200).isNull()
+    preview.close_file()
+    win.a_paragraph.trigger()
+    pump(1.5)
+    yield "dialogs open", bool(win.dialogs.open)
+    win.dialogs.close_all()
+    notices = Path(__file__).resolve().parents[5] / "licenses" / "README.txt"
+    if (notices.parent).is_dir():       # an installed copy, not a source checkout
+        yield "licence notices are ours", "inside Phosphor Doc-Docs" in notices.read_text()
 
 
 def run() -> int:
@@ -67,7 +79,7 @@ def run() -> int:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     failed = 0
     with tempfile.TemporaryDirectory(prefix="pdd-selftest-") as tmp:
-        os.environ["XDG_CONFIG_HOME"] = tmp
+        os.environ["XDG_CONFIG_HOME"] = os.environ["XDG_STATE_HOME"] = tmp
         print(f"Phosphor Doc-Docs {__version__} selftest")
         try:
             for name, ok in _checks(Path(tmp)):

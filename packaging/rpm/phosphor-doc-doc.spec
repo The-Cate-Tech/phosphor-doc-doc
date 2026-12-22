@@ -19,11 +19,11 @@
 %global __requires_exclude_from ^%{_libdir}/%{name}/.*$
 
 Name:           phosphor-doc-doc
-Version:        0.0.3
+Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Word processor with a clean dark look, powered by LibreOffice's engine
 # Doc-Docs is GPL-3.0-or-later. The rest are the bundled parts; every text is in the package.
-License:        GPL-3.0-or-later AND MPL-2.0 AND LGPL-3.0-only AND Python-2.0.1 AND BSD-3-Clause AND MIT AND Unicode-3.0 AND OFL-1.1
+License:        GPL-3.0-or-later AND MPL-2.0 AND LGPL-3.0-only AND Python-2.0.1 AND BSD-3-Clause AND MIT AND Unicode-3.0 AND OFL-1.1 AND Zlib AND FTL AND IJG AND Apache-2.0
 URL:            https://github.com/The-Cate-Tech/phosphor-doc-doc
 Source0:        %{url}/releases/download/v%{version}/%{name}-%{version}-vendored.tar
 
@@ -145,10 +145,13 @@ BuildRequires:  libxcb.so.1()(64bit)
 BuildRequires:  libz.so.1()(64bit)
 BuildRequires:  libzstd.so.1()(64bit)
 Requires:       hicolor-icon-theme
+# lp and lpstat, for printing. Not required: everything else works without a printer.
+Recommends:     cups-client
 
 Provides:       bundled(libreoffice) = 26.2.7
 Provides:       bundled(python3) = 3.12.16
 Provides:       bundled(qt6-qtbase) = 6.12.1
+Provides:       bundled(pdfium) = 161.0.8216
 
 %description
 Phosphor Doc-Docs is a word processor that opens like any traditional one, in a dark look that
@@ -156,7 +159,7 @@ is easy on the eyes. It opens and saves OpenDocument, Word (.docx and .doc), Ric
 text, and exports PDF. RHEL 10 and its rebuilds ship no office suite, so this package brings its
 own LibreOffice engine, official and unmodified, private to this program.
 
-No telemetry, no account, no update checks, no network code.
+No telemetry, no account, no update checks.
 
 %prep
 %autosetup
@@ -188,5 +191,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 %{_datadir}/icons/hicolor/*/apps/%{name}.*
 
 %changelog
+* Tue Dec 22 2026 Dennis Godowsky - 0.1.0-1
+- Everyday word processing: dialogs, find and replace, printing, tables, pictures, safety copies
+
 * Tue Dec 22 2026 Dennis Godowsky - 0.0.3-1
 - First package

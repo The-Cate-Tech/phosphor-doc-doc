@@ -273,6 +273,27 @@ def test_table_rows_merge_and_menu(app, win, tmp_path):
     assert not act["Insert Row Below"].isEnabled()
 
 
+def test_dragging_a_column_border(app, win, tmp_path):
+    win.insert_table(2, 3)
+    pump(app, 0.6)
+    c = win.canvas
+    entry = c._table["columns"]["entries"][0]
+    x = c._table["columns"]["tableOffset"] + entry["position"]
+    y = c._table["rows"]["tableOffset"] + 120
+    at = c._to_view((x, y, 0, 0)).topLeft().toPoint()
+    QTest.mousePress(c.viewport(), Qt.LeftButton, Qt.NoModifier, at)
+    assert c._border and c._border["kind"] == "column-middle"
+    QTest.mouseMove(c.viewport(), at - QPoint(96, 0))
+    QTest.mouseRelease(c.viewport(), Qt.LeftButton, Qt.NoModifier, at - QPoint(96, 0))
+    pump(app, 0.6)
+    width = lambda: [float(w) for w in re.findall(r'style:column-width="([\d.]+)in"', saved(win, tmp_path)[0])]
+    before = width()
+    assert len(set(before)) > 1 and abs(min(before) - 1.31) < 0.05       # one inch narrower
+    next(a for a in win._table_actions if a and a.text() == "Even Columns").trigger()
+    pump(app, 0.5)
+    assert len(set(width())) == 1
+
+
 def test_picture_insert_resize_and_wrap(app, win, tmp_path):
     from phosphor_doc_doc.ui.main_window import _args
 

@@ -79,7 +79,7 @@ ICU (Unicode-3.0), shipped inside the PySide6 wheel
   https://github.com/unicode-org/icu/releases
 CPython $PY_FULL and the libraries compiled into it: python-build-standalone $PBS_RELEASE
   https://github.com/astral-sh/python-build-standalone/releases/tag/$PBS_RELEASE
-numpy, QtAwesome, QtPy, packaging: the versions in packaging/bundle-requirements.txt
+numpy, QtAwesome, QtPy, packaging, pypdfium2 (with PDFium): the versions in packaging/bundle-requirements.txt
   https://pypi.org/
 
 Written offer: for three years from the date of this release, Dennis Godowsky will provide the

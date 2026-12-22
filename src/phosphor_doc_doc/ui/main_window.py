@@ -221,7 +221,9 @@ class MainWindow(QMainWindow):
             "Align Top": ".uno:CellVertTop", "Align Middle": ".uno:CellVertCenter", "Align Bottom": ".uno:CellVertBottom", "-5": None,
             "Repeat Heading Row": ".uno:HeadingRowsRepeat", "Table Properties…": ".uno:TableDialog",
         }
-        self._table_actions = [None if u is None else A(t, uno=u) for t, u in self._table_acts.items()]
+        whole = {".uno:DistributeColumns": ".uno:EntireRow", ".uno:DistributeRows": ".uno:EntireColumn", ".uno:SetOptimalColumnWidth": ".uno:EntireRow"}
+        self._table_actions = [None if u is None else A(t, slot=lambda _=False, u=u: self._even(whole[u], u)) if u in whole else A(t, uno=u)
+                               for t, u in self._table_acts.items()]
         self._picture_actions = [
             A("In Line with Text", uno=".uno:SetAnchorToChar"), None,
             A("Text Above and Below", uno=".uno:WrapOff"), A("Text on Both Sides", uno=".uno:WrapOn"),
@@ -526,6 +528,12 @@ class MainWindow(QMainWindow):
     def _blank_page(self) -> None:
         self._uno(".uno:InsertPagebreak")
         self._uno(".uno:InsertPagebreak")
+
+    def _even(self, select: str, command: str) -> None:
+        """These work on the selected cells; with none selected, on the whole width or height."""
+        if not self.canvas._selection:
+            self.doc.command(select)
+        self._uno(command)
 
     def insert_table(self, rows: int, cols: int) -> None:
         self._uno(".uno:InsertTable", _args(Columns=cols, Rows=rows))

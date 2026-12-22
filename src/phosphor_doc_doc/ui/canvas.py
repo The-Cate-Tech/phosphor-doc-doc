@@ -106,6 +106,8 @@ class Canvas(QAbstractScrollArea):
         self._selection: list[tuple[int, int, int, int]] = []
         self._graphic: tuple[int, int, int, int] | None = None     # the selected picture
         self._grab: dict | None = None         # a picture being moved or resized
+        self._table: dict | None = None        # where the current table's borders are
+        self._border: dict | None = None       # a border being dragged
         self.columns = 1                       # pages side by side
         self.fit: str | None = None            # "width", "page" or "many": follow the window's size
         self._places: list[tuple[tuple[int, int, int, int], QPoint]] = []
@@ -116,7 +118,7 @@ class Canvas(QAbstractScrollArea):
         self._set_scale()
         self.setFocusPolicy(Qt.StrongFocus)
         self.setAttribute(Qt.WA_InputMethodEnabled, True)
-        self.viewport().setMouseTracking(False)
+        self.viewport().setMouseTracking(True)     # the pointer changes over table borders
         self.viewport().setCursor(Qt.IBeamCursor)
         self._pump = QTimer(self, interval=15, timeout=self._drain)
         self._blink = QTimer(self, interval=530, timeout=self._toggle_cursor)
@@ -130,7 +132,7 @@ class Canvas(QAbstractScrollArea):
         self._menu_at = None
         self._menu_wait.stop()
         self._selection = []
-        self._graphic = self._grab = None
+        self._graphic = self._grab = self._table = self._border = None
         self._pages = doc.page_rects() if doc else []
         self._layout()
         if doc:
@@ -280,6 +282,13 @@ class Canvas(QAbstractScrollArea):
                 self._grab = None
                 dirty = True
                 self.engine_event.emit(kind, payload)
+            elif kind == lok.TABLE_SELECTED:
+                try:
+                    self._table = json.loads(payload) if payload.strip().startswith("{") else None
+                    if not (self._table and self._table.get("columns")):
+                        self._table = None
+                except ValueError:
+                    self._table = None
             elif kind == lok.DOCUMENT_SIZE_CHANGED:
                 self._pages = self.doc.page_rects()
                 self._layout()
@@ -386,6 +395,13 @@ class Canvas(QAbstractScrollArea):
         p.setPen(QPen(QColor(theme.PAGE_EDGE), 1))
         for i in near:
             p.drawRect(views[i].adjusted(-0.5, -0.5, 0.5, 0.5))
+        if self._border:
+            b = self._border
+            p.setPen(QPen(QColor(theme.ACCENT), 1.5))
+            if b["upright"]:
+                p.drawLine(QPointF(b["now"], b["box"].top()), QPointF(b["now"], b["box"].bottom()))
+            else:
+                p.drawLine(QPointF(b["box"].left(), b["now"]), QPointF(b["box"].right(), b["now"]))
         if self._graphic:
             box = self._grab["now"] if self._grab else self._to_view(self._graphic)
             p.setPen(QPen(QColor(theme.ACCENT), 1.4))
@@ -407,6 +423,37 @@ class Canvas(QAbstractScrollArea):
         super().resizeEvent(event)
 
     def scrollContentsBy(self, dx: int, dy: int) -> None:
+        self.viewport().update()
+
+    # ---- table borders --------------------------------------------------------------
+
+    def _border_at(self, pos: QPointF) -> dict | None:
+        """The column or row border under the pointer, as the engine wants it named."""
+        if not self._table:
+            return None
+        cols, rows = self._table["columns"], self._table.get("rows") or {}
+        x0, y0 = cols.get("tableOffset", 0), rows.get("tableOffset", 0)
+        box = self._to_view((x0 + cols["left"], y0 + rows.get("left", 0), cols["right"] - cols["left"], rows.get("right", 0) - rows.get("left", 0)))
+        if not box.adjusted(-4, -4, 4, 4).contains(pos):
+            return None
+        for i, e in enumerate(cols.get("entries", [])):
+            if not e.get("hidden") and abs(box.left() + (e["position"] - cols["left"]) * self.scale - pos.x()) <= 3:
+                return {"kind": "column-middle", "index": i, "upright": True, "box": box, "from": pos.x(), "now": pos.x()}
+        if abs(box.right() - pos.x()) <= 3:
+            return {"kind": "column-right", "index": 0, "upright": True, "box": box, "from": pos.x(), "now": pos.x()}
+        for i, e in enumerate(rows.get("entries", [])):
+            if not e.get("hidden") and abs(box.top() + (e["position"] - rows.get("left", 0)) * self.scale - pos.y()) <= 2:
+                return {"kind": "row-middle", "index": i, "upright": False, "box": box, "from": pos.y(), "now": pos.y()}
+        return None
+
+    def _drop_border(self) -> None:
+        b, self._border = self._border, None
+        offset = round((b["now"] - b["from"]) / self.scale)
+        if abs(offset) > 20:
+            self.doc.command(".uno:TableChangeCurrentBorderPosition", json.dumps({
+                "BorderType": {"type": "string", "value": b["kind"]},
+                "Index": {"type": "uint16", "value": str(b["index"])},
+                "Offset": {"type": "int32", "value": str(offset)}}))
         self.viewport().update()
 
     # ---- input ----------------------------------------------------------------------
@@ -468,6 +515,10 @@ class Canvas(QAbstractScrollArea):
         self.setFocus()
         if self._graphic and event.button() == Qt.LeftButton and self._grab_picture(event.position()):
             return
+        if event.button() == Qt.LeftButton:
+            self._border = self._border_at(event.position())
+            if self._border:
+                return
         x, y = self._to_twips(event.position().toPoint())
         button = 1 if event.button() == Qt.LeftButton else 4 if event.button() == Qt.RightButton else 2
         self.doc.mouse(lok.MOUSE_DOWN, x, y, 1, button, self._mods(event))
@@ -517,6 +568,14 @@ class Canvas(QAbstractScrollArea):
             self._drag_picture(event.position(), bool(event.modifiers() & Qt.ShiftModifier))
             self.viewport().update()
             return
+        if self._border:
+            self._border["now"] = event.position().x() if self._border["upright"] else event.position().y()
+            self.viewport().update()
+            return
+        if not event.buttons():
+            over = self._border_at(event.position()) if self.doc else None
+            self.viewport().setCursor(Qt.IBeamCursor if not over else Qt.SplitHCursor if over["upright"] else Qt.SplitVCursor)
+            return
         if self.doc and self._dragging:
             x, y = self._to_twips(event.position().toPoint())
             self.doc.mouse(lok.MOUSE_MOVE, x, y, 1, 1, self._mods(event))
@@ -531,6 +590,8 @@ class Canvas(QAbstractScrollArea):
                 self.doc.graphic(1, *self._to_twips(g["to"].toPoint()))
             self.viewport().update()
             return
+        if self._border:
+            return self._drop_border()
         x, y = self._to_twips(event.position().toPoint())
         button = 1 if event.button() == Qt.LeftButton else 4 if event.button() == Qt.RightButton else 2
         self.doc.mouse(lok.MOUSE_UP, x, y, 1, button, self._mods(event))
