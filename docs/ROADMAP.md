@@ -9,14 +9,14 @@ screenplay tools, templates and the local model. Numbers like (#65) point at tha
 Releases are in the order people need them, and no dates are promised. A release is finished when
 its list works, not when a day arrives.
 
-## 0.0.3: installable (built, not yet released)
+## 0.0.3: installable (released 2026-12-22 as a pre-release)
 
 - One RPM for EL 10 and Fedora, and one AppImage, each complete in itself.
 - `phosphor-doc-doc --selftest` proves an installed copy works.
 - The plan: this file, CAPABILITIES.md, decisions D27 to D35.
 
-Left before publishing: build both on Petra with the suite's release script, then go through
-[TESTING.md](TESTING.md) on a real GNOME desktop.
+Still to do: go through [TESTING.md](TESTING.md) on a real GNOME desktop with SELinux enforcing.
+It stays marked as a pre-release until that is done.
 
 ## 0.1 Everyday: write, format and print a normal document
 

@@ -179,3 +179,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   Flathub still holds when its turn comes.
 - **D35. Testing covers Rocky 10 and Fedora only, for now** (Dennis, 2026-12-22). Why: effort goes
   to the systems that matter most first. Debian, Arch and KDE are not claimed to work.
+- **D36. One exception to D21: 0.0.3 was built and published from Claude's workspace, not from
+  Petra** (Dennis, 2026-12-22, "this once"). It was built in clean Rocky 10 containers, the RPM with
+  the network off. Why it is written down: anyone checking a release should know where it was made.
+  The rule is unchanged; the next release comes from Petra.

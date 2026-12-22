@@ -46,7 +46,7 @@ What Doc-Docs adds is everything around the engine:
 
 ## Install
 
-**RHEL 10, Rocky 10, AlmaLinux 10, Fedora.** One command, once the 0.0.3 release is published:
+**RHEL 10, Rocky 10, AlmaLinux 10, Fedora.** One command:
 
     sudo dnf install https://github.com/The-Cate-Tech/phosphor-doc-doc/releases/download/v0.0.3/phosphor-doc-doc-0.0.3-1.el10.x86_64.rpm
 
