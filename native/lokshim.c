@@ -20,9 +20,12 @@
 
 /* LibreOfficeKitEnums.h cannot be included from C (its unstable-API part is C++), so the one
  * value needed from it is repeated here. It is part of the engine's stable interface. */
+#define PDD_FEATURE_DOCUMENT_PASSWORD    (1ULL << 0)
 #define PDD_FEATURE_PART_IN_INVALIDATION (1ULL << 2)
+#define PDD_CALLBACK_DOCUMENT_PASSWORD           20
+#define PDD_CALLBACK_DOCUMENT_PASSWORD_TO_MODIFY 21
 
-#define QUEUE_MAX 512
+#define QUEUE_MAX 8192
 
 typedef struct { int type; char *payload; } Event;   /* payload is malloc'd, or NULL */
 
@@ -41,6 +44,28 @@ static char *one_line(const char *s)
         if (*c == '\n' || *c == '\r') *c = ' ';
     return copy;
 }
+
+/* Passwords. While a protected file loads, the engine asks for its password through the office
+ * callback and waits. The answer has to be given from inside that callback, so the caller hands
+ * the password over first (pdd_load) and asks afterwards whether one was wanted
+ * (pdd_password_state): 0 not asked, 1 needed or wrong, 2 opened read-only because only the
+ * password to change the file is missing. */
+static const char *g_password;
+static int g_password_tries;
+static int g_password_state;
+
+static void on_office_event(int type, const char *payload, void *data)
+{
+    (void)data;
+    if (type != PDD_CALLBACK_DOCUMENT_PASSWORD && type != PDD_CALLBACK_DOCUMENT_PASSWORD_TO_MODIFY)
+        return;
+    const char *answer = (g_password && g_password_tries++ == 0) ? g_password : NULL;
+    if (!answer) g_password_state = type == PDD_CALLBACK_DOCUMENT_PASSWORD ? 1 : 2;
+    /* A second question means the first answer was wrong; NULL gives up and ends the load. */
+    g_office->pClass->setDocumentPassword(g_office, payload, answer);
+}
+
+int pdd_password_state(void) { return g_password_state; }
 
 static void on_event(int type, const char *payload, void *data)
 {
@@ -70,7 +95,8 @@ int pdd_init(const char *install_path, const char *profile_url)
      * reports under "all parts" but its record of what has been painted under part 0, the
      * two never match, and it reports nothing: the page would never refresh as you type.
      * (desktop/source/lib/init.cxx, CallbackFlushHandler::libreOfficeKitViewInvalidateTilesCallback) */
-    g_office->pClass->setOptionalFeatures(g_office, PDD_FEATURE_PART_IN_INVALIDATION);
+    g_office->pClass->setOptionalFeatures(g_office, PDD_FEATURE_PART_IN_INVALIDATION | PDD_FEATURE_DOCUMENT_PASSWORD);
+    g_office->pClass->registerCallback(g_office, on_office_event, NULL);
     return 1;
 }
 
@@ -85,10 +111,12 @@ const char *pdd_error(void)
     return buf;
 }
 
-void *pdd_load(const char *url)
+void *pdd_load(const char *url, const char *options, const char *password)
 {
     if (!g_office) return NULL;
-    LibreOfficeKitDocument *doc = g_office->pClass->documentLoad(g_office, url);
+    g_password = password; g_password_tries = 0; g_password_state = 0;
+    LibreOfficeKitDocument *doc = g_office->pClass->documentLoadWithOptions(g_office, url, options);
+    g_password = NULL;
     if (!doc) return NULL;
     doc->pClass->initializeForRendering(doc, "{}");
     doc->pClass->registerCallback(doc, on_event, NULL);
@@ -169,6 +197,20 @@ int pdd_paste(void *d, const char *mime, const char *data, size_t size)
 {
     LibreOfficeKitDocument *doc = d;
     return doc->pClass->paste(doc, mime, data, size);
+}
+
+/* Answer a dialog the engine described (see ui/dialogs.py). args is a flat JSON object. */
+void pdd_dialog(void *d, unsigned long long window, const char *args)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->sendDialogEvent(doc, window, args);
+}
+
+/* Drag a handle of the selected picture or shape: type 0 press, 1 release, 2... see setGraphicSelection. */
+void pdd_graphic(void *d, int type, int x, int y)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->setGraphicSelection(doc, type, x, y);
 }
 
 void pdd_free(char *p) { free(p); }

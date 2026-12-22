@@ -26,11 +26,13 @@ def main() -> int:
         from .selftest import run
 
         return run()
+    from PySide6.QtCore import QTimer
     from PySide6.QtGui import QFontDatabase
     from PySide6.QtWidgets import QApplication
 
     from .engine import lok
-    from .ui import theme
+    from . import settings
+    from .ui import dialogs, theme
     from .ui.main_window import APP_NAME, MainWindow
 
     app = QApplication(sys.argv)
@@ -40,12 +42,15 @@ def main() -> int:
     for folder in (lok.FONT_DIR, lok.engine_fonts()):
         for font in sorted(folder.glob("*.[to]tf")):
             QFontDatabase.addApplicationFont(str(font))
-    app.setStyleSheet(theme.stylesheet())
+    app.setStyleSheet(theme.stylesheet() + dialogs.style())
+    chosen = settings.load()
+    lok.start(author=chosen["author"], spelling=chosen["spelling"])
     window = MainWindow()
     paths = [a for a in sys.argv[1:] if not a.startswith("-")]
     if paths:
         window.open_path(paths[0])
     window.show()
+    QTimer.singleShot(0, window.offer_recovery)
     return app.exec()
 
 

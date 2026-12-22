@@ -11,9 +11,12 @@ sees a Document with plain Python methods and never a C pointer.
 from __future__ import annotations
 
 import ctypes
+import json
 import os
+import re
 import tempfile
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 # LibreOfficeKit event types (LibreOfficeKitEnums.h)
 INVALIDATE_TILES = 0
@@ -22,6 +25,16 @@ TEXT_SELECTION = 2
 CURSOR_VISIBLE = 5
 STATE_CHANGED = 8
 DOCUMENT_SIZE_CHANGED = 13
+GRAPHIC_SELECTION = 6
+SEARCH_NOT_FOUND = 12
+SEARCH_RESULT = 15
+COMMAND_RESULT = 16
+HYPERLINK_CLICKED = 7
+ERROR = 22
+WINDOW = 36
+CONTEXT_CHANGED = 39
+TABLE_SELECTED = 44
+JSDIALOG = 46
 CONTEXT_MENU = 23
 
 KEY_DOWN, KEY_UP = 0, 1
@@ -67,6 +80,10 @@ def find_engine() -> str:
     raise EngineError("No LibreOffice engine found. Set PDD_ENGINE to its 'program' directory.")
 
 
+class PasswordNeeded(EngineError):
+    """The file is encrypted and the password was missing or wrong."""
+
+
 _lib = None
 
 
@@ -78,7 +95,10 @@ def _shim() -> ctypes.CDLL:
     vp, cp, ci = ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int
     lib.pdd_init.argtypes, lib.pdd_init.restype = [cp, cp], ci
     lib.pdd_error.restype = cp
-    lib.pdd_load.argtypes, lib.pdd_load.restype = [cp], vp
+    lib.pdd_load.argtypes, lib.pdd_load.restype = [cp, cp, cp], vp
+    lib.pdd_password_state.restype = ci
+    lib.pdd_dialog.argtypes = [vp, ctypes.c_ulonglong, cp]
+    lib.pdd_graphic.argtypes = [vp, ci, ci, ci]
     lib.pdd_close.argtypes = [vp]
     lib.pdd_size.argtypes = [vp, ctypes.POINTER(ctypes.c_long), ctypes.POINTER(ctypes.c_long)]
     lib.pdd_tile_mode.argtypes, lib.pdd_tile_mode.restype = [vp], ci
@@ -123,7 +143,39 @@ def _fontconfig(config_dir: Path) -> str:
     return str(conf)
 
 
-def start(profile_dir: str | None = None) -> None:
+# Settings written into the engine's own profile at every start, so that a document, or pasted
+# text, can never make the engine go online or run a macro. (path, name, value)
+_SAFE = [
+    ("org.openoffice.Office.Common/Security/Scripting", "BlockUntrustedRefererLinks", "true"),
+    ("org.openoffice.Office.Common/Security/Scripting", "DisableActiveContent", "true"),
+    ("org.openoffice.Office.Common/Security/Scripting", "DisableMacrosExecution", "true"),
+    ("org.openoffice.Office.Common/Security/Scripting", "DisablePythonRuntime", "true"),
+    ("org.openoffice.Office.Common/Security/Scripting", "MacroSecurityLevel", "3"),
+    ("org.openoffice.Office.Writer/Content/Update", "Link", "2"),
+]
+_XCU_HEAD = ('<?xml version="1.0" encoding="UTF-8"?>\n<oor:items xmlns:oor="http://openoffice.org/2001/registry" '
+             'xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n')
+
+
+def _write_profile(profile_dir: str, author: str, spelling: bool) -> None:
+    """Put our settings into the profile's registry file, keeping whatever else is in it."""
+    path = Path(profile_dir, "user", "registrymodifications.xcu")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    ours = [*_SAFE, ("org.openoffice.UserProfile/Data", "givenname", author),
+            ("org.openoffice.Office.Linguistic/SpellChecking", "IsSpellAuto", str(spelling).lower())]
+    lines = [f'<item oor:path="/{p}"><prop oor:name="{n}" oor:op="fuse"><value>{escape(v)}</value></prop></item>' for p, n, v in ours]
+    try:
+        old = path.read_text(encoding="utf-8")
+    except OSError:
+        old = ""
+    if "<oor:items" not in old or "</oor:items>" not in old:
+        old = _XCU_HEAD + "</oor:items>"
+    for p, n, _ in ours:
+        old = re.sub(rf'<item oor:path="/{re.escape(p)}"><prop oor:name="{n}"[^>]*>.*?</prop></item>\n?', "", old, flags=re.S)
+    path.write_text(old.replace("</oor:items>", "\n".join(lines) + "\n</oor:items>"), encoding="utf-8")
+
+
+def start(profile_dir: str | None = None, author: str = "", spelling: bool = True) -> None:
     """Start the engine once per process, with a profile of Doc-Docs' own."""
     global _started
     if _started:
@@ -132,6 +184,7 @@ def start(profile_dir: str | None = None) -> None:
         base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
         profile_dir = str(Path(base, "phosphor-doc-doc", "engine-profile"))
     Path(profile_dir).mkdir(parents=True, exist_ok=True)
+    _write_profile(profile_dir, author, spelling)
     # Spelling runs in the engine (Hunspell); it only loads the languages named here.
     os.environ.setdefault("LOK_ALLOWLIST_LANGUAGES", "en-US en-GB")
     os.environ["FONTCONFIG_FILE"] = _fontconfig(Path(profile_dir).parent)
@@ -144,15 +197,20 @@ def start(profile_dir: str | None = None) -> None:
 class Document:
     """One open document."""
 
-    def __init__(self, path: str | os.PathLike):
+    def __init__(self, path: str | os.PathLike, password: str | None = None, options: str | None = None):
         start()
         self._lib = _shim()
         self.path = Path(path).resolve()
-        self._doc = self._lib.pdd_load(self.path.as_uri().encode())
+        self._doc = self._lib.pdd_load(
+            self.path.as_uri().encode(), (options or "").encode(), password.encode() if password else None)
+        state = self._lib.pdd_password_state()
+        self.read_only = bool(self._doc) and state == 2
+        if not self._doc and state:
+            raise PasswordNeeded(f"{self.path.name} is protected by a password.")
         if not self._doc:
             raise EngineError(f"Could not open {self.path.name}: {self._lib.pdd_error().decode()}")
         self.bgra = self._lib.pdd_tile_mode(self._doc) == 1
-        self._drain_buf = ctypes.create_string_buffer(1 << 18)
+        self._drain_buf = ctypes.create_string_buffer(1 << 22)
 
     @classmethod
     def new(cls) -> "Document":
@@ -205,6 +263,13 @@ class Document:
         """Run a LibreOffice command such as '.uno:Bold'."""
         self._lib.pdd_uno(self._doc, name.encode(), args_json.encode() if args_json else None)
 
+    def dialog(self, window: str, args: dict) -> None:
+        """Answer a dialog the engine described. Every value is sent as text, as it expects."""
+        self._lib.pdd_dialog(self._doc, int(window), json.dumps({k: str(v) for k, v in args.items()}).encode())
+
+    def graphic(self, kind: int, x: int, y: int) -> None:
+        self._lib.pdd_graphic(self._doc, kind, x, y)
+
     def _take(self, ptr) -> str:
         if not ptr:
             return ""
@@ -218,8 +283,8 @@ class Document:
     def selection(self, mime: str = "text/plain;charset=utf-8") -> str:
         return self._take(self._lib.pdd_selection(self._doc, mime.encode()))
 
-    def paste(self, text: str, mime: str = "text/plain;charset=utf-8") -> bool:
-        data = text.encode()
+    def paste(self, text: str | bytes, mime: str = "text/plain;charset=utf-8") -> bool:
+        data = text.encode() if isinstance(text, str) else text
         return bool(self._lib.pdd_paste(self._doc, mime.encode(), data, len(data)))
 
     def page_rects(self) -> list[tuple[int, int, int, int]]:
@@ -234,15 +299,16 @@ class Document:
     def set_visible_area(self, x: int, y: int, w: int, h: int) -> None:
         self._lib.pdd_visible_area(self._doc, x, y, w, h)
 
-    def save_as(self, path: str | os.PathLike, fmt: str | None = None, take_ownership: bool = False) -> bool:
+    def save_as(self, path: str | os.PathLike, fmt: str | None = None, take_ownership: bool = False,
+                options: dict | None = None) -> bool:
         """Write the document. With take_ownership the document becomes that file (Save);
         without, a copy is written and the document stays what it was (Export)."""
         target = Path(path).resolve()
         ext = (fmt or target.suffix.lstrip(".")).lower()
         if ext not in SAVE_FILTERS:
             raise EngineError(f"Doc-Docs cannot save as .{ext}")
-        options = b"TakeOwnership" if take_ownership else None
-        return bool(self._lib.pdd_save_as(self._doc, target.as_uri().encode(), SAVE_FILTERS[ext].encode(), options))
+        opts = b"TakeOwnership" if take_ownership else json.dumps(options).encode() if options else None
+        return bool(self._lib.pdd_save_as(self._doc, target.as_uri().encode(), SAVE_FILTERS[ext].encode(), opts))
 
     def events(self) -> list[tuple[int, str]]:
         """Engine events queued since the last call, as (type, payload)."""

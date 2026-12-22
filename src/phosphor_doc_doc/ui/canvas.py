@@ -17,16 +17,20 @@ from collections import OrderedDict
 
 import numpy as np
 
-from PySide6.QtCore import QPoint, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QBuffer, QMimeData, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QContextMenuEvent, QGuiApplication, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QAbstractScrollArea, QMenu
 
+from .. import pasting
 from ..engine import lok
 from . import theme
 
 TILE = 256          # logical pixels per tile side
 CACHE_TILES = 160   # about 40 MB at 1x
 MARGIN = 28         # dark space around the pages, logical pixels
+GAP = 18            # between pages shown side by side
+HANDLE = 8          # the squares on a selected picture
+MARKER = "application/x-phosphor-doc-docs"   # on the clipboard: this text came from here
 
 SHIFT, CTRL, ALT = 4096, 8192, 16384
 
@@ -85,6 +89,10 @@ def _spelling(payload: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]
 class Canvas(QAbstractScrollArea):
     state_changed = Signal(str, str)   # ".uno:Bold", "true"
     modified = Signal()
+    dialog_message = Signal(str)       # a dialog the engine described (ui/dialogs.py)
+    engine_event = Signal(int, str)    # search results, tables, context and the rest
+    picture_opened = Signal()          # a picture was double-clicked
+    menu_extra = None                  # set by the window: more entries for the right-click menu
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -96,6 +104,12 @@ class Canvas(QAbstractScrollArea):
         self._cursor: tuple[int, int, int, int] | None = None
         self._cursor_on = True
         self._selection: list[tuple[int, int, int, int]] = []
+        self._graphic: tuple[int, int, int, int] | None = None     # the selected picture
+        self._grab: dict | None = None         # a picture being moved or resized
+        self.columns = 1                       # pages side by side
+        self.fit: str | None = None            # "width", "page" or "many": follow the window's size
+        self._places: list[tuple[tuple[int, int, int, int], QPoint]] = []
+        self._full_w = 0
         self._dragging = False
         self._menu_at: QPoint | None = None    # a right-click waiting for the engine's answer
         self._menu_wait = QTimer(self, interval=300, singleShot=True, timeout=self._show_menu)
@@ -116,6 +130,7 @@ class Canvas(QAbstractScrollArea):
         self._menu_at = None
         self._menu_wait.stop()
         self._selection = []
+        self._graphic = self._grab = None
         self._pages = doc.page_rects() if doc else []
         self._layout()
         if doc:
@@ -126,8 +141,9 @@ class Canvas(QAbstractScrollArea):
             self._blink.stop()
         self.viewport().update()
 
-    def set_zoom(self, zoom: float) -> None:
-        zoom = max(0.3, min(4.0, zoom))
+    def set_zoom(self, zoom: float, fit: str | None = None) -> None:
+        self.fit = fit
+        zoom = max(0.1, min(4.0, zoom))
         if abs(zoom - self.zoom) < 1e-3:
             return
         centre = (self.verticalScrollBar().value() + self.viewport().height() / 2) / self.scale
@@ -148,31 +164,86 @@ class Canvas(QAbstractScrollArea):
         self._tile_twips = max(1, round(TILE * 1440 / (96 * self.zoom)))
         self.scale = TILE / self._tile_twips     # logical pixels per twip
 
+    def fit_to(self, how: str) -> None:
+        """Page width, one whole page, or several pages at once."""
+        if not self._places:
+            return
+        self.columns = 1
+        page = self._pages[0] if self._pages else (0, 0, *self.doc.size())
+        w, h = page[2] * 96 / 1440, page[3] * 96 / 1440
+        room = self.viewport().width() - 2 * MARGIN
+        zoom = room / w
+        if how != "width":
+            zoom = min(zoom, (self.viewport().height() - 2 * MARGIN) / h)
+        if how == "many":
+            zoom = max(0.18, min(zoom, 0.45))
+            self.columns = max(1, int((room + GAP) // (w * zoom + GAP)))
+        self._tiles.clear()
+        self.set_zoom(zoom, how)
+        self._layout()
+        if self._cursor:
+            self._keep_visible(self._cursor)
+        self.viewport().update()
+
     def _layout(self) -> None:
+        """Where each page sits, in logical pixels from the top-left of everything."""
         if not self.doc:
+            self._places = []
             return
         w, h = self.doc.size()
+        pages = self._pages or [(0, 0, w, h)]
+        self._places = []
+        if self.columns == 1:
+            self._places = [(r, QPoint(MARGIN + round(r[0] * self.scale), MARGIN + round(r[1] * self.scale))) for r in pages]
+        else:
+            y = MARGIN
+            for i in range(0, len(pages), self.columns):
+                x = MARGIN
+                for r in pages[i:i + self.columns]:
+                    self._places.append((r, QPoint(x, y)))
+                    x += round(r[2] * self.scale) + GAP
+                y += round(max(r[3] for r in pages[i:i + self.columns]) * self.scale) + GAP
+        full_w = max(at.x() + int(r[2] * self.scale) for r, at in self._places) + MARGIN
+        full_h = max(at.y() + int(r[3] * self.scale) for r, at in self._places) + MARGIN
         vw, vh = self.viewport().width(), self.viewport().height()
-        full_w, full_h = int(w * self.scale) + 2 * MARGIN, int(h * self.scale) + 2 * MARGIN
+        self._full_w = full_w
         self.horizontalScrollBar().setRange(0, max(0, full_w - vw))
         self.horizontalScrollBar().setPageStep(vw)
         self.verticalScrollBar().setRange(0, max(0, full_h - vh))
         self.verticalScrollBar().setPageStep(vh)
         self.verticalScrollBar().setSingleStep(40)
-        self._full_w = full_w
 
-    def _origin(self) -> QPoint:
-        """Viewport position of the document's top-left corner."""
-        vw = self.viewport().width()
-        x = MARGIN + max(0, (vw - self._full_w) // 2) - self.horizontalScrollBar().value()
-        return QPoint(x, MARGIN - self.verticalScrollBar().value())
+    def _shift(self) -> QPoint:
+        x = max(0, (self.viewport().width() - self._full_w) // 2) - self.horizontalScrollBar().value()
+        return QPoint(x, -self.verticalScrollBar().value())
+
+    def _origin(self, place: int = 0) -> QPoint:
+        """Viewport position the document's own (0, 0) would have, going by one page's place."""
+        if not self._places:
+            return QPoint(MARGIN, MARGIN)
+        r, at = self._places[place]
+        return at + self._shift() - QPoint(round(r[0] * self.scale), round(r[1] * self.scale))
+
+    def _page_view(self, place: int) -> QRectF:
+        r, at = self._places[place]
+        return QRectF(QPointF(at + self._shift()), QRectF(0, 0, r[2] * self.scale, r[3] * self.scale).size())
 
     def _to_twips(self, pos: QPoint) -> tuple[int, int]:
-        o = self._origin()
+        def distance(i):
+            v = self._page_view(i)
+            dx = max(v.left() - pos.x(), 0, pos.x() - v.right())
+            dy = max(v.top() - pos.y(), 0, pos.y() - v.bottom())
+            return dx + dy
+        o = self._origin(min(range(len(self._places)), key=distance) if self._places else 0)
         return int((pos.x() - o.x()) / self.scale), int((pos.y() - o.y()) / self.scale)
 
     def _to_view(self, r: tuple[int, int, int, int]) -> QRectF:
-        o = self._origin()
+        middle, place = r[1] + r[3] / 2, 0
+        if self.columns > 1:
+            for i, (page, _) in enumerate(self._places):
+                if page[1] <= middle:
+                    place = i
+        o = self._origin(place)
         return QRectF(o.x() + r[0] * self.scale, o.y() + r[1] * self.scale, r[2] * self.scale, r[3] * self.scale)
 
     # ---- engine events --------------------------------------------------------------
@@ -203,16 +274,26 @@ class Canvas(QAbstractScrollArea):
                 nums = _ints(payload)
                 self._selection = [tuple(nums[i:i + 4]) for i in range(0, len(nums) - 3, 4)]
                 dirty = True
+            elif kind == lok.GRAPHIC_SELECTION:
+                nums = _ints(payload.partition("{")[0])
+                self._graphic = tuple(nums[:4]) if len(nums) >= 4 else None
+                self._grab = None
+                dirty = True
+                self.engine_event.emit(kind, payload)
             elif kind == lok.DOCUMENT_SIZE_CHANGED:
                 self._pages = self.doc.page_rects()
                 self._layout()
                 dirty = True
+            elif kind == lok.JSDIALOG:
+                self.dialog_message.emit(payload)
             elif kind == lok.CONTEXT_MENU:
                 menu = payload
             elif kind == lok.STATE_CHANGED:
                 name, sep, value = payload.partition("=")
                 if sep:
                     self.state_changed.emit(name, value)
+            else:
+                self.engine_event.emit(kind, payload)
         if dirty:
             self.viewport().update()
         if menu is not None and self._menu_at is not None:
@@ -266,22 +347,26 @@ class Canvas(QAbstractScrollArea):
         if not self.doc:
             return
         mode = theme.PAGE_MODES[self.page_mode]
-        o = self._origin()
-        pages = [self._to_view(r) for r in self._pages] or [self._to_view((0, 0, *self.doc.size()))]
-        clip = QPainterPath()
-        for r in pages:
-            if r.intersects(QRectF(event.rect())):
-                clip.addRect(r)
-        if clip.isEmpty():
+        views = [self._page_view(i) for i in range(len(self._places))]
+        near = [i for i, v in enumerate(views) if v.intersects(QRectF(event.rect()))]
+        if not near:
             return
+        clip = QPainterPath()
+        for i in near:
+            clip.addRect(views[i])
         p.save()
         p.setClipPath(clip)
+        for i in near:
+            o, area = self._origin(i), views[i].toAlignedRect() & event.rect()
+            if self.columns > 1:
+                p.save()
+                p.setClipRect(views[i])
+            for j in range(max(0, (area.top() - o.y()) // TILE), (area.bottom() - o.y()) // TILE + 1):
+                for k in range(max(0, (area.left() - o.x()) // TILE), (area.right() - o.x()) // TILE + 1):
+                    p.drawImage(QPoint(o.x() + k * TILE, o.y() + j * TILE), self._tile(k, j))
+            if self.columns > 1:
+                p.restore()
         area = event.rect()
-        i0, i1 = max(0, (area.left() - o.x()) // TILE), (area.right() - o.x()) // TILE
-        j0, j1 = max(0, (area.top() - o.y()) // TILE), (area.bottom() - o.y()) // TILE
-        for j in range(j0, j1 + 1):
-            for i in range(i0, i1 + 1):
-                p.drawImage(QPoint(o.x() + i * TILE, o.y() + j * TILE), self._tile(i, j))
         if mode["tint"]:
             p.setCompositionMode(QPainter.CompositionMode_Multiply)
             p.fillRect(area, QColor(mode["tint"]))
@@ -299,11 +384,26 @@ class Canvas(QAbstractScrollArea):
             p.fillRect(QRectF(c.x(), c.y(), max(1.5, c.width()), c.height()), QColor(mode["ink"]))
         p.restore()
         p.setPen(QPen(QColor(theme.PAGE_EDGE), 1))
-        for r in pages:
-            p.drawRect(r.adjusted(-0.5, -0.5, 0.5, 0.5))
+        for i in near:
+            p.drawRect(views[i].adjusted(-0.5, -0.5, 0.5, 0.5))
+        if self._graphic:
+            box = self._grab["now"] if self._grab else self._to_view(self._graphic)
+            p.setPen(QPen(QColor(theme.ACCENT), 1.4))
+            p.drawRect(box)
+            p.setBrush(QColor(theme.ACCENT))
+            for h in self._handles(box):
+                p.drawRect(h)
+
+    def _handles(self, box: QRectF) -> list[QRectF]:
+        xs, ys = (box.left(), box.center().x(), box.right()), (box.top(), box.center().y(), box.bottom())
+        points = [(xs[i], ys[j]) for j in range(3) for i in range(3) if (i, j) != (1, 1)]
+        return [QRectF(x - HANDLE / 2, y - HANDLE / 2, HANDLE, HANDLE) for x, y in points]
 
     def resizeEvent(self, event) -> None:
         self._layout()
+        if self.fit:
+            self.fit_to(self.fit)
+            self.zoom_changed()
         super().resizeEvent(event)
 
     def scrollContentsBy(self, dx: int, dy: int) -> None:
@@ -335,6 +435,8 @@ class Canvas(QAbstractScrollArea):
                 return self.paste_plain() if mods & SHIFT else self.paste()
             if key == Qt.Key_Insert:
                 return self.copy()
+            if key in (Qt.Key_PageUp, Qt.Key_PageDown):
+                return self.doc.command(".uno:GoToStartOfNextPage" if key == Qt.Key_PageDown else ".uno:GoToStartOfPrevPage")
         if mods == SHIFT and key == Qt.Key_Insert:
             return self.paste()
         if mods == SHIFT and key == Qt.Key_Delete:
@@ -364,6 +466,8 @@ class Canvas(QAbstractScrollArea):
         if not self.doc:
             return
         self.setFocus()
+        if self._graphic and event.button() == Qt.LeftButton and self._grab_picture(event.position()):
+            return
         x, y = self._to_twips(event.position().toPoint())
         button = 1 if event.button() == Qt.LeftButton else 4 if event.button() == Qt.RightButton else 2
         self.doc.mouse(lok.MOUSE_DOWN, x, y, 1, button, self._mods(event))
@@ -372,17 +476,60 @@ class Canvas(QAbstractScrollArea):
     def mouseDoubleClickEvent(self, event) -> None:
         if not self.doc:
             return
+        if self._graphic and self._to_view(self._graphic).contains(event.position()):
+            self._grab = None
+            self.picture_opened.emit()
+            return
         x, y = self._to_twips(event.position().toPoint())
         self.doc.mouse(lok.MOUSE_DOWN, x, y, 2, 1, self._mods(event))
         self.doc.mouse(lok.MOUSE_UP, x, y, 2, 1, self._mods(event))
 
+    def _grab_picture(self, at: QPointF) -> bool:
+        box = self._to_view(self._graphic)
+        reach = 4
+        for i, h in enumerate(self._handles(box)):
+            if h.adjusted(-reach, -reach, reach, reach).contains(at):
+                self._grab = {"handle": i, "from": h.center(), "press": at, "box": box, "now": QRectF(box), "to": h.center()}
+                return True
+        if box.contains(at):
+            self._grab = {"handle": None, "from": at, "press": at, "box": box, "now": QRectF(box), "to": at}
+            return True
+        return False
+
+    def _drag_picture(self, at: QPointF, free: bool) -> None:
+        g, box = self._grab, self._grab["box"]
+        d = at - g["press"]
+        if g["handle"] is None:
+            g["now"], g["to"] = box.translated(d), g["from"] + d
+            return
+        i = g["handle"] if g["handle"] < 4 else g["handle"] + 1    # 3 x 3 without the middle
+        col, row = i % 3 - 1, i // 3 - 1
+        w, h = max(8.0, box.width() + col * d.x()), max(8.0, box.height() + row * d.y())
+        if col and row and not free:            # a corner keeps the picture's shape; Shift frees it
+            k = max(w / box.width(), h / box.height())
+            w, h = box.width() * k, box.height() * k
+        now = QRectF(box.left() if col >= 0 else box.right() - w, box.top() if row >= 0 else box.bottom() - h, w, h)
+        g["now"] = now
+        g["to"] = QPointF((now.left(), now.center().x(), now.right())[col + 1], (now.top(), now.center().y(), now.bottom())[row + 1])
+
     def mouseMoveEvent(self, event) -> None:
+        if self._grab:
+            self._drag_picture(event.position(), bool(event.modifiers() & Qt.ShiftModifier))
+            self.viewport().update()
+            return
         if self.doc and self._dragging:
             x, y = self._to_twips(event.position().toPoint())
             self.doc.mouse(lok.MOUSE_MOVE, x, y, 1, 1, self._mods(event))
 
     def mouseReleaseEvent(self, event) -> None:
         if not self.doc:
+            return
+        if self._grab:
+            g, self._grab = self._grab, None
+            if (g["to"] - g["from"]).manhattanLength() > 2:
+                self.doc.graphic(0, *self._to_twips(g["from"].toPoint()))
+                self.doc.graphic(1, *self._to_twips(g["to"].toPoint()))
+            self.viewport().update()
             return
         x, y = self._to_twips(event.position().toPoint())
         button = 1 if event.button() == Qt.LeftButton else 4 if event.button() == Qt.RightButton else 2
@@ -452,7 +599,9 @@ class Canvas(QAbstractScrollArea):
             spelling(actions, False)
             menu.addSeparator()
         selected = bool(self._selection)
-        can_paste = bool(QGuiApplication.clipboard().text())
+        held = QGuiApplication.clipboard().mimeData()
+        can_paste = bool(held and (held.hasText() or held.hasHtml() or held.hasImage()))
+        selected = selected or bool(self._graphic)
         for text, slot, enabled in (
             ("Cut\tCtrl+X", self.cut, selected),
             ("Copy\tCtrl+C", self.copy, selected),
@@ -468,30 +617,46 @@ class Canvas(QAbstractScrollArea):
             a = menu.addAction(text)
             a.setEnabled(enabled)
             a.triggered.connect(lambda _=False, s=slot: s())
+        if self.menu_extra:
+            self.menu_extra(menu)
         return menu
 
     # ---- clipboard ------------------------------------------------------------------
 
-    # The engine keeps its own rich clipboard; the desktop's gets the plain text. Pasting
-    # what was just copied here therefore keeps its formatting, and anything copied in
-    # another program arrives as plain text. (Rich paste from other programs: ROADMAP.)
+    # Copying puts three forms on the desktop's clipboard (formatted text, RTF, plain text), so
+    # other programs get what they can use, plus a marker. Pasting something that carries the
+    # current marker uses the engine's own copy, which keeps everything, pictures included.
 
-    _copied = None
+    _copies = 0
+
+    def _stamp(self) -> bytes:
+        return f"{id(self)}-{self._copies}".encode()
 
     def copy(self) -> None:
         text = self.doc.selection() if self.doc else ""
+        if not self.doc or not (text or self._graphic):
+            return
+        data = QMimeData()
         if text:
-            self.doc.command(".uno:Copy")
-            QGuiApplication.clipboard().setText(text)
-            self._copied = text
+            for mime in ("text/html", "text/rtf"):
+                rich = self.doc.selection(mime)
+                if rich and mime == "text/html":
+                    data.setHtml(rich)
+                elif rich:
+                    data.setData(mime, rich.encode())
+            data.setText(text)
+        self.doc.command(".uno:Copy")
+        self._copies += 1
+        data.setData(MARKER, self._stamp())
+        QGuiApplication.clipboard().setMimeData(data)
 
     def cut(self) -> None:
-        if self.doc and self.doc.selection():
+        if self.doc and (self._graphic or self.doc.selection()):
             self.copy()
             self.delete_selection()
 
     def delete_selection(self) -> None:
-        if self.doc and self.doc.selection():
+        if self.doc and (self._graphic or self.doc.selection()):
             self.doc.key(0, 1286)
 
     def select_all(self) -> None:
@@ -504,10 +669,31 @@ class Canvas(QAbstractScrollArea):
             self.doc.paste(text)
 
     def paste(self) -> None:
-        text = QGuiApplication.clipboard().text()
-        if not self.doc or not text:
+        """Keep the look the text had where it was copied."""
+        data = QGuiApplication.clipboard().mimeData()
+        if not self.doc or not data:
             return
-        if text == self._copied:
+        if data.hasFormat(MARKER) and bytes(data.data(MARKER)) == self._stamp():
             self.doc.command(".uno:Paste")
+        elif data.hasHtml() and data.html().strip():
+            self.doc.paste(pasting.clean(data.html()), "text/html")
+        elif data.hasImage():
+            self._paste_image(data)
         else:
-            self.doc.paste(text)
+            self.paste_plain()
+
+    def paste_matching(self) -> None:
+        """Keep headings, lists, links, bold and italic; take this document's font and colours."""
+        data = QGuiApplication.clipboard().mimeData()
+        if self.doc and data and data.hasHtml() and data.html().strip():
+            self.doc.paste(pasting.clean(data.html(), match=True), "text/html")
+        else:
+            self.paste_plain()
+
+    def _paste_image(self, data) -> None:
+        image = QImage(data.imageData())
+        if not image.isNull():
+            buf = QBuffer()
+            buf.open(QBuffer.WriteOnly)
+            image.save(buf, "PNG")
+            self.doc.paste(bytes(buf.data()), "image/png")

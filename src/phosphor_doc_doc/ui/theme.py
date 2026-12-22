@@ -9,6 +9,8 @@ above the dark interface instead of glaring white.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 FONT = '"Inter", "Noto Sans", "Cantarell", "DejaVu Sans", sans-serif'
 
 PANEL_BG = "#0d0f13"
@@ -44,6 +46,10 @@ DEFAULT_PAGE_MODE = "night"
 PAGE_EDGE = "#2f3541"
 
 
+_CHEVRON = (Path(__file__).resolve().parent.parent / "assets" / "chevron.svg").as_posix()
+_CHEVRON_UP = _CHEVRON.replace("chevron.svg", "chevron-up.svg")
+
+
 def stylesheet() -> str:
     return f"""
 * {{ font-family: {FONT}; font-size: 12px; }}
@@ -72,8 +78,12 @@ QPushButton:pressed, QPushButton:checked {{ background: {SELECT_BG}; border-colo
 QPushButton:disabled {{ color: {DISABLED}; border-color: {PANEL_EDGE}; }}
 
 QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit {{ background: {INPUT_BG}; border: 1px solid {BTN_EDGE}; border-radius: 5px; padding: 4px 8px; color: {HOVER_FG}; selection-background-color: {SELECT_BG}; }}
+QSpinBox::up-button, QSpinBox::down-button {{ background: transparent; border: none; width: 18px; }}
+QSpinBox::up-arrow {{ image: url({_CHEVRON_UP}); width: 9px; height: 9px; }}
+QSpinBox::down-arrow {{ image: url({_CHEVRON}); width: 9px; height: 9px; }}
 QComboBox:hover, QLineEdit:focus {{ border-color: {ACCENT}; }}
 QComboBox::drop-down {{ border: none; width: 18px; }}
+QComboBox::down-arrow {{ image: url({_CHEVRON}); width: 10px; height: 10px; }}
 QComboBox QAbstractItemView {{ background: {PANEL_FACE}; border: 1px solid {PANEL_EDGE}; selection-background-color: {SELECT_BG}; outline: 0; }}
 
 QSlider::groove:horizontal {{ height: 3px; background: {PANEL_EDGE}; border-radius: 1px; }}
@@ -89,6 +99,7 @@ QScrollBar:horizontal {{ background: {PANEL_BG}; height: 9px; margin: 0; }}
 QScrollBar::handle:horizontal {{ background: {PANEL_EDGE}; min-width: 24px; border-radius: 4px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
 
+QRadioButton, QCheckBox {{ spacing: 7px; }}
 QStatusBar {{ background: {STATUS_BG}; color: {DIM}; border-top: 1px solid {PANEL_EDGE}; }}
 QStatusBar::item {{ border: none; }}
 QStatusBar QLabel {{ color: {DIM}; background: transparent; padding: 0 6px; }}

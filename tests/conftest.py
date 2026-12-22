@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 # A throwaway profile, so tests never touch the real one.
 os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp(prefix="pdd-test-config-")
+os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp(prefix="pdd-test-state-")
 
 
 _status = 0
