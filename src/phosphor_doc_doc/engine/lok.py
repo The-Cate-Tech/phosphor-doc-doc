@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Dennis Godowsky
 """The document engine: LibreOffice, driven through LibreOfficeKit.
 
-Doc Doc does not lay out or convert documents itself. LibreOffice's engine does both, and
+Doc-Docs does not lay out or convert documents itself. LibreOffice's engine does both, and
 this module is the only place that talks to it, through the small C shim in
 native/lokshim.c. Everything above this module (the canvas, the window, screenplay mode)
 sees a Document with plain Python methods and never a C pointer.
@@ -22,11 +22,12 @@ TEXT_SELECTION = 2
 CURSOR_VISIBLE = 5
 STATE_CHANGED = 8
 DOCUMENT_SIZE_CHANGED = 13
+CONTEXT_MENU = 23
 
 KEY_DOWN, KEY_UP = 0, 1
 MOUSE_DOWN, MOUSE_UP, MOUSE_MOVE = 0, 1, 2
 
-# Where a LibreOffice "program" directory may be: Doc Doc's own engine first (put there by
+# Where a LibreOffice "program" directory may be: Doc-Docs' own engine first (put there by
 # scripts/fetch_engine.py), then a system LibreOffice for development.
 _CANDIDATES = (
     str(Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "phosphor-doc-doc/engine/program"),
@@ -52,7 +53,7 @@ class EngineError(RuntimeError):
 
 
 def find_engine() -> str:
-    """The LibreOffice program directory Doc Doc will use.
+    """The LibreOffice program directory Doc-Docs will use.
 
     PDD_ENGINE wins (the AppImage, tarball and Flatpak set it to their bundled copy);
     otherwise the system's LibreOffice is used, which is how a development checkout runs.
@@ -108,7 +109,7 @@ def engine_fonts() -> Path:
 
 
 def _fontconfig(config_dir: Path) -> str:
-    """A fontconfig file that adds Doc Doc's bundled fonts to the system's.
+    """A fontconfig file that adds Doc-Docs' bundled fonts to the system's.
 
     The engine finds fonts through fontconfig, so this is how the bundled metric-compatible
     fonts reach it on a machine that doesn't have them installed.
@@ -123,7 +124,7 @@ def _fontconfig(config_dir: Path) -> str:
 
 
 def start(profile_dir: str | None = None) -> None:
-    """Start the engine once per process, with a profile of Doc Doc's own."""
+    """Start the engine once per process, with a profile of Doc-Docs' own."""
     global _started
     if _started:
         return
@@ -239,7 +240,7 @@ class Document:
         target = Path(path).resolve()
         ext = (fmt or target.suffix.lstrip(".")).lower()
         if ext not in SAVE_FILTERS:
-            raise EngineError(f"Doc Doc cannot save as .{ext}")
+            raise EngineError(f"Doc-Docs cannot save as .{ext}")
         options = b"TakeOwnership" if take_ownership else None
         return bool(self._lib.pdd_save_as(self._doc, target.as_uri().encode(), SAVE_FILTERS[ext].encode(), options))
 

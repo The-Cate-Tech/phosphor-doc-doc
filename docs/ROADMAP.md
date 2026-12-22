@@ -7,7 +7,12 @@
 - Per-user installer from source; engine fetch with pinned checksum.
 - Icon, licence set, decision log, 19 automated tests.
 
-## Known limits in 0.0.1
+## Done (0.0.2, 2026-12-22)
+
+- Right-click menu with cut, copy, paste, spelling suggestions and "Add to Dictionary".
+- Cut, Copy and Paste on the toolbar, with every usual shortcut.
+
+## Known limits in 0.0.2
 
 Stated so nobody finds them by surprise.
 
@@ -16,7 +21,6 @@ Stated so nobody finds them by surprise.
 - No tables, images, headers/footers, page setup, find and replace, or printing in the
   interface yet. The engine does all of them; the controls are not built. Documents that
   contain them display and save correctly.
-- No right-click menu, so no spelling suggestions yet (misspellings are underlined).
 - No dialogs from the engine: anything that would open a LibreOffice dialog does nothing.
 - Copy and paste from other programs is plain text (DECISIONS D17).
 - One document per window, one window per process.
@@ -32,12 +36,11 @@ In order. Each lands with tests.
 
 1. Run on Rocky 10; fix whatever a real desktop shows.
 2. Find and replace; print; page setup (size, margins, orientation).
-3. Right-click menu with spelling suggestions; "add to dictionary".
-4. Tables, images, headers and footers, page numbers, page breaks.
-5. Rich copy and paste with other programs.
-6. Recent files; autosave and crash recovery; several windows.
-7. Real-file testing of the legacy formats (FORMATS.md).
-8. Measure network silence under a monitor (PRIVACY.md).
+3. Tables, images, headers and footers, page numbers, page breaks.
+4. Rich copy and paste with other programs.
+5. Recent files; autosave and crash recovery; several windows.
+6. Real-file testing of the legacy formats (FORMATS.md).
+7. Measure network silence under a monitor (PRIVACY.md).
 
 ## Then: packages (D19, D20)
 

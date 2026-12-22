@@ -1,14 +1,16 @@
-# Phosphor Doc Doc
+# Phosphor Doc-Docs
 
 A word processor for the Phosphor suite, by Dennis Godowsky (Cate-Tech). It opens like any
 traditional word processor, in the Phosphor Modern dark look, with the page you write on set
 a gentle step apart from the window so it is easy on the eyes.
 
-**Status: pre-alpha (0.0.1).** The foundation works and is tested: open, type, format, spell
-check, save and export. Templates, the screenplay tools and the optional local AI are not
+**Status: pre-alpha (0.0.2).** The foundation works and is tested: open, type, format, copy
+and paste, spell check with suggestions, save and export. Templates, the screenplay tools and the optional local AI are not
 built yet. See [docs/ROADMAP.md](docs/ROADMAP.md) for what is done and what is next.
 
-![Phosphor Doc Doc with the Night sheet](docs/img/night-sheet.png)
+![Phosphor Doc-Docs with the Night sheet](docs/img/night-sheet.png)
+
+![The right-click menu with spelling suggestions](docs/img/right-click.png)
 
 ## What it is
 
@@ -19,21 +21,21 @@ built yet. See [docs/ROADMAP.md](docs/ROADMAP.md) for what is done and what is n
   older formats such as WordPerfect and Microsoft Works through the engine's import filters
   (see the honest list in [docs/FORMATS.md](docs/FORMATS.md)).
 - **Built for RHEL, Rocky and Fedora, tested on Rocky Linux 10.** RHEL 10 and Rocky 10 no
-  longer ship an office suite, so Doc Doc brings its own engine. Debian and Arch are targets.
+  longer ship an office suite, so Doc-Docs brings its own engine. Debian and Arch are targets.
 - **No telemetry. No network code. No update checks.** See [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Free software, GPL-3.0-or-later.**
 
 ## What makes it different
 
-Doc Doc does not reinvent document layout. Its engine is **LibreOffice**, official and
+Doc-Docs does not reinvent document layout. Its engine is **LibreOffice**, official and
 unmodified, which is why a 1997 Word file and a modern .docx both open correctly on day one.
-What Doc Doc adds is everything around the engine:
+What Doc-Docs adds is everything around the engine:
 
 - A clean, single-toolbar Qt interface in the Phosphor Modern look, in place of
   LibreOffice's own.
 - **Night sheet:** the page shown dark with light text while colours keep their hue. It is a
   view only; the file is never changed, and "True white" shows exactly what will print.
-- An engine that is private to Doc Doc: its own profile folder, no system-wide install, and
+- An engine that is private to Doc-Docs: its own profile folder, no system-wide install, and
   the update-check module left out entirely.
 - Planned: a template manager, a guided screenplay mode that teaches the format as you
   write, and an optional local AI plug-in that only exists if you load a model yourself.

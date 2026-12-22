@@ -25,7 +25,7 @@ def _wait(doc, seconds=0.6):
 
 @pytest.fixture(scope="module")
 def seed(tmp_path_factory):
-    """One document saved in every format Doc Doc writes, made by the engine itself."""
+    """One document saved in every format Doc-Docs writes, made by the engine itself."""
     folder = tmp_path_factory.mktemp("seed")
     doc = lok.Document.new()
     doc.type_text("Seed paragraph.")

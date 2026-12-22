@@ -12,13 +12,14 @@ interface can look like Phosphor while the engine underneath stays LibreOffice.
 
 from __future__ import annotations
 
+import json
 from collections import OrderedDict
 
 import numpy as np
 
 from PySide6.QtCore import QPoint, QRect, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QAbstractScrollArea
+from PySide6.QtGui import QColor, QContextMenuEvent, QGuiApplication, QImage, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QAbstractScrollArea, QMenu
 
 from ..engine import lok
 from . import theme
@@ -60,6 +61,27 @@ def _ints(payload: str) -> list[int]:
     return out
 
 
+def _spelling(payload: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """(suggestions, other spelling actions) from the engine's right-click menu.
+
+    Each is (text, command). The engine's full menu is long and mostly opens LibreOffice
+    dialogs, which Doc-Docs does not show, so only the spelling entries are taken from it.
+    """
+    try:
+        items = json.loads(payload).get("menu", [])
+    except (ValueError, AttributeError):
+        return [], []
+    suggestions, actions = [], []
+    for item in items:
+        command = item.get("command", "")
+        text = item.get("text", "").replace("~", "")
+        if command.startswith(".uno:SpellCheckApplySuggestion"):
+            suggestions.append((text, command))
+        elif command.startswith((".uno:SpellCheckIgnoreAll", ".uno:AddToWordbook")):
+            actions.append((text, command))
+    return suggestions[:6], actions
+
+
 class Canvas(QAbstractScrollArea):
     state_changed = Signal(str, str)   # ".uno:Bold", "true"
     modified = Signal()
@@ -75,6 +97,8 @@ class Canvas(QAbstractScrollArea):
         self._cursor_on = True
         self._selection: list[tuple[int, int, int, int]] = []
         self._dragging = False
+        self._menu_at: QPoint | None = None    # a right-click waiting for the engine's answer
+        self._menu_wait = QTimer(self, interval=300, singleShot=True, timeout=self._show_menu)
         self._set_scale()
         self.setFocusPolicy(Qt.StrongFocus)
         self.setAttribute(Qt.WA_InputMethodEnabled, True)
@@ -89,6 +113,8 @@ class Canvas(QAbstractScrollArea):
         self.doc = doc
         self._tiles.clear()
         self._cursor = None
+        self._menu_at = None
+        self._menu_wait.stop()
         self._selection = []
         self._pages = doc.page_rects() if doc else []
         self._layout()
@@ -155,6 +181,7 @@ class Canvas(QAbstractScrollArea):
         if not self.doc:
             return
         dirty = False
+        menu = None
         for kind, payload in self.doc.events():
             if kind == lok.INVALIDATE_TILES:
                 nums = _ints(payload)
@@ -180,12 +207,16 @@ class Canvas(QAbstractScrollArea):
                 self._pages = self.doc.page_rects()
                 self._layout()
                 dirty = True
+            elif kind == lok.CONTEXT_MENU:
+                menu = payload
             elif kind == lok.STATE_CHANGED:
                 name, sep, value = payload.partition("=")
                 if sep:
                     self.state_changed.emit(name, value)
         if dirty:
             self.viewport().update()
+        if menu is not None and self._menu_at is not None:
+            self._show_menu(menu)
 
     def _drop_tiles(self, x: int, y: int, w: int, h: int) -> None:
         t = self._tile_twips
@@ -301,7 +332,13 @@ class Canvas(QAbstractScrollArea):
             if key == Qt.Key_X:
                 return self.cut()
             if key == Qt.Key_V:
-                return self.paste()
+                return self.paste_plain() if mods & SHIFT else self.paste()
+            if key == Qt.Key_Insert:
+                return self.copy()
+        if mods == SHIFT and key == Qt.Key_Insert:
+            return self.paste()
+        if mods == SHIFT and key == Qt.Key_Delete:
+            return self.cut()
         code = _KEYS.get(key, 0)
         if not code:
             if Qt.Key_A <= key <= Qt.Key_Z:
@@ -351,6 +388,11 @@ class Canvas(QAbstractScrollArea):
         button = 1 if event.button() == Qt.LeftButton else 4 if event.button() == Qt.RightButton else 2
         self.doc.mouse(lok.MOUSE_UP, x, y, 1, button, self._mods(event))
         self._dragging = False
+        if event.button() == Qt.RightButton:
+            # The engine answers with what is under the pointer (a misspelling, say). If it
+            # says nothing, as it does off the page, the plain menu still opens.
+            self._menu_at = event.position().toPoint()
+            self._menu_wait.start()
 
     def wheelEvent(self, event) -> None:
         if event.modifiers() & Qt.ControlModifier:
@@ -370,6 +412,64 @@ class Canvas(QAbstractScrollArea):
         self.viewport().update()
         super().focusOutEvent(event)
 
+    # ---- right-click menu -----------------------------------------------------------
+
+    def contextMenuEvent(self, event) -> None:
+        # Right-clicks are handled in mouseReleaseEvent; this is the Menu key and Shift+F10.
+        if self.doc and event.reason() == QContextMenuEvent.Keyboard:
+            r = self._to_view(self._cursor) if self._cursor else QRectF(MARGIN, MARGIN, 1, 1)
+            self._menu_at = r.bottomLeft().toPoint()
+            self._show_menu()
+        event.accept()
+
+    def _show_menu(self, payload: str = "") -> None:
+        at, self._menu_at = self._menu_at, None
+        self._menu_wait.stop()
+        if at is None or not self.doc:
+            return
+        menu = self.build_menu(payload)
+        menu.setAttribute(Qt.WA_DeleteOnClose)
+        menu.popup(self.viewport().mapToGlobal(at))
+
+    def build_menu(self, payload: str = "") -> QMenu:
+        menu = QMenu(self)
+        suggestions, actions = _spelling(payload)
+
+        def spelling(entries, bold):
+            for text, command in entries:
+                a = menu.addAction(text.replace("&", "&&"))
+                if bold:
+                    f = a.font()
+                    f.setBold(True)
+                    a.setFont(f)
+                a.triggered.connect(lambda _=False, c=command: self.doc and self.doc.command(c))
+
+        if suggestions or actions:
+            spelling(suggestions, True)
+            if not suggestions:
+                menu.addAction("No suggestions").setEnabled(False)
+            menu.addSeparator()
+            spelling(actions, False)
+            menu.addSeparator()
+        selected = bool(self._selection)
+        can_paste = bool(QGuiApplication.clipboard().text())
+        for text, slot, enabled in (
+            ("Cut\tCtrl+X", self.cut, selected),
+            ("Copy\tCtrl+C", self.copy, selected),
+            ("Paste\tCtrl+V", self.paste, can_paste),
+            ("Paste Without Formatting\tCtrl+Shift+V", self.paste_plain, can_paste),
+            ("Delete", self.delete_selection, selected),
+            (None, None, None),
+            ("Select All\tCtrl+A", self.select_all, True),
+        ):
+            if text is None:
+                menu.addSeparator()
+                continue
+            a = menu.addAction(text)
+            a.setEnabled(enabled)
+            a.triggered.connect(lambda _=False, s=slot: s())
+        return menu
+
     # ---- clipboard ------------------------------------------------------------------
 
     # The engine keeps its own rich clipboard; the desktop's gets the plain text. Pasting
@@ -388,7 +488,20 @@ class Canvas(QAbstractScrollArea):
     def cut(self) -> None:
         if self.doc and self.doc.selection():
             self.copy()
+            self.delete_selection()
+
+    def delete_selection(self) -> None:
+        if self.doc and self.doc.selection():
             self.doc.key(0, 1286)
+
+    def select_all(self) -> None:
+        if self.doc:
+            self.doc.command(".uno:SelectAll")
+
+    def paste_plain(self) -> None:
+        text = QGuiApplication.clipboard().text()
+        if self.doc and text:
+            self.doc.paste(text)
 
     def paste(self) -> None:
         text = QGuiApplication.clipboard().text()

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.0.2 (2026-12-22), pre-alpha
+
+- **Right-click menu:** Cut, Copy, Paste, Paste Without Formatting, Delete, Select All. On a
+  misspelled word it starts with the suggested spellings, Ignore All and Add to Dictionary.
+  The Menu key and Shift+F10 open it too.
+- **Cut, Copy and Paste are visible:** toolbar buttons, and shortcuts shown in the Edit menu.
+  They now also work while a toolbar box has the focus. Shift+Delete, Ctrl+Insert,
+  Shift+Insert and Ctrl+Shift+V work as well.
+- Fixed: selecting more than about 20 lines highlighted only some of them. Engine events were
+  cut off at 512 bytes.
+- The name shown is now Phosphor Doc-Docs, with a new "Docs" icon (DECISIONS D25).
+  The command is still `phosphor-doc-doc`.
+
 ## 0.0.1 (2026-12-18), pre-alpha, not released
 
 The foundation, built and tested in a development workspace. Not yet run on Rocky Linux 10.

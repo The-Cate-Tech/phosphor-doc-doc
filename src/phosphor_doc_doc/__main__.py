@@ -16,7 +16,7 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName("phosphor-doc-doc")
-    # The font list shows what the engine can use: Doc Doc's fonts, the engine's, the system's.
+    # The font list shows what the engine can use: Doc-Docs' fonts, the engine's, the system's.
     for folder in (lok.FONT_DIR, lok.engine_fonts()):
         for font in sorted(folder.glob("*.[to]tf")):
             QFontDatabase.addApplicationFont(str(font))

@@ -22,8 +22,8 @@ tracked changes, footnotes, embedded objects) have not been tested yet.
 
 ## Present in the engine, not yet tested with real files
 
-The import filter is included in Doc Doc's engine, the Open dialog offers the type, and
-LibreOffice has read these for years. Nobody has yet opened real samples in Doc Doc.
+The import filter is included in Doc-Docs' engine, the Open dialog offers the type, and
+LibreOffice has read these for years. Nobody has yet opened real samples in Doc-Docs.
 Documents in these formats are saved as one of the tested formats above.
 
 - Word 6.0 / Word 95 (.doc)
@@ -38,7 +38,7 @@ Documents in these formats are saved as one of the tested formats above.
 **Needed from Dennis:** real files from his own archive in as many of these as he has, to
 turn this list into tested entries.
 
-## Planned, written by Doc Doc itself
+## Planned, written by Doc-Docs itself
 
 - Fountain (.fountain): plain-text screenplay format.
 - Final Draft (.fdx): import and export.
@@ -46,7 +46,7 @@ turn this list into tested entries.
 ## Not supported, and why
 
 - **Editing PDF as a document.** The engine's PDF import turns pages into drawings, not
-  flowing text. Its module is left out; Doc Doc exports PDF only.
+  flowing text. Its module is left out; Doc-Docs exports PDF only.
 - **Formats that need a proprietary converter.** None is shipped (LICENSING.md).
-- **Password-protected files.** The engine can open them, but Doc Doc has no password
+- **Password-protected files.** The engine can open them, but Doc-Docs has no password
   prompt yet, so they cannot be opened. What the user sees when one is tried has not been tested.

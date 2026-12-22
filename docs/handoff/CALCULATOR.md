@@ -36,14 +36,14 @@ before adding it. Python's `decimal` and `fractions` cover the everyday mode.
 - A text box: type a problem in words or as an expression.
 - Output: numbered steps, each with the expression, the engine's result and one sentence
   of explanation, then the answer.
-- The same two ways to load a model as Doc Doc plans (DECISIONS D7): a plug-in with its own
+- The same two ways to load a model as Doc-Docs plans (DECISIONS D7): a plug-in with its own
   llama.cpp, or a running Phosphor.
 - Constrain the model's output to a small step format (a grammar or JSON schema, which
   llama.cpp supports) so it cannot wander.
 - Evaluate model-written expressions only through the maths engine's own parser with a
   whitelist of functions. **Never `eval`.** A model's output is untrusted input.
 
-## What carries over from Doc Doc
+## What carries over from Doc-Docs
 
 `ui/theme.py`, the repository shape, installer, licence set, test harness and the
 no-network test (SUITE-PATTERNS.md). The engine layer and canvas do not apply: a calculator

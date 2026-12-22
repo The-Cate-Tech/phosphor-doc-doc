@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Phosphor Doc Doc
+Name=Phosphor Doc-Docs
 GenericName=Word processor
 Comment=Write documents, letters and screenplays
 Exec=phosphor-doc-doc %f

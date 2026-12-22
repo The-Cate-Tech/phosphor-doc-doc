@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Dennis Godowsky
  *
- * lokshim: a small flat C interface over LibreOfficeKit, so that Phosphor Doc Doc's
+ * lokshim: a small flat C interface over LibreOfficeKit, so that Phosphor Doc-Docs'
  * Python code never has to know the layout of LibreOffice's C structs. It is compiled
- * against the headers of the exact LibreOffice version that Doc Doc bundles
+ * against the headers of the exact LibreOffice version that Doc-Docs bundles
  * (native/include/LibreOfficeKit, MPL-2.0), which is what keeps the two in step.
  *
  * Threading: LibreOffice calls back on its own thread. The shim does no work there;
@@ -23,29 +23,39 @@
 #define PDD_FEATURE_PART_IN_INVALIDATION (1ULL << 2)
 
 #define QUEUE_MAX 512
-#define PAYLOAD_MAX 512
 
-typedef struct { int type; char payload[PAYLOAD_MAX]; } Event;
+typedef struct { int type; char *payload; } Event;   /* payload is malloc'd, or NULL */
 
 static LibreOfficeKit *g_office;
 static Event g_queue[QUEUE_MAX];
 static int g_count;
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 
+/* A copy of the whole payload on one line. Whole, because a long selection or a right-click
+ * menu runs to kilobytes; one line, because pdd_drain hands events over as lines and the
+ * right-click menu is pretty-printed JSON (where a line break is only ever layout). */
+static char *one_line(const char *s)
+{
+    char *copy = strdup(s ? s : "");
+    for (char *c = copy; c && *c; c++)
+        if (*c == '\n' || *c == '\r') *c = ' ';
+    return copy;
+}
+
 static void on_event(int type, const char *payload, void *data)
 {
     (void)data;
     pthread_mutex_lock(&g_lock);
-    if (g_count < QUEUE_MAX) {
-        g_queue[g_count].type = type;
-        snprintf(g_queue[g_count].payload, PAYLOAD_MAX, "%s", payload ? payload : "");
-        g_count++;
-    } else {
+    if (g_count >= QUEUE_MAX) {
         /* Queue full: collapse to one "repaint everything" so nothing is lost. */
-        g_count = 1;
-        g_queue[0].type = 0; /* LOK_CALLBACK_INVALIDATE_TILES */
-        snprintf(g_queue[0].payload, PAYLOAD_MAX, "EMPTY");
+        for (int i = 0; i < g_count; i++) free(g_queue[i].payload);
+        g_count = 0;
+        type = 0; /* LOK_CALLBACK_INVALIDATE_TILES */
+        payload = "EMPTY";
     }
+    g_queue[g_count].type = type;
+    g_queue[g_count].payload = one_line(payload);
+    g_count++;
     pthread_mutex_unlock(&g_lock);
 }
 
@@ -182,9 +192,14 @@ int pdd_drain(char *out, int out_size)
     pthread_mutex_lock(&g_lock);
     int i = 0;
     for (; i < g_count; i++) {
-        int n = snprintf(out + used, out_size - used, "%d\t%s\n", g_queue[i].type, g_queue[i].payload);
-        if (n < 0 || n >= out_size - used) break;
+        const char *payload = g_queue[i].payload ? g_queue[i].payload : "";
+        int n = snprintf(out + used, out_size - used, "%d\t%s\n", g_queue[i].type, payload);
+        if (n < 0 || n >= out_size - used) {
+            if (used) break;        /* no room left: the rest waits for the next call */
+            n = 0;                  /* bigger than the whole buffer: drop it, or it would block the queue */
+        }
         used += n;
+        free(g_queue[i].payload);
     }
     if (i < g_count) memmove(g_queue, g_queue + i, (size_t)(g_count - i) * sizeof(Event));
     g_count -= i;

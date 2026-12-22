@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""The Phosphor Modern look, with Doc Doc's page colours.
+"""The Phosphor Modern look, with Doc-Docs' page colours.
 
 The interface colours are the same tokens Phosphor Photo uses, so the suite reads as one
-family. The page colours are Doc Doc's own: the sheet being written on sits a gentle step
+family. The page colours are Doc-Docs' own: the sheet being written on sits a gentle step
 above the dark interface instead of glaring white.
 """
 

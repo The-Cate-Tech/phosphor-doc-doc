@@ -1,13 +1,13 @@
 # Licensing
 
-Phosphor Doc Doc is **GPL-3.0-or-later**, copyright Dennis Godowsky. Every part it uses is
+Phosphor Doc-Docs is **GPL-3.0-or-later**, copyright Dennis Godowsky. Every part it uses is
 listed in [THIRD-PARTY.md](../THIRD-PARTY.md). This is a careful reading, not legal advice.
 
 - **Why GPL-3.0-or-later:** the same licence as the rest of the Phosphor suite, compatible
-  with everything below, and it keeps Doc Doc and its descendants free software.
+  with everything below, and it keeps Doc-Docs and its descendants free software.
 - **LibreOffice (MPL-2.0).** The MPL-2.0 is compatible with the GPL-3.0: MPL-covered code may
   be combined with GPL code in a larger work, and LibreOffice does not carry the
-  "Incompatible With Secondary Licenses" notice. Doc Doc goes further than it needs to: it
+  "Incompatible With Secondary Licenses" notice. Doc-Docs goes further than it needs to: it
   does not modify LibreOffice's files at all and loads the engine as a separate library at
   run time. LibreOffice's own licence files travel with the engine, and its source is public.
   When we distribute the engine inside a package, the MPL requires us to say where its
@@ -26,7 +26,7 @@ listed in [THIRD-PARTY.md](../THIRD-PARTY.md). This is a careful reading, not le
 - **Spelling dictionaries** come inside the engine (`share/extensions/dict-en`) under the
   licences stated in the README files there.
 - **File formats.** Reading and writing .doc, .docx, .rtf and the rest is done by
-  LibreOffice's own filters, which are free software. Doc Doc ships no proprietary
+  LibreOffice's own filters, which are free software. Doc-Docs ships no proprietary
   converter. Formats that would need one (see FORMATS.md) are not supported.
 - **Names and logo** are not covered by the GPL: see [TRADEMARKS.md](../TRADEMARKS.md).
 - **Phosphor Icons** is an unrelated MIT project that happens to share a word with our brand.

@@ -1,6 +1,6 @@
 # Privacy
 
-**Doc Doc has no telemetry, no analytics, no crash reporting, no update check and no
+**Doc-Docs has no telemetry, no analytics, no crash reporting, no update check and no
 account.** It does not contain code that opens a network connection.
 
 ## What it writes to your disk
@@ -12,24 +12,24 @@ account.** It does not contain code that opens a network connection.
 
 ## The engine
 
-The engine is LibreOffice. LibreOffice the application can check for updates; Doc Doc
+The engine is LibreOffice. LibreOffice the application can check for updates; Doc-Docs
 prevents that in two ways:
 
 1. The engine's online-update module is not unpacked (`scripts/fetch_engine.py` skips it).
-2. Doc Doc runs the engine as a library, not as the LibreOffice application, so the
+2. Doc-Docs runs the engine as a library, not as the LibreOffice application, so the
    application's start-up jobs (update check, first-run wizard, crash reporter) never run.
 
-The engine's `versionrc` file still contains LibreOffice's update address, because Doc Doc
+The engine's `versionrc` file still contains LibreOffice's update address, because Doc-Docs
 does not edit the engine's files. With the update module absent, nothing reads it.
 
 Documents can contain links to remote content (a linked image on a web server, for
 example). **Not yet verified:** whether the engine fetches such content when a document is
-opened in Doc Doc. Until it is tested and, if needed, blocked, treat documents from
+opened in Doc-Docs. Until it is tested and, if needed, blocked, treat documents from
 strangers the way you would in any office suite.
 
 ## What has and has not been verified
 
-- Verified by reading the code: Doc Doc's own code imports no networking module.
+- Verified by reading the code: Doc-Docs' own code imports no networking module.
 - Verified by the fetch script's tests: the update module is never unpacked.
 - **Not yet verified by measurement:** that the running program opens no sockets. This
   needs a run under a network monitor on a real machine and is on the ROADMAP before any

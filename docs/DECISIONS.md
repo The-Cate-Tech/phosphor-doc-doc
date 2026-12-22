@@ -9,7 +9,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   on top of a word processor that is already solid, never in place of it. Why: a screenplay
   tool or an AI helper inside a word processor that loses formatting is worthless.
 - **D2. Opens like a traditional word processor.** One menu bar, one toolbar, the page, one
-  status line. Why: nobody should have to learn Doc Doc; the suite's look is the only thing
+  status line. Why: nobody should have to learn Doc-Docs; the suite's look is the only thing
   that should feel new.
 - **D3. The page sits a gentle step apart from the window; "Night sheet" is the default
   view.** The window is the Phosphor Modern dark palette. The sheet is shown dark with light
@@ -60,7 +60,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   LibreOffice has a ready-made GTK 3 widget for embedding; it does not help a Qt app, so
   the page canvas (`ui/canvas.py`) is ours.
 - **D11. The engine is fetched, not committed, and pinned by SHA-256.** `scripts/fetch_engine.py`
-  downloads one named release, checks its hash, and unpacks only the modules Doc Doc uses.
+  downloads one named release, checks its hash, and unpacks only the modules Doc-Docs uses.
   Why: 210 MB of someone else's binaries do not belong in git, and a pinned hash means every
   install and every package carries the same bytes.
 - **D12. The engine is pinned to LibreOffice 26.2.7, not the newest line.** On 2026-12-18 the
@@ -73,9 +73,9 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   tools to ask users to install.
 - **D14. Modules left out of the engine:** online update, desktop integration (GNOME/KDE
   plug-ins), Base and its database drivers, Impress, Calc, the Python bridge, the script
-  providers, extensions, help, gallery and templates. Why: Doc Doc does not use them, and
+  providers, extensions, help, gallery and templates. Why: Doc-Docs does not use them, and
   the update module in particular has no place in a program that promises no network use.
-  Calc is left out for now only because Doc Doc does not edit embedded spreadsheets yet;
+  Calc is left out for now only because Doc-Docs does not edit embedded spreadsheets yet;
   the spreadsheet app will need it (see handoff/SPREADSHEET.md).
 - **D15. The engine gets a profile of its own** (`~/.config/phosphor-doc-doc/engine-profile`).
   Why: a user's own LibreOffice settings, if they have LibreOffice, are never read or changed.
@@ -84,7 +84,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   everything is saved and closed, but it would still leave a core dump and a scary message.
   Leaving directly avoids it. Cost: Python exit handlers do not run, so nothing may rely on them.
 - **D17. Copy and paste.** The engine keeps its own rich clipboard; the desktop clipboard gets
-  plain text. Pasting what was just copied inside Doc Doc keeps its formatting; text copied
+  plain text. Pasting what was just copied inside Doc-Docs keeps its formatting; text copied
   in another program arrives as plain text. Why: it is the smallest correct behaviour.
   Rich paste from other programs is on the ROADMAP.
 - **D18. Icons are Phosphor Icons through QtAwesome,** as in Phosphor Photo. Every icon name
@@ -104,7 +104,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 
 ## Safety and privacy
 
-- **D22. No network code in Doc Doc, and the engine's update module is not installed.**
+- **D22. No network code in Doc-Docs, and the engine's update module is not installed.**
   See PRIVACY.md for what has and has not been verified.
 - **D23. Saves go through the engine's own writer.** Export to PDF and "Save a copy" never
   change which file the open document is.
@@ -115,3 +115,12 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   icon reads "Pd" on a dark ruled sheet, in the same stroked lettering as the other Phosphor
   icons, with the suite's amber power light. "Pd" sits beside the terminal's "Pt".
   At 48 px and below, the icon without ruled lines is used (`data/phosphor-doc-doc-small.svg`).
+- **D25. Shown name "Phosphor Doc-Docs", icon word "Docs"** (Dennis, 2026-12-21; replaces
+  D24's name and the "Pd" lettering). Why: "Docs" says what it is at a glance. It is an
+  ordinary word; Google's mark is "Google Docs", and the black sheet with green lettering
+  looks nothing like theirs. The command, repository, Python package, settings folder and
+  desktop file keep `phosphor-doc-doc`, so existing installs and links keep working.
+- **D26. The right-click menu is Doc-Docs' own** and takes only the spelling entries from the
+  engine's. Why: the engine's menu is long and most of it opens LibreOffice dialogs, which
+  do not exist here, so those entries would do nothing. Cut, Copy and Paste also sit on the
+  toolbar and show their shortcuts, because a user looked for them and could not find them.

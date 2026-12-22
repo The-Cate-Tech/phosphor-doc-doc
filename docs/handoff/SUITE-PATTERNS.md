@@ -1,6 +1,6 @@
 # What every Phosphor app shares
 
-Taken from Phosphor, Phosphor Photo, Phosphor Burn and Doc Doc as they stand in December 2026.
+Taken from Phosphor, Phosphor Photo, Phosphor Burn and Doc-Docs as they stand in December 2026.
 
 ## Rules that do not bend
 
@@ -53,7 +53,7 @@ All colours live in `ui/theme.py`; copy it. The tokens, unchanged across the sui
 Interface font: Inter. Layout: one toolbar, one status line, no ribbons, no side panels
 that cannot be closed. If a control is not needed most days, it lives in a menu.
 
-Content that is naturally light (a page, a sheet of cells) gets Doc Doc's three views:
+Content that is naturally light (a page, a sheet of cells) gets Doc-Docs' three views:
 dark by default with the true view one click away, and the view never saved into the file
 (DECISIONS D3, D4). `ui/canvas.py::_flip_lightness` is the hue-keeping flip.
 
@@ -62,7 +62,7 @@ dark by default with the true view one click away, and the view never saved into
 256×256 SVG, plain shapes only (no filters or patterns, so Qt, KDE, GNOME and browsers draw
 it alike). Two letters in rounded stroked lettering, phosphor green `#33ff8a` with a soft
 glow built from wider, fainter strokes underneath; an amber "power light" dot bottom right.
-Photo and Burn use the CRT bezel; Doc Doc uses a dark sheet. Ship a simplified variant for
+Photo and Burn use the CRT bezel; Doc-Docs uses a dark sheet. Ship a simplified variant for
 48 px and below.
 
 ## Other PC necessities

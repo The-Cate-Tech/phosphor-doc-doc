@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
 #
-# Installs Phosphor Doc Doc for the current user from a source checkout: its own virtual
+# Installs Phosphor Doc-Docs for the current user from a source checkout: its own virtual
 # environment, the document engine, a launcher in ~/.local/bin, a menu entry and an icon.
 # Never uses sudo and never touches system Python.
 #
@@ -11,7 +11,7 @@
 #
 # The engine (an official LibreOffice build, about 210 MB to download and 500 MB unpacked)
 # goes to ~/.local/share/phosphor-doc-doc/engine. RHEL 10 and Rocky 10 have no LibreOffice
-# package, which is why Doc Doc brings its own. See docs/FORK.md.
+# package, which is why Doc-Docs brings its own. See docs/FORK.md.
 
 set -euo pipefail
 
@@ -72,7 +72,7 @@ say "Building the engine shim"
 say "Creating $VENV"
 "$PY" -m venv "$VENV"
 "$VENV/bin/python" -m pip install --quiet --upgrade pip
-say "Installing Phosphor Doc Doc and its dependencies (downloads from PyPI)"
+say "Installing Phosphor Doc-Docs and its dependencies (downloads from PyPI)"
 "$VENV/bin/python" -m pip install --quiet --upgrade "$HERE"
 "$VENV/bin/python" "$HERE/scripts/fetch_engine.py" "$PREFIX/engine"
 

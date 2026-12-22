@@ -20,7 +20,7 @@ from ..engine import lok
 from . import theme
 from .canvas import Canvas
 
-APP_NAME = "Phosphor Doc Doc"
+APP_NAME = "Phosphor Doc-Docs"
 
 OPEN_FILTER = (
     "Documents (*.odt *.fodt *.docx *.doc *.dot *.dotx *.rtf *.txt *.wpd *.wps *.wri *.sxw *.sdw *.abw *.lwp *.pages *.html *.htm);;"
@@ -88,6 +88,13 @@ class MainWindow(QMainWindow):
             a.triggered.connect(slot)
         return a
 
+    def _on_canvas(self, slot):
+        """Run a canvas action from a menu, button or shortcut, then go back to the page."""
+        def run(_=False):
+            slot()
+            self.canvas.setFocus()
+        return run
+
     def _build_actions(self):
         A = self._act
         self.a_new = A("New", "ph.file", QKeySequence.New, self.new_document)
@@ -98,9 +105,10 @@ class MainWindow(QMainWindow):
         self.a_quit = A("Quit", None, QKeySequence.Quit, self.close)
         self.a_undo = A("Undo", "ph.arrow-counter-clockwise", QKeySequence.Undo, uno=".uno:Undo")
         self.a_redo = A("Redo", "ph.arrow-clockwise", QKeySequence.Redo, uno=".uno:Redo")
-        self.a_cut = A("Cut", "ph.scissors", None, self.canvas.cut)
-        self.a_copy = A("Copy", "ph.copy", None, self.canvas.copy)
-        self.a_paste = A("Paste", "ph.clipboard", None, self.canvas.paste)
+        self.a_cut = A("Cut", "ph.scissors", "Ctrl+X", self._on_canvas(self.canvas.cut))
+        self.a_copy = A("Copy", "ph.copy", "Ctrl+C", self._on_canvas(self.canvas.copy))
+        self.a_paste = A("Paste", "ph.clipboard", "Ctrl+V", self._on_canvas(self.canvas.paste))
+        self.a_paste_plain = A("Paste Without Formatting", None, "Ctrl+Shift+V", self._on_canvas(self.canvas.paste_plain))
         self.a_all = A("Select All", None, QKeySequence.SelectAll, uno=".uno:SelectAll")
         self.a_bold = A("Bold", "ph.text-bolder", QKeySequence.Bold, uno=".uno:Bold", checkable=True)
         self.a_italic = A("Italic", "ph.text-italic", QKeySequence.Italic, uno=".uno:Italic", checkable=True)
@@ -130,7 +138,7 @@ class MainWindow(QMainWindow):
         m = bar.addMenu("Edit")
         m.addActions([self.a_undo, self.a_redo])
         m.addSeparator()
-        m.addActions([self.a_cut, self.a_copy, self.a_paste, self.a_all])
+        m.addActions([self.a_cut, self.a_copy, self.a_paste, self.a_paste_plain, self.a_all])
         m = bar.addMenu("View")
         group = QActionGroup(self)
         for key, mode in theme.PAGE_MODES.items():
@@ -149,7 +157,7 @@ class MainWindow(QMainWindow):
         m = bar.addMenu("Tools")
         m.addAction(self.a_spell)
         m = bar.addMenu("Help")
-        m.addAction(QAction("About Phosphor Doc Doc", self, triggered=self.about))
+        m.addAction(QAction("About Phosphor Doc-Docs", self, triggered=self.about))
 
     def _build_toolbar(self):
         tb = QToolBar("Main", self)
@@ -158,6 +166,8 @@ class MainWindow(QMainWindow):
         tb.setContextMenuPolicy(Qt.PreventContextMenu)
         self.addToolBar(tb)
         tb.addActions([self.a_undo, self.a_redo])
+        tb.addSeparator()
+        tb.addActions([self.a_cut, self.a_copy, self.a_paste])
         tb.addSeparator()
         self.style_box = QComboBox()
         self.style_box.addItems(STYLES)
@@ -366,7 +376,7 @@ class MainWindow(QMainWindow):
             f"<b>{APP_NAME}</b> {__version__}<br>by Dennis Godowsky (Cate-Tech)<br><br>"
             "A word processor for the Phosphor suite. Free software under the GNU GPL, "
             "version 3 or later.<br><br>The document engine is <b>LibreOffice</b> (MPL-2.0), "
-            "used unmodified through LibreOfficeKit. Doc Doc is not affiliated with or "
+            "used unmodified through LibreOfficeKit. Doc-Docs is not affiliated with or "
             "endorsed by The Document Foundation.<br><br>No telemetry. No network code.")
 
     def closeEvent(self, event) -> None:

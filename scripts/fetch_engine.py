@@ -5,13 +5,13 @@
 
     scripts/fetch_engine.py [DEST]     (default: ~/.local/share/phosphor-doc-doc/engine)
 
-RHEL 10 and Rocky 10 ship no LibreOffice, so Doc Doc brings its own. This script downloads
+RHEL 10 and Rocky 10 ship no LibreOffice, so Doc-Docs brings its own. This script downloads
 The Document Foundation's own build, checks it against the SHA-256 pinned below, and unpacks
 only the parts a word processor needs into DEST. Nothing is installed system-wide and no
 root is needed. The AppImage, tarball and Flatpak builds call this same script, so every
 package carries the same engine as a source checkout.
 
-Left out on purpose: the online-update module (Doc Doc never checks for updates), desktop
+Left out on purpose: the online-update module (Doc-Docs never checks for updates), desktop
 integration, database drivers, Impress, Base and the Python bridge.
 
 The .deb set is used on every distro, Rocky included: a .deb is an `ar` archive holding a
@@ -130,7 +130,7 @@ def main() -> int:
     (tmp / "PDD-ENGINE.txt").write_text(
         f"LibreOffice {VERSION}, official build from The Document Foundation, unmodified.\n"
         f"Source archive: {URL}\nSHA-256: {SHA256}\nLicence: MPL-2.0 (see LICENSE, NOTICE, license.txt here).\n"
-        "Unpacked by Phosphor Doc Doc's scripts/fetch_engine.py; modules Doc Doc does not use were left out.\n"
+        "Unpacked by Phosphor Doc-Docs' scripts/fetch_engine.py; modules Doc-Docs does not use were left out.\n"
     )
     shutil.rmtree(dest, ignore_errors=True)
     os.replace(tmp, dest)

@@ -1,6 +1,6 @@
 # Handoff: a spreadsheet on the same base
 
-**Goal (Dennis, 2026-12-18):** a spreadsheet variant of Doc Doc with the same abilities,
+**Goal (Dennis, 2026-12-18):** a spreadsheet variant of Doc-Docs with the same abilities,
 the same optional local AI, and the same themes. Not started.
 
 ## What carries over unchanged
@@ -8,7 +8,7 @@ the same optional local AI, and the same themes. Not started.
 - `native/lokshim.c` and `engine/lok.py`. The engine layer has no word-processor
   assumptions: `Document` opens .ods/.xlsx/.xls/.csv as readily as .odt.
 - `scripts/fetch_engine.py`, with one change: add `"-calc"` to `WANTED` and
-  `"-calc"` to the `BRAND` list. Doc Doc leaves Calc out (DECISIONS D14).
+  `"-calc"` to the `BRAND` list. Doc-Docs leaves Calc out (DECISIONS D14).
 - `ui/theme.py`, the page views, the installer, the test harness (including the
   `os._exit` rule, D16), every document in `docs/` as a template.
 - Everything learned in D9: paint with `paintPartTile`, turn on part-in-invalidation.
@@ -34,7 +34,7 @@ the same optional local AI, and the same themes. Not started.
   which a LibreOfficeKit host does not get for free. Decide early whether to build own
   dialogs or leave them view-only at first.
 
-## Local AI, same rules as Doc Doc (D6, D7)
+## Local AI, same rules as Doc-Docs (D6, D7)
 
 Optional, user-loaded, absent until then. Sensible jobs for a small model in a
 spreadsheet: explain a formula in plain words, suggest a formula from a description,
@@ -45,9 +45,9 @@ computes it and the user can read it.
 ## Name and icon
 
 Not decided. Follow SUITE-PATTERNS.md: two letters, same lettering, a dark sheet variant
-(a grid instead of ruled lines would be the obvious sibling of Doc Doc's icon).
+(a grid instead of ruled lines would be the obvious sibling of Doc-Docs' icon).
 
 ## First milestone
 
 Open an .xlsx, see the grid with headers, click a cell, type a number and a formula, save.
-That is the equivalent of Doc Doc 0.0.1 and proves the grid canvas, the only real risk.
+That is the equivalent of Doc-Docs 0.0.1 and proves the grid canvas, the only real risk.

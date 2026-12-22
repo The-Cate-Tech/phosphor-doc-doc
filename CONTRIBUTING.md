@@ -12,7 +12,7 @@ to submit it under this licence (https://developercertificate.org).
   under MPL-2.0, and are never edited.
 - Run the tests before sending anything: `python -m pytest` (see [docs/TESTING.md](docs/TESTING.md)).
 - A fix that would help every LibreOfficeKit user belongs upstream in LibreOffice first.
-  Doc Doc does not patch the engine. See [docs/FORK.md](docs/FORK.md).
+  Doc-Docs does not patch the engine. See [docs/FORK.md](docs/FORK.md).
 - A new dependency needs its licence read and added to [THIRD-PARTY.md](THIRD-PARTY.md).
   It must be compatible with GPL-3.0-or-later (no GPL-2.0-only code, no "non-commercial" terms).
 - No network code. Anything that would open a connection is refused unless the user asked
