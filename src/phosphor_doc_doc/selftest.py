@@ -68,8 +68,9 @@ def _checks(folder: Path):
     pump(1.5)
     yield "dialogs open", bool(win.dialogs.open)
     win.dialogs.close_all()
-    notices = Path(__file__).resolve().parents[5] / "licenses" / "README.txt"
-    if (notices.parent).is_dir():       # an installed copy, not a source checkout
+    bundle = Path(__file__).resolve().parents[5]
+    if (bundle / "engine").is_dir():    # a packaged copy, not a source checkout
+        notices = bundle / "doc" / "licenses" / "README.txt"
         yield "licence notices are ours", "inside Phosphor Doc-Docs" in notices.read_text()
 
 
