@@ -212,3 +212,6 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   the script that writes it held two versions and used the wrong one. The self-test now checks this,
   and 0.1.0 takes its place. The exception in D36 was for 0.0.3 only, so 0.1.0 is built and published
   from Petra as usual.
+- **D44. Doc-Docs names its document before every engine call.** The engine keeps one current view for
+  the whole program and opens dialogs only for that one; closing any other document cleared it, and
+  dialogs silently stopped. Found by the packages' self-test, not by the test suite, which now covers it.

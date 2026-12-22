@@ -97,6 +97,8 @@ def _shim() -> ctypes.CDLL:
     lib.pdd_error.restype = cp
     lib.pdd_load.argtypes, lib.pdd_load.restype = [cp, cp, cp], vp
     lib.pdd_password_state.restype = ci
+    lib.pdd_view.argtypes, lib.pdd_view.restype = [vp], ci
+    lib.pdd_set_view.argtypes = [vp, ci]
     lib.pdd_dialog.argtypes = [vp, ctypes.c_ulonglong, cp]
     lib.pdd_graphic.argtypes = [vp, ci, ci, ci]
     lib.pdd_close.argtypes = [vp]
@@ -217,6 +219,8 @@ class Document:
             raise PasswordNeeded(f"{self.path.name} is protected by a password.")
         if not self._doc:
             raise EngineError(f"Could not open {self.path.name}: {self._lib.pdd_error().decode()}")
+        self._view = self._lib.pdd_view(self._doc)
+        Document._current = self
         self.bgra = self._lib.pdd_tile_mode(self._doc) == 1
         self._drain_buf = ctypes.create_string_buffer(1 << 22)
 
@@ -231,11 +235,20 @@ class Document:
         return doc
 
     untitled = False
+    _current: "Document | None" = None      # the one the engine has as its current view
+
+    def _here(self):
+        """Make this document the engine's current one (see pdd_view in native/lokshim.c)."""
+        if Document._current is not self:
+            self._lib.pdd_set_view(self._doc, self._view)
+            Document._current = self
+        return self._doc
 
     def close(self) -> None:
         if self._doc:
             self._lib.pdd_close(self._doc)
             self._doc = None
+            Document._current = None
 
     def size(self) -> tuple[int, int]:
         """Document size in twips (1/1440 inch)."""
@@ -247,13 +260,13 @@ class Document:
         """Render the twip rectangle (x, y, w, h) into px_w x px_h premultiplied pixels."""
         buf = bytearray(px_w * px_h * 4)
         c_buf = (ctypes.c_ubyte * len(buf)).from_buffer(buf)
-        self._lib.pdd_paint(self._doc, ctypes.addressof(c_buf), px_w, px_h, x, y, w, h)
+        self._lib.pdd_paint(self._here(), ctypes.addressof(c_buf), px_w, px_h, x, y, w, h)
         del c_buf
         return buf
 
     def key(self, char_code: int, key_code: int) -> None:
-        self._lib.pdd_key(self._doc, KEY_DOWN, char_code, key_code)
-        self._lib.pdd_key(self._doc, KEY_UP, char_code, key_code)
+        self._lib.pdd_key(self._here(), KEY_DOWN, char_code, key_code)
+        self._lib.pdd_key(self._here(), KEY_UP, char_code, key_code)
 
     def type_text(self, text: str) -> None:
         for ch in text:
@@ -265,18 +278,18 @@ class Document:
                 self.key(ord(ch), 0)
 
     def mouse(self, kind: int, x: int, y: int, count: int = 1, buttons: int = 1, modifier: int = 0) -> None:
-        self._lib.pdd_mouse(self._doc, kind, x, y, count, buttons, modifier)
+        self._lib.pdd_mouse(self._here(), kind, x, y, count, buttons, modifier)
 
     def command(self, name: str, args_json: str | None = None) -> None:
         """Run a LibreOffice command such as '.uno:Bold'."""
-        self._lib.pdd_uno(self._doc, name.encode(), args_json.encode() if args_json else None)
+        self._lib.pdd_uno(self._here(), name.encode(), args_json.encode() if args_json else None)
 
     def dialog(self, window: str, args: dict) -> None:
         """Answer a dialog the engine described. Every value is sent as text, as it expects."""
-        self._lib.pdd_dialog(self._doc, int(window), json.dumps({k: str(v) for k, v in args.items()}).encode())
+        self._lib.pdd_dialog(self._here(), int(window), json.dumps({k: str(v) for k, v in args.items()}).encode())
 
     def graphic(self, kind: int, x: int, y: int) -> None:
-        self._lib.pdd_graphic(self._doc, kind, x, y)
+        self._lib.pdd_graphic(self._here(), kind, x, y)
 
     def _take(self, ptr) -> str:
         if not ptr:
@@ -286,14 +299,14 @@ class Document:
         return text
 
     def values(self, command: str) -> str:
-        return self._take(self._lib.pdd_values(self._doc, command.encode()))
+        return self._take(self._lib.pdd_values(self._here(), command.encode()))
 
     def selection(self, mime: str = "text/plain;charset=utf-8") -> str:
-        return self._take(self._lib.pdd_selection(self._doc, mime.encode()))
+        return self._take(self._lib.pdd_selection(self._here(), mime.encode()))
 
     def paste(self, text: str | bytes, mime: str = "text/plain;charset=utf-8") -> bool:
         data = text.encode() if isinstance(text, str) else text
-        return bool(self._lib.pdd_paste(self._doc, mime.encode(), data, len(data)))
+        return bool(self._lib.pdd_paste(self._here(), mime.encode(), data, len(data)))
 
     def page_rects(self) -> list[tuple[int, int, int, int]]:
         """Each page as (x, y, w, h) in twips."""
@@ -305,7 +318,7 @@ class Document:
         return out
 
     def set_visible_area(self, x: int, y: int, w: int, h: int) -> None:
-        self._lib.pdd_visible_area(self._doc, x, y, w, h)
+        self._lib.pdd_visible_area(self._here(), x, y, w, h)
 
     def save_as(self, path: str | os.PathLike, fmt: str | None = None, take_ownership: bool = False,
                 options: dict | None = None) -> bool:
@@ -316,7 +329,7 @@ class Document:
         if ext not in SAVE_FILTERS:
             raise EngineError(f"Doc-Docs cannot save as .{ext}")
         opts = b"TakeOwnership" if take_ownership else json.dumps(options).encode() if options else None
-        return bool(self._lib.pdd_save_as(self._doc, target.as_uri().encode(), SAVE_FILTERS[ext].encode(), opts))
+        return bool(self._lib.pdd_save_as(self._here(), target.as_uri().encode(), SAVE_FILTERS[ext].encode(), opts))
 
     def events(self) -> list[tuple[int, str]]:
         """Engine events queued since the last call, as (type, payload)."""

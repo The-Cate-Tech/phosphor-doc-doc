@@ -92,6 +92,24 @@ def test_dialogs_open_and_close(app, win, command):
     assert not win.dialogs.open
 
 
+def test_dialogs_still_open_after_other_documents(app, win, tmp_path):
+    """The engine opens dialogs for the view it thinks is current; that must stay ours."""
+    win.doc.save_as(tmp_path / "x.odt", "odt")
+    other = lok.Document(tmp_path / "x.odt")            # opened and closed beside the window's own
+    pump(app, 0.2)
+    other.close()
+    win.a_paragraph.trigger()
+    wait_dialog(app, win).close()
+    pump(app, 0.3)
+    win._modified = False
+    win.new_document()
+    pump(app, 0.3)
+    assert win.open_path(str(tmp_path / "x.odt"))
+    pump(app, 0.3)
+    win.a_page_setup.trigger()
+    wait_dialog(app, win)
+
+
 def test_paragraph_dialog_changes_the_document(app, win, tmp_path):
     win.doc.type_text("indented")
     win.a_paragraph.trigger()

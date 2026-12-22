@@ -123,6 +123,20 @@ void *pdd_load(const char *url, const char *options, const char *password)
     return doc;
 }
 
+/* The engine keeps one "current view" for the whole process and opens dialogs only for it.
+ * Opening or closing any other document changes it, so the caller sets it back. */
+int pdd_view(void *d)
+{
+    LibreOfficeKitDocument *doc = d;
+    return doc->pClass->getView(doc);
+}
+
+void pdd_set_view(void *d, int view)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->setView(doc, view);
+}
+
 void pdd_close(void *d)
 {
     LibreOfficeKitDocument *doc = d;
