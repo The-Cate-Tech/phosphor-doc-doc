@@ -37,7 +37,37 @@ carrying pytest's exit code. A crash trace at the end of a run means that guard 
 | LibreOffice 26.2.7 (the pinned one) | Ubuntu 24.04 container, 2026-12-22, 0.0.2 | 30 passed |
 | LibreOffice 24.2.7 (Ubuntu's package) | same | 19 passed |
 
-@@RESULTS@@
+## 0.1.0, tested 2026-12-22
+
+In clean containers, not on a real desktop:
+
+| what | Rocky Linux 10.3 | Fedora 45 |
+|---|---|---|
+| Test suite with the parts that ship | 79 passed | not run |
+| RPM builds with the network off | yes | not tried (one RPM serves both) |
+| `dnf install` of the RPM, default repositories only | yes | yes |
+| Installed RPM: self-test as an ordinary user | passed | passed |
+| Installed RPM and AppImage: self-test in a Wayland session | not run | passed |
+| AppImage: self-test, headless | passed | not run |
+| Running it changed no installed file (`rpm -V`) | yes | yes |
+| Uninstall leaves nothing in `/usr` | yes | yes |
+
+Also on Rocky:
+
+- **Printing through a real CUPS server** (2.4.10) with a LaserJet driver that prints into a file:
+  pages 1 and 3, two copies, both sides, fitted. The job completed.
+- **A long document:** 320 pages, 296,000 words. Opens in 3.5 s; a safety copy takes 0.5 s; a PDF
+  0.8 s; typing keeps up.
+- **PDF export under stress:** 168 exports, other documents opening and closing in between, both
+  processors fully loaded. No crash (DECISIONS D44).
+- **Network:** see PRIVACY.md.
+
+`scripts/check-libs.sh` finds no text relocations and no executable stacks in the bundle, the two
+things SELinux stops in libraries.
+
+On 2026-12-18 the 19 tests of 0.0.1 passed on Petra, a real Rocky 10 workstation. 0.1.0 has not run
+there yet.
+
 ## Engine probes for the plan, 2026-12-22
 
 Tried through Doc-Docs' engine layer and confirmed in the saved .docx: insert table, replace all,
