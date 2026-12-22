@@ -25,6 +25,7 @@ classifiers = [
 ]
 # A new dependency needs its licence read and added to THIRD-PARTY.md (see docs/LICENSING.md).
 dependencies = [
+    "pypdfium2>=5",
     "PySide6-Essentials>=6.7",  # LGPL-3.0 (Qt Core, Gui, Widgets: all the app uses)
     "numpy>=1.26",              # BSD-3-Clause; the Night sheet's lightness flip
     "QtAwesome>=1.3",           # MIT; carries the Phosphor Icons font (MIT)

@@ -50,7 +50,7 @@ All colours live in `ui/theme.py`; copy it. The tokens, unchanged across the sui
 | ACCENT / SELECT_BG | #8ab4ff / #24314a | focus, selection, checked buttons |
 | GREEN / AMBER / RED | #4ade80 / #f2b25c / #f26b6b | status only |
 
-Interface font: Inter. Layout: one toolbar, one status line, no ribbons, no side panels
+Interface font: Inter. Layout: one or two rows of buttons, one status line, no ribbons, no side panels
 that cannot be closed. If a control is not needed most days, it lives in a menu.
 
 Content that is naturally light (a page, a sheet of cells) gets Doc-Docs' three views:

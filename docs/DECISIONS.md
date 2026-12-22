@@ -183,3 +183,32 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   published from Petra** (Dennis, 2026-12-22, "this once"). It was built in clean Rocky 10 containers, the RPM with
   the network off. Why it is written down: anyone checking a release should know where it was made.
   The rule is unchanged; the next release comes from Petra.
+
+## 0.1.0 (2026-12-22)
+
+- **D37. The engine's dialogs are drawn by one small renderer** (`ui/dialogs.py`). D29 worked: a value
+  typed into our window ends up in the saved file. The engine decides which settings exist, their
+  limits and what is greyed out; we draw them. One renderer covers every dialog, so each new one costs
+  almost nothing. Help buttons, web links and the tabs for Asian typography and custom properties are
+  hidden for now. A new engine version can change a dialog, so the tests open each one.
+- **D38. Two rows of buttons, not one** (changes D2). One row could not hold what 0.1 brought without
+  hiding things. Documents on top, formatting below, as people know it from older word processors.
+- **D39. The engine cannot reach the web.** Measured: pasting from a web page made the engine download
+  its pictures, and opening an .html file fetched its stylesheet. That tells a website what you are
+  doing. Pasted text is now cleaned of everything that points outside, and the engine's own settings
+  send any web access to a port on this computer where nothing listens. Two locks, because the first
+  only covers the clipboard. LibreOffice itself is not changed; these are settings in our own profile.
+- **D40. Saving a protected file warns first.** Doc-Docs can read an encrypted file but not yet write
+  one. Dropping the password without a word would be the worst outcome, so it asks, and the safe answer
+  is the default.
+- **D41. Printing sends a PDF to CUPS with its own `lp` command.** The preview and the paper come from
+  the same file, so they cannot differ, and every printer the desktop knows works. Qt's print module
+  would have redrawn the page a second way. The preview is drawn by PDFium through pypdfium2 (4 MB,
+  BSD and Apache licences).
+- **D42. Safety copies live in a private folder, never beside the document.** Readable by you only,
+  removed when you save or close, offered back after a crash as a new unsaved document so the original
+  is never overwritten.
+- **D43. 0.0.3 is not published.** Its packages carried a licence overview copied from Phosphor Burn:
+  the script that writes it held two versions and used the wrong one. The self-test now checks this,
+  and 0.1.0 takes its place. The exception in D36 was for 0.0.3 only, so 0.1.0 is built and published
+  from Petra as usual.

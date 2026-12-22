@@ -9,35 +9,13 @@ screenplay tools, templates and the local model. Numbers like (#65) point at tha
 Releases are in the order people need them, and no dates are promised. A release is finished when
 its list works, not when a day arrives.
 
-## 0.0.3: installable (built 2026-12-22, a pre-release)
+## 0.1 Everyday: done (built 2026-12-22)
 
-- One RPM for EL 10 and Fedora, and one AppImage, each complete in itself.
-- `phosphor-doc-doc --selftest` proves an installed copy works.
-- The plan: this file, CAPABILITIES.md, decisions D27 to D35.
+Write, format and print a normal document. All 37 items of the list that belong to it work and
+have a test; CHANGELOG.md names them.
 
-Still to do: go through [TESTING.md](TESTING.md) on a real GNOME desktop with SELinux enforcing.
-It stays marked as a pre-release until that is done.
-
-## 0.1 Everyday: write, format and print a normal document
-
-The first release meant for daily use.
-
-1. **The dialog renderer** (D29). First, because font, paragraph, page and properties dialogs all
-   come through it.
-2. Find and replace (#5).
-3. Printing with an exact preview (#26 to #31).
-4. Page setup: margins, paper, orientation (#48, #52). Page breaks (#54, #60).
-5. The rest of character and paragraph formatting, and the format painter (#33 to #42).
-6. Tables: insert, rows and columns, merge and split, borders, repeated header rows (#61).
-7. Pictures: insert, resize, wrap, alternative text (#62).
-8. Headers, footers and page numbers (#65). Date and time (#64), special characters (#66).
-9. Safety copies while you work, and recovery after a crash (#20, #21, #97).
-10. Pasting with formatting from other programs (#32).
-11. Password prompt for protected files (#25), document properties (#22), PDF options (#18).
-12. The remaining standard shortcuts (#88); formatting marks (#12); zoom presets (#7).
-
-Also in 0.1: measure that the running program opens no connection, including for documents that
-link to pictures on the web (PRIVACY.md).
+Still to do before anyone should call it settled: go through [TESTING.md](TESTING.md) on a real
+GNOME desktop with SELinux enforcing, with a real printer.
 
 ## 0.2 Layout: long and carefully laid out documents
 
@@ -99,20 +77,22 @@ where a page is roughly a minute on screen.
 
 Flatpak (D34). Debian and Arch packages. The spreadsheet, from [handoff/](handoff/).
 
-## Known limits in 0.0.3
+## Known limits in 0.1.0
 
-- Tables, pictures, headers, page setup, find and replace, and printing have no controls yet.
-  Documents that contain them display and save.
-- The engine's dialogs are not drawn yet, so nothing in the menus opens one.
-- Text pasted from other programs arrives plain (D17).
+- A protected file can be opened, but saving it writes it without the password. Doc-Docs warns
+  first (D40). Setting passwords is 0.3.
+- Protected files get no safety copy, because the copy would hold their text in the open.
 - One document per window, one window per process.
-- Password-protected files cannot be opened.
 - Input methods for Chinese, Japanese and similar commit text but show nothing while composing.
 - Night sheet flips the light and dark of photos (D3).
+- A header or footer turned on from the Insert menu applies to the default page style.
+- Your name, once set, goes into files from the next start on.
 - A very heavy page can stutter while typing, because the engine draws on the interface thread.
 
 ## Done
 
+- **0.1.0 (2026-12-22):** everyday word processing. **0.0.3:** the first packages, replaced by 0.1.0
+  before they were published.
 - **0.0.2 (2026-12-22):** right-click menu with spelling suggestions, visible cut, copy and paste.
 - **0.0.1 (2026-12-18):** the engine layer, the page, the window, five formats and PDF, spell
   check, three page views, installer from source.

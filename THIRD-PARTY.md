@@ -37,7 +37,8 @@ source takes the Python packages from PyPI instead, at the newest compatible ver
 | PySide6-Essentials and shiboken6 | 6.12.1 | LGPL-3.0-only | https://code.qt.io/cgit/pyside/pyside-setup.git/ |
 | ICU, inside the PySide6 wheel | 73 | Unicode-3.0 | https://github.com/unicode-org/icu |
 | numpy | 2.5.5 | BSD-3-Clause, with bundled parts under their own licences | https://github.com/numpy/numpy |
-| QtAwesome, with the Phosphor Icons font | 1.4.2 | MIT | https://github.com/spyder-ide/qtawesome |
+| QtAwesome, with the Phosphor Icons and Material Design Icons fonts | 1.4.2 | MIT; the Material Design Icons font is Apache-2.0 | https://github.com/spyder-ide/qtawesome |
+| pypdfium2, with PDFium (the print preview) | 5.16.0 (PDFium 161.0.8216) | BSD-3-Clause or Apache-2.0; PDFium BSD-3-Clause with parts under MIT, Zlib, FTL, IJG, Unicode and Apache-2.0 | https://github.com/pypdfium2-team/pypdfium2 |
 | QtPy | 2.4.3 | MIT | https://github.com/spyder-ide/qtpy |
 | packaging (needed by QtPy) | 26.4 | Apache-2.0 OR BSD-2-Clause | https://github.com/pypa/packaging |
 | libxcb-cursor (AppImage only, from the machine it is built on) | the distribution's | MIT | https://gitlab.freedesktop.org/xorg/lib/libxcb-cursor |

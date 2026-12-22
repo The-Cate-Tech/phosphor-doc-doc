@@ -1,13 +1,17 @@
 # Privacy
 
 **Doc-Docs has no telemetry, no analytics, no crash reporting, no update check and no
-account.** It does not contain code that opens a network connection.
+account.** Its own code opens no network connection, and the engine inside it is kept from opening
+one.
 
 ## What it writes to your disk
 
 - The documents you save, where you save them.
-- `~/.config/phosphor-doc-doc/`: the engine's private profile and a generated font list.
+- `~/.config/phosphor-doc-doc/`: the engine's private profile and a generated font list,
+  and `settings.json`.
 - `~/.cache/phosphor-doc-doc/`: the downloaded engine archive (install from source only).
+- Safety copies of unsaved work (below).
+- Your name, inside the files you save, only if you enter it in Settings.
 - A temporary blank file for each new untitled document, in the system temp folder.
 
 ## The engine
@@ -22,24 +26,39 @@ prevents that in two ways:
 The engine's `versionrc` file still contains LibreOffice's update address, because Doc-Docs
 does not edit the engine's files. With the update module absent, nothing reads it.
 
-The engine does contain code that can use a network (libcurl, for opening documents kept on web
-servers). Doc-Docs offers no way to ask for that, but the code is there, which is why the
-measurement below matters.
+The engine does contain code that can use a network (libcurl). Left alone it would use it in two
+places we found: pasting text from a web page downloaded that page's pictures, and opening an
+.html file fetched the page's stylesheet. Doc-Docs stops both, twice over (DECISIONS D39):
 
-Documents can contain links to remote content (a linked image on a web server, for
-example). **Not yet verified:** whether the engine fetches such content when a document is
-opened in Doc-Docs. Until it is tested and, if needed, blocked, treat documents from
-strangers the way you would in any office suite.
+1. Pasted text is cleaned before the engine sees it. Anything that points to another computer is
+   removed. Links stay as links; nothing follows them.
+2. The engine's own settings, in Doc-Docs' private profile, send any web access to a port on this
+   computer where nothing listens. It fails at once.
 
-## What has and has not been verified
+The same settings switch off macros and other active content in documents.
 
-- Verified by reading the code: Doc-Docs' own code imports no networking module.
-- Verified by the fetch script's tests: the update module is never unpacked.
-- Seen, not proof: the packages are built and self-tested with the network switched off, so
-  Doc-Docs needs no connection to work. That does not show it never tries.
-- **Not yet verified by measurement:** that the running program opens no sockets. This
-  needs a run under a network monitor on a real machine and is on the ROADMAP before any
-  release. Phosphor's network-activity view is the natural tool.
+## Measured on 2026-12-22
+
+A whole session was run with every network call recorded (`strace`): typing, spelling, nine of the
+engine's dialogs, pasting web text both ways, a table, saving, PDF, opening a document that links to
+a picture on a web server, and the print window.
+
+- **Connections to other computers: none.**
+- One connection to this computer's own print service (CUPS, 127.0.0.1 port 631).
+- Control run: the same paste with the cleaning bypassed reached for the website before the engine's
+  settings were closed, and hits the dead port now. So the recording does catch it.
+
+Opening .html, .rtf, .docx and .odt files that link to a web server produced no request to it.
+The tests repeat these checks against a small web server on every run.
+
+What this does not show: it was a container, not a desktop, and it covers the ways in we thought of.
+A print job goes wherever your printer is, which may be on your network.
+
+## Safety copies
+
+While a document has unsaved changes, a copy is written every two minutes to
+`~/.local/state/phosphor-doc-doc/recovery/`, readable only by you. Saving or closing the document
+deletes it. Password-protected documents get none. Settings can change the interval or turn it off.
 
 ## The one time the network is used
 

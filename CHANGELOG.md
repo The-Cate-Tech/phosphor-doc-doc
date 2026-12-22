@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.1.0 (2026-12-22), Everyday
+
+The first version meant for daily work. All 37 capabilities planned for 0.1 are in.
+
+- **Real settings windows.** Character, Paragraph, Page Setup, Table and Picture Properties, Lists,
+  Special Characters, Links, Properties, Word Count and Thesaurus, drawn in the Phosphor look.
+- **Find and replace,** in a strip under the toolbar: match case, whole words, find all.
+- **Printing** with a preview of the exact PDF the printer gets: page ranges, copies, both sides,
+  paper, pages per sheet, scaling, and your printer's own options.
+- **Tables:** pick a size on a grid; rows, columns, merge, split; drag borders; repeat the heading row.
+- **Pictures:** insert, drag to move or resize, wrap text around them, describe them for screen readers.
+- **Pages:** margins, paper size, orientation, page breaks, headers, footers and page numbers.
+- **Text:** colour, highlight, strikethrough, superscript, subscript, case, line spacing, indents,
+  list levels, copy formatting, clear formatting, formatting marks.
+- **Safety copies** every two minutes while you work, offered back after a crash.
+- **Pasting** keeps the look from other programs, matches this document, or drops everything; your choice.
+- **Password-protected files** open. PDF export can set a password, pick pages, and make PDF/A.
+- Page width, whole page, and several pages side by side.
+- A Settings window: your name, where new files go, safety copies, page view, spelling.
+- **Privacy, measured.** The engine used to fetch web pictures when you pasted from a page, and a
+  web page's stylesheet when you opened an .html file. Both are blocked, and every way we tried now
+  stays on this computer (docs/PRIVACY.md).
+- Fixed: the licence overview inside the 0.0.3 packages named another Phosphor app. 0.0.3 was never
+  published; this release replaces it.
+
 ## 0.0.3 (2026-12-22), pre-alpha
 
 - **RPM for RHEL 10, Rocky 10 and Fedora.** One file for both, with its own engine; no extra

@@ -156,7 +156,7 @@ Provides:       bundled(pdfium) = 161.0.8216
 %description
 Phosphor Doc-Docs is a word processor that opens like any traditional one, in a dark look that
 is easy on the eyes. It opens and saves OpenDocument, Word (.docx and .doc), Rich Text and plain
-text, and exports PDF. RHEL 10 and its rebuilds ship no office suite, so this package brings its
+text, exports PDF, and prints what the preview shows. RHEL 10 and its rebuilds ship no office suite, so this package brings its
 own LibreOffice engine, official and unmodified, private to this program.
 
 No telemetry, no account, no update checks.

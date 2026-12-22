@@ -406,6 +406,18 @@ def test_opening_a_document_contacts_nobody(app, win, website, tmp_path):
     assert hits == []
 
 
+def test_the_engine_itself_cannot_reach_a_website(app, win, website, tmp_path):
+    """Without the paste cleaning, and through the one format known to fetch on opening."""
+    url, hits = website
+    win.doc.paste(f'<img src="{url}/raw.png">', "text/html")
+    page = tmp_path / "page.html"
+    page.write_text(f'<html><head><link rel="stylesheet" href="{url}/s.css"></head><body><p>x<img src="{url}/i.png"></p></body></html>')
+    pump(app, 1.0)
+    assert win.open_path(str(page))
+    pump(app, 2.0)
+    assert hits == []
+
+
 # ---- protected files and recovery ---------------------------------------------------
 
 

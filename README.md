@@ -4,26 +4,30 @@ A word processor for the Phosphor suite, by Dennis Godowsky (Cate-Tech). It open
 traditional word processor, in the Phosphor Modern dark look, with the page you write on set
 a gentle step apart from the window so it is easy on the eyes.
 
-**Status: pre-alpha (0.1.0).** The foundation works and is tested: open, type, format, copy and
-paste, spell check with suggestions, save and export. Tables, pictures, printing and find and
-replace have no controls yet; they are what 0.1 is for. The full plan is public:
+**Status: 0.1.0, everyday use.** Write, format, find and replace, tables, pictures, headers and page
+numbers, printing with an exact preview, safety copies. Tested in clean Rocky 10 and Fedora
+installs; a real desktop with SELinux enforcing is the next check. The full plan is public:
 [97 capabilities](docs/CAPABILITIES.md), each with a release, and the [roadmap](docs/ROADMAP.md).
 
-![Phosphor Doc-Docs with the Night sheet](docs/img/night-sheet.png)
+![Phosphor Doc-Docs with a table and a picture on the Night sheet](docs/img/night-sheet.png)
+
+![Page Setup](docs/img/page-setup.png)
+
+![The print window, showing the exact PDF that will be printed](docs/img/print.png)
 
 ![The right-click menu with spelling suggestions](docs/img/right-click.png)
 
 ## What it is
 
-- **A real word processor first.** Styles, fonts, lists, alignment, undo, spell check as you
-  type, page and word count, zoom.
+- **A real word processor first.** Styles, fonts, lists, tables, pictures, headers, page setup,
+  find and replace, printing, spell check and thesaurus.
 - **Opens and saves the formats people actually send you:** OpenDocument (.odt), Word
   (.docx and the older .doc), Rich Text (.rtf), plain text, and PDF export. It also opens
   older formats such as WordPerfect and Microsoft Works through the engine's import filters
   (see the honest list in [docs/FORMATS.md](docs/FORMATS.md)).
 - **Built for RHEL 10, Rocky 10 and Fedora, on GNOME, with SELinux enforcing.** RHEL 10 and
   Rocky 10 no longer ship an office suite, so Doc-Docs brings its own engine.
-- **No telemetry. No network code. No update checks.** See [docs/PRIVACY.md](docs/PRIVACY.md).
+- **No telemetry. No update checks. Nothing leaves your computer,** and we measured it. See [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Free software, GPL-3.0-or-later.**
 
 ## What makes it different
@@ -32,7 +36,7 @@ Doc-Docs does not reinvent document layout. Its engine is **LibreOffice**, offic
 unmodified, which is why a 1997 Word file and a modern .docx both open correctly on day one.
 What Doc-Docs adds is everything around the engine:
 
-- A clean, single-toolbar Qt interface in the Phosphor Modern look, in place of
+- A clean Qt interface in the Phosphor Modern look, in place of
   LibreOffice's own.
 - **Night sheet:** the page shown dark with light text while colours keep their hue. It is a
   view only; the file is never changed, and "True white" shows exactly what will print.

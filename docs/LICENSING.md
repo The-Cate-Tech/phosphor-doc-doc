@@ -16,6 +16,8 @@ listed in [THIRD-PARTY.md](../THIRD-PARTY.md). This is a careful reading, not le
   their licence headers intact. MPL is a per-file licence: those files stay MPL-2.0, and
   our shim, which includes them, is GPL-3.0-or-later.
 - **Qt / PySide6** is offered as LGPL-3.0, GPL-2.0 or GPL-3.0. We use it under LGPL-3.0.
+- **pypdfium2 and PDFium** (BSD-3-Clause or Apache-2.0) draw the print preview. Apache-2.0 and
+  GPL-3.0 are compatible, which is one more reason Doc-Docs is GPL-3.0-or-later and not GPL-2.0-only.
 - **numpy** (BSD-3-Clause) and **QtAwesome / QtPy / Phosphor Icons** (MIT) are permissive.
 - **Fonts.** Inter and Courier Prime are under the SIL Open Font License 1.1, which allows
   bundling with software as long as the fonts are not sold on their own; each licence text
