@@ -214,5 +214,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   from Petra as usual.
 - **D44. Doc-Docs names its document before every engine call.** The engine keeps one current view for
   the whole program and opens dialogs only for that one; closing any other document cleared it, and
-  dialogs silently stopped. Found by the packages' self-test, not by the test suite, which now covers it. It also
-  moves the keyboard focus over, because the engine's PDF writer crashes on a focus left in a closed document.
+  dialogs silently stopped. Found by the packages' self-test, not by the test suite, which now covers it.
+  Related: the engine's PDF writer crashes if the keyboard focus was left in a closed document. Before
+  every PDF, `pdd_settle` moves the focus to ours and waits for the engine to say it is done, instead of
+  hoping a short pause is enough. Stressed with 168 exports on fully loaded processors: no crash.

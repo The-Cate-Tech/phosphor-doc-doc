@@ -17,11 +17,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /* LibreOfficeKitEnums.h cannot be included from C (its unstable-API part is C++), so the one
  * value needed from it is repeated here. It is part of the engine's stable interface. */
 #define PDD_FEATURE_DOCUMENT_PASSWORD    (1ULL << 0)
 #define PDD_FEATURE_PART_IN_INVALIDATION (1ULL << 2)
+#define PDD_CALLBACK_COMMAND_RESULT              16
 #define PDD_CALLBACK_DOCUMENT_PASSWORD           20
 #define PDD_CALLBACK_DOCUMENT_PASSWORD_TO_MODIFY 21
 
@@ -33,6 +35,8 @@ static LibreOfficeKit *g_office;
 static Event g_queue[QUEUE_MAX];
 static int g_count;
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_reported = PTHREAD_COND_INITIALIZER;
+static unsigned g_reports;                 /* commands that have reported themselves done */
 
 /* A copy of the whole payload on one line. Whole, because a long selection or a right-click
  * menu runs to kilobytes; one line, because pdd_drain hands events over as lines and the
@@ -71,6 +75,12 @@ static void on_event(int type, const char *payload, void *data)
 {
     (void)data;
     pthread_mutex_lock(&g_lock);
+    if (type == PDD_CALLBACK_COMMAND_RESULT) {      /* only pdd_settle asks for these */
+        g_reports++;
+        pthread_cond_broadcast(&g_reported);
+        pthread_mutex_unlock(&g_lock);
+        return;
+    }
     if (g_count >= QUEUE_MAX) {
         /* Queue full: collapse to one "repaint everything" so nothing is lost. */
         for (int i = 0; i < g_count; i++) free(g_queue[i].payload);
@@ -147,6 +157,33 @@ void pdd_size(void *d, long *w, long *h)
 {
     LibreOfficeKitDocument *doc = d;
     doc->pClass->getDocumentSize(doc, w, h);
+}
+
+/* Bring the engine's keyboard focus into this document and wait until it is there.
+ *
+ * The engine's PDF writer uses whatever window has the focus, and crashes if that window
+ * belonged to a document that has since been closed. Focus moves with key events, which the
+ * engine works through on its own thread, in order. So: press Shift alone (it types nothing),
+ * then run a command that reports when it is done; once the report is in, so is the focus.
+ * Gives up after three seconds. Returns 1 if the report came. */
+int pdd_settle(void *d)
+{
+    LibreOfficeKitDocument *doc = d;
+    struct timespec until;
+    pthread_mutex_lock(&g_lock);
+    unsigned before = g_reports;
+    pthread_mutex_unlock(&g_lock);
+    doc->pClass->postKeyEvent(doc, 0, 0, 4096);
+    doc->pClass->postKeyEvent(doc, 1, 0, 4096);
+    doc->pClass->postUnoCommand(doc, ".uno:StatusBarVisible", NULL, 1);
+    clock_gettime(CLOCK_REALTIME, &until);
+    until.tv_sec += 3;
+    pthread_mutex_lock(&g_lock);
+    int rc = 0;
+    while (g_reports == before && rc == 0) rc = pthread_cond_timedwait(&g_reported, &g_lock, &until);
+    int ok = g_reports != before;
+    pthread_mutex_unlock(&g_lock);
+    return ok;
 }
 
 /* 0 = RGBA, 1 = BGRA (premultiplied), as LibreOffice reports it. */

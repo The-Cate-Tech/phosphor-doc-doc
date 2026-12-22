@@ -99,6 +99,7 @@ def _shim() -> ctypes.CDLL:
     lib.pdd_password_state.restype = ci
     lib.pdd_view.argtypes, lib.pdd_view.restype = [vp], ci
     lib.pdd_set_view.argtypes = [vp, ci]
+    lib.pdd_settle.argtypes, lib.pdd_settle.restype = [vp], ci
     lib.pdd_dialog.argtypes = [vp, ctypes.c_ulonglong, cp]
     lib.pdd_graphic.argtypes = [vp, ci, ci, ci]
     lib.pdd_close.argtypes = [vp]
@@ -242,10 +243,6 @@ class Document:
         if Document._current is not self:
             self._lib.pdd_set_view(self._doc, self._view)
             Document._current = self
-            # The keyboard focus may still belong to a window that is gone, and the engine's PDF
-            # writer follows it and crashes. Shift alone types nothing and brings it here.
-            for press in (KEY_DOWN, KEY_UP):
-                self._lib.pdd_key(self._doc, press, 0, 4096)
         return self._doc
 
     def close(self) -> None:
@@ -332,6 +329,8 @@ class Document:
         ext = (fmt or target.suffix.lstrip(".")).lower()
         if ext not in SAVE_FILTERS:
             raise EngineError(f"Doc-Docs cannot save as .{ext}")
+        if ext == "pdf":
+            self._lib.pdd_settle(self._here())      # or the engine's PDF writer can crash
         opts = b"TakeOwnership" if take_ownership else json.dumps(options).encode() if options else None
         return bool(self._lib.pdd_save_as(self._here(), target.as_uri().encode(), SAVE_FILTERS[ext].encode(), opts))
 
