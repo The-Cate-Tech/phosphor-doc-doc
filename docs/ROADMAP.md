@@ -9,7 +9,7 @@ screenplay tools, templates and the local model. Numbers like (#65) point at tha
 Releases are in the order people need them, and no dates are promised. A release is finished when
 its list works, not when a day arrives.
 
-## 0.0.3: installable (released 2026-12-22 as a pre-release)
+## 0.0.3: installable (built 2026-12-22, a pre-release)
 
 - One RPM for EL 10 and Fedora, and one AppImage, each complete in itself.
 - `phosphor-doc-doc --selftest` proves an installed copy works.
