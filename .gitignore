@@ -9,3 +9,5 @@ dist/
 src/phosphor_doc_doc/engine/liblokshim.so
 # The engine is fetched by scripts/fetch_engine.py, never committed
 /engine/
+# Downloaded parts of the packages (scripts/fetch-vendor.sh)
+/vendor/

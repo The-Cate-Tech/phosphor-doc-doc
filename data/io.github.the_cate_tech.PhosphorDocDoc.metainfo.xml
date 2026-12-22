@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2026 Dennis Godowsky -->
+<component type="desktop-application">
+  <id>io.github.the_cate_tech.PhosphorDocDoc</id>
+  <launchable type="desktop-id">phosphor-doc-doc.desktop</launchable>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Phosphor Doc-Docs</name>
+  <summary>Write documents in a dark, uncluttered word processor</summary>
+  <developer id="io.github.the_cate_tech"><name>Dennis Godowsky (Cate-Tech)</name></developer>
+  <description>
+    <p>Phosphor Doc-Docs opens like any traditional word processor, in a dark look that is easy
+      on the eyes. It opens and saves OpenDocument, Word, Rich Text and plain text, and exports
+      PDF, using LibreOffice's document engine, official and unmodified.</p>
+    <p>There is no telemetry, no account and no update check. This is an early version: see the
+      roadmap for what is still to come.</p>
+  </description>
+  <categories><category>Office</category><category>WordProcessor</category></categories>
+  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-doc-doc</url>
+  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-doc-doc/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The Night sheet view</caption>
+      <image>https://raw.githubusercontent.com/The-Cate-Tech/phosphor-doc-doc/main/docs/img/night-sheet.png</image>
+    </screenshot>
+  </screenshots>
+  <provides><binary>phosphor-doc-doc</binary></provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.0.3" date="2026-12-22">
+      <description><p>First RPM and AppImage, and a self-test.</p></description>
+    </release>
+  </releases>
+</component>

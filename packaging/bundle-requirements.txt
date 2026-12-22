@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Dennis Godowsky
+# Exactly the Python packages inside the RPM and the AppImage (DECISIONS D32). pip checks every
+# hash, so a changed or swapped file stops the build. To update one: change the version, replace
+# the hash with the one PyPI lists for that file, rebuild, re-read the notices.
+# The PySide6 version must match QT_VERSION in scripts/pins.sh.
+PySide6-Essentials==6.12.1 \
+    --hash=sha256:a00502f8690532b30eb5a40fc2b9268cb43448c668030812f29b542c09f5cec2
+shiboken6==6.12.1 \
+    --hash=sha256:d03e14ac31e1c14929ac3962120000165a14d87ffef518c6b06457786c1b6f03
+QtPy==2.4.3 \
+    --hash=sha256:72095afe13673e017946cc258b8d5da43314197b741ed2890e563cf384b51aa1
+numpy==2.5.5 \
+    --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507
+packaging==26.4 \
+    --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+qtawesome==1.4.2 \
+    --hash=sha256:dbf08524428fa2df73918ce362153254cd44f089380576d84bfaad8f40eece45

@@ -1,18 +1,49 @@
 # Packaging
 
-**Status: not built yet.** Planned for after the word processor is finished (ROADMAP).
-Decisions D19 to D21 in docs/DECISIONS.md.
+Two packages, both built from the same folder (DECISIONS D32):
 
-Three packages, all published on GitHub releases, all carrying the engine:
-
-| package | for | notes |
+| package | for | built by |
 |---|---|---|
-| AppImage | one file, any x86_64 distro with glibc 2.34+ | Follow Phosphor Burn's `scripts/build-appimage.sh`: pinned CPython from python-build-standalone, wheels by hash, trimmed, licence notices generated for exactly what is inside, update information for AppImageUpdate, a sources archive beside it. Add: `scripts/fetch_engine.py` into the AppDir, the shim compiled in the build, `PDD_ENGINE` set by AppRun. |
-| tarball | unpack-and-run, no FUSE needed | The same tree as the AppDir with a `phosphor-doc-doc` launcher script and the install/uninstall steps for the menu entry. |
-| Flatpak | Flathub later (D20) | App ID in the suite's pattern (Pt uses `io.github.the_cate_tech.Pt`). Open question: Flathub builds from source, and LibreOffice is a very heavy build. Check whether the engine can come from the existing `org.libreoffice.LibreOffice` Flatpak as a base or extension before attempting a from-source module. A local, non-Flathub Flatpak can bundle the official binaries. |
+| RPM | RHEL 10, Rocky 10, AlmaLinux 10, Fedora | `make rpm` |
+| AppImage | any x86_64 desktop with glibc 2.34 or newer; tested only on the two above | `make appimage` |
 
-Expect each package to be several hundred MB: the engine alone is about 500 MB unpacked.
-Trimming it further (unused filters, extra fonts, locales) is worth measuring.
+Flatpak waits for the Phosphor store (D34). Debian and Arch come after 1.0's groundwork.
 
-Building needs the workstation or CI: the development container these files were written
-in could not download the standalone CPython the AppImage build uses.
+## Building on Rocky 10
+
+    make deps
+    make test
+    make rpm
+    make appimage
+
+Files land in `dist/`. `make deps` is the only step that asks for your password. For a release,
+the suite's `phosphor-release phosphor-doc-doc` runs the same steps from a clean clone and puts
+the files on a draft release.
+
+## How it works
+
+1. `scripts/fetch-vendor.sh` downloads Python, Qt, the Python packages, the licence texts and the
+   LibreOffice engine into `vendor/`, checking each against a SHA-256 kept in this repository.
+   **This is the only step that uses the network.**
+2. `scripts/build-bundle.sh` turns `vendor/` into one folder with a launcher, removes what the app
+   never loads, writes the licence notices (and stops if one is missing), and runs the self-test.
+3. The RPM puts that folder in `/usr/lib64/phosphor-doc-doc`. The AppImage wraps it.
+
+`scripts/make-dist.sh` packs source and `vendor/` into the tarball the RPM is built from, which is
+why the RPM builds with no network.
+
+## Changing a version
+
+- Python or Qt: `scripts/pins.sh`, and `packaging/bundle-requirements.txt` for the wheels.
+- The engine: `scripts/fetch_engine.py`, the headers in `native/include/LibreOfficeKit`, and the
+  `bundled(...)` lines in the spec (docs/FORK.md, "Keeping up with the engine").
+- Doc-Docs itself: `src/phosphor_doc_doc/__init__.py`, `pyproject.toml`, the spec, the metainfo
+  file, the changelog and the README's install command. A test fails if they disagree.
+
+After changing any of the first two, run `scripts/check-libs.sh BUNDLE` and compare its list with
+the `Requires` in the spec.
+
+## Not done
+
+- The packages are not signed yet. `SHA256SUMS` is published beside them.
+- `dnf upgrade` does not find new versions until there is a repository (D33).

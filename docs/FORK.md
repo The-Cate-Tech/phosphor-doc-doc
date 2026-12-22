@@ -28,7 +28,8 @@ Doc-Docs uses is named in [THIRD-PARTY.md](../THIRD-PARTY.md).
 - The C shim (`native/lokshim.c`) between Python and the engine's interface.
 - Night sheet and Soft paper: views applied on screen, never to the file.
 - The choice of which engine modules to include, the private profile, and the fetch script.
-- Planned: the template manager, the screenplay tools, the local AI plug-in.
+- Planned: the dialogs drawn in our own look from the engine's descriptions (D29), the template
+  manager, the screenplay tools, the built-in local model.
 
 ## What we do not do
 
@@ -46,10 +47,10 @@ Doc-Docs uses is named in [THIRD-PARTY.md](../THIRD-PARTY.md).
 If LibreOffice Writer suits you, use it. It is excellent, and Doc-Docs exists because of it.
 Doc-Docs is for people who want:
 
-- a word processor that installs on RHEL 10 or Rocky 10 without Flatpak, as one download
+- a word processor that installs on RHEL 10 or Rocky 10 without Flatpak or extra repositories, as one download
 - the Phosphor suite's dark look and a single uncluttered toolbar
 - a guarantee, by construction, that the program never goes online
-- (planned) guided screenwriting and an optional local AI that runs on their own GPU
+- (planned) guided screenwriting, and an optional local model that runs on their own computer
 
 ## Keeping up with the engine
 

@@ -4,9 +4,10 @@ A word processor for the Phosphor suite, by Dennis Godowsky (Cate-Tech). It open
 traditional word processor, in the Phosphor Modern dark look, with the page you write on set
 a gentle step apart from the window so it is easy on the eyes.
 
-**Status: pre-alpha (0.0.2).** The foundation works and is tested: open, type, format, copy
-and paste, spell check with suggestions, save and export. Templates, the screenplay tools and the optional local AI are not
-built yet. See [docs/ROADMAP.md](docs/ROADMAP.md) for what is done and what is next.
+**Status: pre-alpha (0.0.3).** The foundation works and is tested: open, type, format, copy and
+paste, spell check with suggestions, save and export. Tables, pictures, printing and find and
+replace have no controls yet; they are what 0.1 is for. The full plan is public:
+[97 capabilities](docs/CAPABILITIES.md), each with a release, and the [roadmap](docs/ROADMAP.md).
 
 ![Phosphor Doc-Docs with the Night sheet](docs/img/night-sheet.png)
 
@@ -20,8 +21,8 @@ built yet. See [docs/ROADMAP.md](docs/ROADMAP.md) for what is done and what is n
   (.docx and the older .doc), Rich Text (.rtf), plain text, and PDF export. It also opens
   older formats such as WordPerfect and Microsoft Works through the engine's import filters
   (see the honest list in [docs/FORMATS.md](docs/FORMATS.md)).
-- **Built for RHEL, Rocky and Fedora, tested on Rocky Linux 10.** RHEL 10 and Rocky 10 no
-  longer ship an office suite, so Doc-Docs brings its own engine. Debian and Arch are targets.
+- **Built for RHEL 10, Rocky 10 and Fedora, on GNOME, with SELinux enforcing.** RHEL 10 and
+  Rocky 10 no longer ship an office suite, so Doc-Docs brings its own engine.
 - **No telemetry. No network code. No update checks.** See [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Free software, GPL-3.0-or-later.**
 
@@ -37,27 +38,42 @@ What Doc-Docs adds is everything around the engine:
   view only; the file is never changed, and "True white" shows exactly what will print.
 - An engine that is private to Doc-Docs: its own profile folder, no system-wide install, and
   the update-check module left out entirely.
-- Planned: a template manager, a guided screenplay mode that teaches the format as you
-  write, and an optional local AI plug-in that only exists if you load a model yourself.
+- Planned: a template manager, a guided screenplay mode that teaches the format as you write,
+  and a built-in local model that you load and eject yourself, whose edits arrive as tracked
+  changes you accept or refuse.
 
 [docs/FORK.md](docs/FORK.md) says exactly what is LibreOffice's work and what is ours.
 
-## Install from source
+## Install
+
+**RHEL 10, Rocky 10, AlmaLinux 10, Fedora.** One command, once the 0.0.3 release is published:
+
+    sudo dnf install https://github.com/The-Cate-Tech/phosphor-doc-doc/releases/download/v0.0.3/phosphor-doc-doc-0.0.3-1.el10.x86_64.rpm
+
+The same file serves all of them, and nothing outside the distribution's own repositories is
+needed. Remove it with `sudo dnf remove phosphor-doc-doc`.
+
+**AppImage.** Download `Phosphor-Doc-Docs-x86_64.AppImage` from the
+[releases page](https://github.com/The-Cate-Tech/phosphor-doc-doc/releases), allow it to run
+(`chmod +x`), and open it.
+
+Both are large (the engine is a whole office suite's) and complete: nothing is downloaded later.
+To check that an install works: `phosphor-doc-doc --selftest`.
+
+**From source,** for yourself only, without `sudo`:
 
     git clone https://github.com/The-Cate-Tech/phosphor-doc-doc
     cd phosphor-doc-doc
     ./install.sh
 
-Needs Python 3.10 or newer and `gcc`. Nothing is installed system-wide and `sudo` is never
-used. The installer downloads the engine (about 210 MB, checked against a pinned SHA-256)
-and PySide6 from PyPI. `./install.sh --uninstall` removes it again.
-
-AppImage, tarball and Flatpak packages are planned; see [packaging/README.md](packaging/README.md).
+Needs Python 3.10 or newer and `gcc`. `./install.sh --uninstall` removes it again. Building the
+packages yourself is in [packaging/README.md](packaging/README.md).
 
 ## Documentation
 
 | | |
 |---|---|
+| [docs/CAPABILITIES.md](docs/CAPABILITIES.md) | Everything it will do, item by item, and when |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every design decision, and why |
 | [docs/FORK.md](docs/FORK.md) | Our relationship to LibreOffice |
 | [docs/LICENSING.md](docs/LICENSING.md), [THIRD-PARTY.md](THIRD-PARTY.md) | Licences of everything used |

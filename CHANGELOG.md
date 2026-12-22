@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.3 (2026-12-22), pre-alpha
+
+- **RPM for RHEL 10, Rocky 10 and Fedora.** One file for both, with its own engine; no extra
+  repository needed.
+- **AppImage,** one file, nothing to install.
+- `phosphor-doc-doc --selftest` checks that an installed copy opens, types, formats, saves and
+  reopens every format. `--version` and `--help` work too.
+- The plan is published: 97 capabilities, each with a release (docs/CAPABILITIES.md), and a new
+  roadmap.
+
 ## 0.0.2 (2026-12-22), pre-alpha
 
 - **Right-click menu:** Cut, Copy, Paste, Paste Without Formatting, Delete, Select All. On a

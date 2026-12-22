@@ -70,3 +70,11 @@ Photo and Burn use the CRT bezel; Doc-Docs uses a dark sheet. Ship a simplified 
 Dennis wants the suite to cover everyday PC needs. Not yet chosen or ordered; candidates
 that fit the same base are a presentation app (same engine, Impress module), a PDF viewer,
 a plain notes editor and an image viewer. Ask before starting any of them.
+
+## Added 2026-12-22
+
+- **Packages:** RPM and AppImage first, from one shared bundle (DECISIONS D32). The scripts here
+  can be copied as they are by any app on the same engine.
+- **Engine dialogs come as data** and can be drawn in the suite's look (D29). The spreadsheet and
+  the presentation app need the same renderer, so it should be written to be shared.
+- **The local model** follows Phosphor Notes: Load model, Eject, proposals only (D28).

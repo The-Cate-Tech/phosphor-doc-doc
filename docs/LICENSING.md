@@ -30,6 +30,10 @@ listed in [THIRD-PARTY.md](../THIRD-PARTY.md). This is a careful reading, not le
   converter. Formats that would need one (see FORMATS.md) are not supported.
 - **Names and logo** are not covered by the GPL: see [TRADEMARKS.md](../TRADEMARKS.md).
 - **Phosphor Icons** is an unrelated MIT project that happens to share a word with our brand.
+- **The RPM and the AppImage are collections.** Each part keeps its own licence, the RPM's
+  `License:` line names them all, and the notices for exactly what is inside are written by the
+  build (`scripts/bundle_notices.py`). Qt stays in separate library files, so anyone can replace
+  it, which is what the LGPL asks.
 - **AI models** (planned feature) are the user's to supply and are never shipped.
 
 Open items before a public release are at the bottom of THIRD-PARTY.md.

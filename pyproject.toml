@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phosphor-doc-doc"
-dynamic = ["version"]
+version = "0.0.3"
 description = "A word processor for the Phosphor suite: LibreOffice's engine under a clean dark interface"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -35,9 +35,6 @@ dev = ["pytest>=8"]
 
 [project.scripts]
 phosphor-doc-doc = "phosphor_doc_doc.__main__:main"
-
-[tool.setuptools.dynamic]
-version = { attr = "phosphor_doc_doc.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

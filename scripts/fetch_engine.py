@@ -19,6 +19,7 @@ tar, which Python's standard library unpacks by itself, so this needs no rpm2cpi
 dpkg. The files inside are identical to the RPM set's.
 
 Offline: pass the archive with PDD_ENGINE_ARCHIVE=/path/to/file.tar.gz.
+--download-only DIR puts the checked archive into DIR and stops (scripts/fetch-vendor.sh uses it).
 """
 
 from __future__ import annotations
@@ -80,25 +81,47 @@ def ar_members(data: bytes):
         pos += size + (size & 1)
 
 
-def main() -> int:
-    dest = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / ".local/share/phosphor-doc-doc/engine").resolve()
-    archive = os.environ.get("PDD_ENGINE_ARCHIVE")
-    if not archive:
-        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "phosphor-doc-doc"
-        cache.mkdir(parents=True, exist_ok=True)
-        archive = str(cache / NAME)
-        if not Path(archive).exists():
-            say(f"Downloading LibreOffice {VERSION} (about 210 MB) from The Document Foundation")
-            urllib.request.urlretrieve(URL, archive + ".part")
-            os.replace(archive + ".part", archive)
-    say("Checking SHA-256")
+def checked(path: Path) -> bool:
     digest = hashlib.sha256()
-    with open(archive, "rb") as f:
+    with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
             digest.update(block)
     if digest.hexdigest() != SHA256:
-        print(f"checksum mismatch for {archive}\n  expected {SHA256}\n  got      {digest.hexdigest()}", file=sys.stderr)
-        return 1
+        print(f"checksum mismatch for {path}\n  expected {SHA256}\n  got      {digest.hexdigest()}", file=sys.stderr)
+        return False
+    return True
+
+
+def obtain(target: Path) -> bool:
+    """Put the release archive at target, from PDD_ENGINE_ARCHIVE or the download server; check it."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        part = target.with_name(target.name + ".part")
+        given = os.environ.get("PDD_ENGINE_ARCHIVE")
+        if given:
+            shutil.copyfile(given, part)
+        else:
+            say(f"Downloading LibreOffice {VERSION} (about 210 MB) from The Document Foundation")
+            urllib.request.urlretrieve(URL, part)
+        os.replace(part, target)
+    say("Checking SHA-256")
+    return checked(target)
+
+
+def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "--download-only":
+        return 0 if obtain(Path(sys.argv[2]) / NAME) else 1
+    dest = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / ".local/share/phosphor-doc-doc/engine").resolve()
+    archive = os.environ.get("PDD_ENGINE_ARCHIVE")
+    if archive:
+        say("Checking SHA-256")
+        if not checked(Path(archive)):
+            return 1
+    else:
+        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "phosphor-doc-doc"
+        archive = str(cache / NAME)
+        if not obtain(Path(archive)):
+            return 1
 
     say(f"Unpacking into {dest}")
     tmp = dest.with_name(dest.name + ".new")

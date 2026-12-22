@@ -5,7 +5,27 @@ from __future__ import annotations
 import sys
 
 
+HELP = """Usage: phosphor-doc-doc [FILE]
+
+  --version    print the version
+  --selftest   open, type, format, save and reopen in every format, then quit
+  --help       this text"""
+
+
 def main() -> int:
+    options = [a for a in sys.argv[1:] if a.startswith("-")]
+    if "--version" in options:
+        from . import __version__
+
+        print(f"Phosphor Doc-Docs {__version__}")
+        return 0
+    if "--help" in options or "-h" in options:
+        print(HELP)
+        return 0
+    if "--selftest" in options:
+        from .selftest import run
+
+        return run()
     from PySide6.QtGui import QFontDatabase
     from PySide6.QtWidgets import QApplication
 

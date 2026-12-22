@@ -34,6 +34,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   must be complete without it. Two ways to load a model are planned: a separate plug-in with
   its own llama.cpp, or a running Phosphor. Why: no model is shipped, so nothing the user did
   not choose runs on their machine.
+  *How it is loaded changed on 2026-12-22: it is built in, not a separate plug-in. See D28.*
 
 ## Technology
 
@@ -86,13 +87,13 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D17. Copy and paste.** The engine keeps its own rich clipboard; the desktop clipboard gets
   plain text. Pasting what was just copied inside Doc-Docs keeps its formatting; text copied
   in another program arrives as plain text. Why: it is the smallest correct behaviour.
-  Rich paste from other programs is on the ROADMAP.
+  Rich paste from other programs is planned for 0.1.
 - **D18. Icons are Phosphor Icons through QtAwesome,** as in Phosphor Photo. Every icon name
   is checked by a test so a bad name cannot ship.
 
 ## Packaging and distribution
 
-- **D19. Three packages: AppImage, tarball and Flatpak, published on GitHub releases, from a
+- **D19.** *(Changed by D32 to D34: RPM and AppImage first, Flatpak later.)* **Three packages: AppImage, tarball and Flatpak, published on GitHub releases, from a
   new repository `The-Cate-Tech/phosphor-doc-doc`.** Each carries the engine, since RHEL 10
   and Rocky 10 have none.
 - **D20. The Flatpak is built to Flathub's shape but not submitted** until every repository
@@ -124,3 +125,57 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   engine's. Why: the engine's menu is long and most of it opens LibreOffice dialogs, which
   do not exist here, so those entries would do nothing. Cut, Copy and Paste also sit on the
   toolbar and show their shortcuts, because a user looked for them and could not find them.
+
+## The plan of 2026-12-22
+
+- **D27. The scope is Dennis's list of 97 capabilities** (docs/CAPABILITIES.md), each kept in his
+  words with a release beside it. Why: a list that is written down and numbered can be finished,
+  and a gap in it can be seen. The order follows how often people need a thing, so 0.1 is what an
+  ordinary letter or report takes. The list asks for command groups you can collapse, hide and
+  create; that is met by optional groups, while the one-toolbar window of D2 stays the default.
+- **D28. One local model feature, built in, the same as Phosphor Notes** (Dennis, 2026-12-22;
+  replaces the separate plug-in in D7). "Load model" picks any GGUF and "Eject" removes it; it
+  runs with llama.cpp on the processor; every model feature is hidden while nothing is loaded; no
+  model ships with the program. A running Phosphor stays the second way to provide one. Why: one
+  way of doing it across the suite is learned once and maintained once, and a second package to
+  install is friction for the people this is for. What does not change: the word processor is
+  complete without a model, spelling is a dictionary (D6), and Doc-Docs never goes online.
+  llama.cpp will run as a separate program reached through a private socket file rather than a
+  network port, if testing bears that out; the no-network test will name that single exception.
+- **D29. Doc-Docs draws the engine's dialogs itself.** Tested on 2026-12-22: asked for its
+  Character, Page Style or Table of Contents dialog, the engine does not open a window. It sends a
+  description of the dialog as data (LibreOfficeKit's JSDialog messages), keeps working, and
+  accepts answers through `sendDialogEvent`. So one renderer, in Phosphor Modern, gives every such
+  dialog. Why: about a sixth of the list sits behind those dialogs; building each by hand would
+  take far longer and drift from what the engine can do. Things people use all day (page setup,
+  find, tables) still get simpler controls of our own. This makes D26's remark that engine
+  dialogs "do not exist here" out of date once the renderer lands. Not yet tried: sending the
+  answers back.
+- **D30. A model's edits arrive as tracked changes,** under the author name "Local model". Why: the
+  suite's rule is that a model proposes and you approve. Word processors already have exactly that
+  tool, it is familiar, every edit can be taken or refused one at a time, and nothing is lost.
+  Tried on 2026-12-22: switching tracking on, replacing text and accepting it all work through our
+  layer. It is why review and the model share a release.
+- **D31. The target is RHEL 10, Rocky 10 and later, then Fedora, on GNOME, with SELinux
+  enforcing** (Dennis, 2026-12-22). Why: that is what enterprise Linux ships, it is steadier, and
+  its simplicity suits people arriving from other systems. Doc-Docs should also work on KDE, and
+  nothing is done to prevent it, but GNOME decides when the two disagree. No package may ask a
+  user to loosen SELinux: the RPM installs into the standard library folder, which gets the right
+  labels without a policy of our own, and `scripts/check-libs.sh` reports the two
+  things SELinux objects to in libraries (text relocations and executable stacks).
+
+- **D32. The RPM and the AppImage carry the same folder,** built by `scripts/build-bundle.sh`: a
+  private Python, Qt, numpy, QtAwesome and the engine, every one pinned by SHA-256. Why: EL 10 has
+  no LibreOffice, and Python and Qt versions differ between EL and each Fedora. Carrying them
+  means one RPM installs on both, needs no EPEL or CRB, and behaves the same everywhere. Cost,
+  stated plainly: about 800 MB installed, and security fixes to Qt or the engine reach users only
+  through a new Doc-Docs release, so following them is our job. Because everything is fetched
+  first and checked, the RPM builds with the network off.
+- **D33. The RPM installs with one `dnf` command straight from the GitHub release.** No repository
+  to add, no script piped into a shell. Why: it is the shortest path a newcomer can trust. Cost:
+  `dnf upgrade` will not find new versions until there is a repository; Copr or the Phosphor store
+  will solve that.
+- **D34. Flatpak waits for the Phosphor store** (Dennis, 2026-12-22). D20's reasoning about
+  Flathub still holds when its turn comes.
+- **D35. Testing covers Rocky 10 and Fedora only, for now** (Dennis, 2026-12-22). Why: effort goes
+  to the systems that matter most first. Debian, Arch and KDE are not claimed to work.

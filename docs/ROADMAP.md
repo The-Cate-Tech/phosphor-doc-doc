@@ -1,82 +1,118 @@
 # Roadmap
 
-## Done (0.0.1, 2026-12-18)
+The scope is Dennis's list of 97 capabilities, in [CAPABILITIES.md](CAPABILITIES.md), plus the
+screenplay tools, templates and the local model. Numbers like (#65) point at that list.
 
-- Engine layer over LibreOfficeKit; Qt page canvas; main window.
-- Open/save .odt .docx .doc .rtf .txt; PDF export; spell check; three page views.
-- Per-user installer from source; engine fetch with pinned checksum.
-- Icon, licence set, decision log, 19 automated tests.
+**Target:** RHEL 10 and Rocky 10 and later, then Fedora, on GNOME, with SELinux enforcing
+(DECISIONS D31). Every release must install and pass its self-test there before it goes out.
 
-## Done (0.0.2, 2026-12-22)
+Releases are in the order people need them, and no dates are promised. A release is finished when
+its list works, not when a day arrives.
 
-- Right-click menu with cut, copy, paste, spelling suggestions and "Add to Dictionary".
-- Cut, Copy and Paste on the toolbar, with every usual shortcut.
+## 0.0.3: installable (built, not yet released)
 
-## Known limits in 0.0.2
+- One RPM for EL 10 and Fedora, and one AppImage, each complete in itself.
+- `phosphor-doc-doc --selftest` proves an installed copy works.
+- The plan: this file, CAPABILITIES.md, decisions D27 to D35.
 
-Stated so nobody finds them by surprise.
+Left before publishing: build both on Petra with the suite's release script, then go through
+[TESTING.md](TESTING.md) on a real GNOME desktop.
 
-- **Not yet run on Rocky Linux 10.** Everything was built and tested headless in an Ubuntu
-  24.04 development container. First job on the workstation: `./install.sh`, then use it.
-- No tables, images, headers/footers, page setup, find and replace, or printing in the
-  interface yet. The engine does all of them; the controls are not built. Documents that
-  contain them display and save correctly.
-- No dialogs from the engine: anything that would open a LibreOffice dialog does nothing.
-- Copy and paste from other programs is plain text (DECISIONS D17).
+## 0.1 Everyday: write, format and print a normal document
+
+The first release meant for daily use.
+
+1. **The dialog renderer** (D29). First, because font, paragraph, page and properties dialogs all
+   come through it.
+2. Find and replace (#5).
+3. Printing with an exact preview (#26 to #31).
+4. Page setup: margins, paper, orientation (#48, #52). Page breaks (#54, #60).
+5. The rest of character and paragraph formatting, and the format painter (#33 to #42).
+6. Tables: insert, rows and columns, merge and split, borders, repeated header rows (#61).
+7. Pictures: insert, resize, wrap, alternative text (#62).
+8. Headers, footers and page numbers (#65). Date and time (#64), special characters (#66).
+9. Safety copies while you work, and recovery after a crash (#20, #21, #97).
+10. Pasting with formatting from other programs (#32).
+11. Password prompt for protected files (#25), document properties (#22), PDF options (#18).
+12. The remaining standard shortcuts (#88); formatting marks (#12); zoom presets (#7).
+
+Also in 0.1: measure that the running program opens no connection, including for documents that
+link to pictures on the web (PRIVACY.md).
+
+## 0.2 Layout: long and carefully laid out documents
+
+- Rulers, navigation pane, reading and outline views, several windows and split view (#9 to #13).
+- Styles you can make, save and swap as sets; document themes (#45 to #47, #67, #68).
+- Sections, columns, mirror margins, hyphenation (#49 to #57).
+- Shapes, text boxes, object order and a list of objects (#58, #59, #63, #64). Equations (#66).
+- Contents, footnotes and endnotes, captions and cross-references (#70, #71, #73).
+- The deeper half of tables and pictures (#61, #62). Watermarks and page borders (#69).
+- A toolbar and shortcuts you can change (#2 to #4, #89). Thesaurus and AutoCorrect (#79).
+
+## 0.3 Review, and the local model
+
+These belong together: the model's edits arrive as tracked changes (D30), so review comes first.
+
+- Track changes, comments, comparing versions, restricting edits (#80 to #83).
+- **Load model / Eject** (D28), built in and working as it does in Phosphor Notes:
+  - Pick any GGUF. It runs on this computer, on the processor.
+  - While it is loaded: fix grammar, change tone, shorten, summarise, suggest, explain. Always on
+    text you selected, always as a proposal.
+  - Ejected, every model feature is gone from the window. Doc-Docs is complete without one.
+- Grammar checking that needs no model (#79). Read aloud with offline voices (#14).
+- Removing hidden information, accessibility and compatibility checks (#23, #24).
+
+## 0.4 Templates and screenplay
+
+**Templates:** letter, résumé, report, memo, minutes, cover pages, stage play, screenplay. They are
+ordinary files in a folder, so you can add your own (#15, #60, #64).
+
+**Screenplay mode** (decided 2026-12-18), all five parts:
+
+- **Guided scene builder:** panels and drop-downs (INT./EXT., location, time of day, weather,
+  appearance and the rest) that insert correctly formatted elements.
+- **Tab and Enter formatting:** the usual typing flow through scene heading, action, character,
+  parenthetical, dialogue and transition.
+- **Teaching sidebar:** explains each element, and the rule behind it, as you use it.
+- **Fountain and Final Draft (.fdx) files,** and an industry-standard PDF.
+- **Highlighting** of what is missing, incomplete or wrongly formatted. Fixed rules always run (a
+  scene heading without a time of day, a character with no dialogue, a name spelled two ways).
+  With a model loaded it can also comment on weak action lines, stiff dialogue and pacing.
+
+Screenplay text is always Courier Prime 12 pt: the format is defined around 12-point Courier,
+where a page is roughly a minute on screen.
+
+## 0.5 Office and automation
+
+- Mail merge, envelopes and labels (#75 to #78).
+- Citations and bibliographies, indexes (#72, #74).
+- Fill-in controls and forms (#86).
+- Macros and scripts, off until you allow them, and add-ins last (#84, #85, #87, #95).
+
+## 1.0
+
+- Old formats tested with real files: Word 95, WordPerfect, Works and the rest (#17, FORMATS.md).
+- Keyboard and screen reader use checked from end to end.
+- Nothing on the list above still marked "to be tried".
+
+## After the Phosphor store exists
+
+Flatpak (D34). Debian and Arch packages. The spreadsheet, from [handoff/](handoff/).
+
+## Known limits in 0.0.3
+
+- Tables, pictures, headers, page setup, find and replace, and printing have no controls yet.
+  Documents that contain them display and save.
+- The engine's dialogs are not drawn yet, so nothing in the menus opens one.
+- Text pasted from other programs arrives plain (D17).
 - One document per window, one window per process.
-- No password prompt for protected files.
-- Input methods (CJK and similar) commit text but show no in-progress composition.
-- HiDPI is coded for but untested on a real HiDPI screen.
-- Night sheet flips photos' light and dark (D3).
-- The engine renders on the interface thread: a very heavy page can stutter while typing.
+- Password-protected files cannot be opened.
+- Input methods for Chinese, Japanese and similar commit text but show nothing while composing.
+- Night sheet flips the light and dark of photos (D3).
+- A very heavy page can stutter while typing, because the engine draws on the interface thread.
 
-## Next: finish the word processor (D1)
+## Done
 
-In order. Each lands with tests.
-
-1. Run on Rocky 10; fix whatever a real desktop shows.
-2. Find and replace; print; page setup (size, margins, orientation).
-3. Tables, images, headers and footers, page numbers, page breaks.
-4. Rich copy and paste with other programs.
-5. Recent files; autosave and crash recovery; several windows.
-6. Real-file testing of the legacy formats (FORMATS.md).
-7. Measure network silence under a monitor (PRIVACY.md).
-
-## Then: packages (D19, D20)
-
-AppImage, tarball, Flatpak manifest. See packaging/README.md.
-
-## Then: templates
-
-A template manager with document types to fill in: letter, résumé, report, memo, minutes,
-stage play, screenplay (manual template). Templates are ordinary .ott/.odt files in a
-folder, so users can add their own.
-
-## Then: screenplay mode
-
-Decided 2026-12-18. All five parts:
-
-- **Guided scene builder:** panels and drop-downs (INT./EXT., location, time of day,
-  weather, appearance, and the rest) that insert correctly formatted elements.
-- **Tab/Enter auto-format:** the industry typing flow through scene heading, action,
-  character, parenthetical, dialogue, transition.
-- **Teaching sidebar:** explains each element and the rule behind it as it is used, so the
-  writer learns the format.
-- **Fountain and Final Draft (.fdx) files,** and industry-standard PDF.
-- **Highlighting** of sections that are missing, incomplete or wrongly formatted. Two layers:
-  rule-based checks that always run (a scene heading without INT./EXT. or time of day, a
-  character cue with no dialogue, inconsistent character names), and AI checks only when a
-  model is loaded (weak action lines, on-the-nose dialogue, pacing).
-
-Screenplay text is locked to Courier Prime 12 pt: the format is defined around 12-point
-Courier, where a page is roughly a minute of screen time.
-
-## Then: local AI plug-in (D7)
-
-Optional, loaded by the user. Grammar, tone, ideas and feedback on what is being written.
-Either its own small llama.cpp engine in a separate package, or a running Phosphor.
-
-## Later: the rest of the suite
-
-See docs/handoff/. A spreadsheet and a calculator are specified there; other PC
-necessities follow the same pattern.
+- **0.0.2 (2026-12-22):** right-click menu with spelling suggestions, visible cut, copy and paste.
+- **0.0.1 (2026-12-18):** the engine layer, the page, the window, five formats and PDF, spell
+  check, three page views, installer from source.

@@ -53,3 +53,19 @@ so the same layer can sit under a spreadsheet (handoff/SPREADSHEET.md).
 2. Add an action in `_build_actions` with `uno=...`; if it has an on/off state, make it
    `checkable` and add it to `self._checks`.
 3. Use a Phosphor icon name; `tests/test_window.py` fails if the name does not exist.
+
+## Planned pieces, and where they will sit
+
+- `ui/dialogs.py`: draws the engine's dialogs from the JSDialog messages it sends (event types 36
+  and 46) and answers with `sendDialogEvent`, which the shim has to expose (DECISIONS D29).
+- `ai/`: starts and stops the model runner, and turns its suggestions into tracked changes (D28,
+  D30). Nothing else in the program may import it, so Doc-Docs stays complete without it.
+- `screenplay/`: element rules, Fountain and Final Draft files, the scene builder. The rules know
+  nothing about Qt, so they can be tested alone.
+
+## The installed folder
+
+    bin/phosphor-doc-doc    launcher: points PDD_ENGINE at engine/ and starts the private Python
+    python/                 CPython, Qt, numpy, QtAwesome, Doc-Docs
+    engine/                 LibreOffice, unmodified
+    doc/                    licences and where every source is

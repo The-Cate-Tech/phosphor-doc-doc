@@ -38,7 +38,7 @@ Documents in these formats are saved as one of the tested formats above.
 **Needed from Dennis:** real files from his own archive in as many of these as he has, to
 turn this list into tested entries.
 
-## Planned, written by Doc-Docs itself
+## Planned for 0.4, written by Doc-Docs itself
 
 - Fountain (.fountain): plain-text screenplay format.
 - Final Draft (.fdx): import and export.
@@ -49,4 +49,4 @@ turn this list into tested entries.
   flowing text. Its module is left out; Doc-Docs exports PDF only.
 - **Formats that need a proprietary converter.** None is shipped (LICENSING.md).
 - **Password-protected files.** The engine can open them, but Doc-Docs has no password
-  prompt yet, so they cannot be opened. What the user sees when one is tried has not been tested.
+  prompt yet (planned for 0.1), so they cannot be opened. What the user sees when one is tried has not been tested.
