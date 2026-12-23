@@ -6,7 +6,7 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Phosphor Doc-Docs</name>
-  <summary>Write documents in a dark, uncluttered word processor</summary>
+  <summary>Write and edit documents</summary>
   <developer id="io.github.the_cate_tech"><name>Dennis Godowsky (Cate-Tech)</name></developer>
   <description>
     <p>Phosphor Doc-Docs opens like any traditional word processor, in a dark look that is easy
@@ -20,10 +20,14 @@
   <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-doc-doc/issues</url>
   <screenshots>
     <screenshot type="default">
-      <caption>The Night sheet view</caption>
-      <image>https://raw.githubusercontent.com/The-Cate-Tech/phosphor-doc-doc/main/docs/img/night-sheet.png</image>
+      <caption>Write on a dark page that prints as normal paper</caption>
+      <image type="source" width="1180" height="820">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-doc-doc/main/docs/img/night-sheet.png</image>
     </screenshot>
   </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#8ff0b5</color>
+    <color type="primary" scheme_preference="dark">#17613c</color>
+  </branding>
   <provides><binary>phosphor-doc-doc</binary></provides>
   <content_rating type="oars-1.1"/>
   <releases>
