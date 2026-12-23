@@ -67,6 +67,14 @@ def words(xml):
     return re.sub(r"<[^>]+>", "", re.search(r"<office:body>.*</office:body>", xml, re.S)[0])
 
 
+def wait_until(app, ready, seconds=10):
+    """For things the engine reports when it gets round to it, such as the word count (about 0.8 s)."""
+    end = time.time() + seconds
+    while time.time() < end and not ready():
+        pump(app, 0.05)
+    return ready()
+
+
 def wait_dialog(app, win, seconds=5):
     end = time.time() + seconds
     while time.time() < end and not win.dialogs.open:
@@ -563,6 +571,5 @@ def test_pdf_options(app, win, tmp_path):
 
 def test_status_bar(app, win):
     win.doc.type_text("three small words")
-    pump(app, 0.8)
-    assert "3 words" in win.words_label.text() and "character" in win.words_label.text()
-    assert "English" in win.language_label.text() and win.proof_label.text() == "Spelling on"
+    assert wait_until(app, lambda: "3 words" in win.words_label.text() and "character" in win.words_label.text())
+    assert wait_until(app, lambda: "English" in win.language_label.text() and win.proof_label.text() == "Spelling on")

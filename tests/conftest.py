@@ -14,6 +14,9 @@ os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp(prefix="pdd-test-state-")
 
 _status = 0
 
+# As on many work computers. The engine must stay offline even for the addresses on this list.
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = "localhost,127.0.0.1"
+
 
 def pytest_sessionfinish(session, exitstatus):
     global _status

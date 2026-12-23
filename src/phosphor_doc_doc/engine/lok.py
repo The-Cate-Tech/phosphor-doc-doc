@@ -199,6 +199,10 @@ def start(profile_dir: str | None = None, author: str = "", spelling: bool = Tru
     # Spelling runs in the engine (Hunspell); it only loads the languages named here.
     os.environ.setdefault("LOK_ALLOWLIST_LANGUAGES", "en-US en-GB")
     os.environ["FONTCONFIG_FILE"] = _fontconfig(Path(profile_dir).parent)
+    # A NO_PROXY list on this computer would let the engine reach the sites on it past the dead proxy
+    # in _SAFE: the engine's downloader reads that list itself. Doc-Docs needs no web access at all.
+    for name in ("no_proxy", "NO_PROXY"):
+        os.environ.pop(name, None)
     ok = _shim().pdd_init(find_engine().encode(), Path(profile_dir).as_uri().encode())
     if not ok:
         raise EngineError("LibreOffice engine failed to start")

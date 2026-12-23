@@ -6,6 +6,8 @@
 - New documents start at 12 points instead of 11.
 - The font and size boxes show the right values about a second after a file opens, not only
   after the first key.
+- The engine stays offline on computers with a `NO_PROXY` setting too. Before, opening or pasting a web
+  page there could fetch its pictures from the addresses on that list.
 - The listing in software stores has a shorter summary, brand colours and a clearer caption.
 - If you ever installed with `install.sh`, remove that copy first: `./install.sh --uninstall`. It
   hides the packaged one.

@@ -225,3 +225,9 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D46. The RPM and `install.sh` must not both be installed.** A copy from `install.sh` lives in the
   home folder and wins over the RPM, in the terminal and in the menu, so a new version seems to change
   nothing. The README says to remove it first.
+- **D47. Doc-Docs clears `NO_PROXY` for itself before the engine starts.** The engine is kept offline by a
+  proxy that isn't there (`_SAFE` in `engine/lok.py`), and a `NO_PROXY` list, common on work computers, lets it go
+  around that for the addresses listed. Found 2026-12-23 because the test machine has such a list and Petra
+  doesn't; the tests now always set one. A browser opened from Doc-Docs may not see the list either.
+- **D48. Tests wait for what the engine reports, not for a fixed time.** The word count arrives about 0.8 s
+  after typing. A test that allowed exactly 0.8 s stopped the 0.1.1 build on Petra.
