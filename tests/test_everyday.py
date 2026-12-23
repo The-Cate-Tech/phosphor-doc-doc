@@ -147,7 +147,7 @@ def test_character_dialog_effects(app, win, tmp_path):
 
 @pytest.mark.parametrize("action, expect", [
     ("a_strike", "line-through"), ("a_super", 'text-position="super'), ("a_sub", 'text-position="sub'),
-    ("a_grow", 'font-size="13pt"'), ("a_indent", "margin-left=")])
+    ("a_grow", 'font-size="14pt"'), ("a_indent", "margin-left=")])
 def test_format_buttons(app, win, tmp_path, action, expect):
     win.doc.type_text("some words")
     win.a_all.trigger()
@@ -208,6 +208,40 @@ def test_find_and_replace(app, win, tmp_path):
     bar.find()
     pump(app, 0.8)
     assert bar.said.text() == "Not found"
+
+
+def test_font_list_opens_with_a_click_anywhere(app, win, tmp_path):
+    box = win.font_box
+    assert not box.isEditable() and box.count() > 3
+    assert not [i for i in range(box.count()) if "Awesome" in box.itemText(i) or "codicon" in box.itemText(i)]
+    QTest.mouseClick(box, Qt.LeftButton, Qt.NoModifier, QPoint(20, box.height() // 2))     # on the name, not the arrow
+    pump(app)
+    assert box.view().isVisible()
+    box.hidePopup()
+    win.doc.type_text("fonts")
+    win.a_all.trigger()
+    pump(app, 0.3)
+    pick = next(i for i in range(box.count()) if box.itemText(i) != box.currentText())
+    box.setCurrentIndex(pick)
+    box.activated.emit(pick)
+    pump(app)
+    assert box.itemText(pick) in saved(win, tmp_path)[0]
+    box.show_font("Not Installed Sans")
+    assert box.currentIndex() == -1 and box.placeholderText() == "Not Installed Sans"
+
+
+def test_font_and_size_are_right_before_the_first_key(app, win, tmp_path):
+    assert (win.font_box.currentText() or win.font_box.placeholderText(), win.size_box.currentText()) == ("Carlito", "12")
+    win.doc.type_text("size")
+    pump(app)
+    assert 'font-size="12pt"' in saved(win, tmp_path)[1]
+    other = tmp_path / "other.fodt"
+    other.write_text(lok._BLANK_FODT.replace("Carlito", "Liberation Serif").replace("12pt", "20pt").replace("<text:p/>", "<text:p>x</text:p>"))
+    assert win.open_path(str(other))
+    pump(app, 2.5)          # the engine takes about 1.3 s to say
+    assert (win.font_box.currentText() or win.font_box.placeholderText(), win.size_box.currentText()) == ("Liberation Serif", "20")
+    win.new_document()
+    assert win.size_box.currentText() == "12"
 
 
 # ---- pages --------------------------------------------------------------------------

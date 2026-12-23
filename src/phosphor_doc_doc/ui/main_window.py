@@ -11,10 +11,10 @@ import tempfile
 from pathlib import Path
 
 import qtawesome as qta
-from PySide6.QtCore import QSize, QStandardPaths, Qt, QTimer
-from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QIcon, QKeySequence, QPainter, QPixmap
+from PySide6.QtCore import QSize, QStandardPaths, QStringListModel, Qt, QTimer
+from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QFontDatabase, QIcon, QKeySequence, QPainter, QPixmap
 from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QFontComboBox, QGridLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu,
+    QComboBox, QFileDialog, QGridLayout, QInputDialog, QLabel, QLineEdit, QListView, QMainWindow, QMenu,
     QMessageBox, QPushButton, QSlider, QToolBar, QToolButton, QVBoxLayout, QWidget, QWidgetAction,
 )
 
@@ -80,6 +80,41 @@ def _args(**values) -> str:
     kinds = {bool: "boolean", int: "long", str: "string"}
     return json.dumps({k.replace("__", "."): {"type": kinds[type(v)], "value": str(v).lower() if isinstance(v, bool) else str(v)}
                        for k, v in values.items()})
+
+
+class FontList(QStringListModel):
+    """Font names, each drawn in its own letters when it comes into view."""
+
+    def data(self, index, role=Qt.DisplayRole):
+        if role == Qt.FontRole:
+            name = super().data(index, Qt.DisplayRole)
+            # A symbol font can't spell its own name; those stay in the interface font.
+            if name and QFontDatabase.WritingSystem.Latin in QFontDatabase.writingSystems(name):
+                return QFont(name, 12)
+            return None
+        return super().data(index, role)
+
+
+class FontBox(QComboBox):
+    """A plain drop-down: click anywhere on it for the list. With the list open, typing the
+    first letters jumps to a font."""
+
+    def __init__(self):
+        super().__init__()
+        # The buttons' pictures come from icon fonts loaded into this program; not for writing.
+        icons = {name for name in qta._instance().fontname.values()}
+        self.setModel(FontList(sorted(
+            (f for f in QFontDatabase.families() if f not in icons and not QFontDatabase.isPrivateFamily(f)), key=str.lower), self))
+        self.setMaxVisibleItems(16)
+        view = QListView()
+        view.setUniformItemSizes(True)          # or every font is loaded just to measure it
+        view.setMinimumWidth(300)
+        self.setView(view)
+
+    def show_font(self, name: str) -> None:
+        """Show what the text uses, also when that font isn't installed here."""
+        self.setPlaceholderText(name)
+        self.setCurrentIndex(self.findText(name, Qt.MatchFixedString))
 
 
 class MainWindow(QMainWindow):
@@ -441,8 +476,8 @@ class MainWindow(QMainWindow):
         self.style_box.setToolTip("Paragraph style")
         self.style_box.activated.connect(self._apply_style)
         tb.addWidget(self.style_box)
-        self.font_box = QFontComboBox()
-        self.font_box.setMaximumWidth(190)
+        self.font_box = FontBox()
+        self.font_box.setFixedWidth(190)
         self.font_box.setToolTip("Font")
         self.font_box.activated.connect(self._apply_font)
         tb.addWidget(self.font_box)
@@ -503,7 +538,7 @@ class MainWindow(QMainWindow):
         self._uno(".uno:StyleApply", json.dumps(args))
 
     def _apply_font(self, *_):
-        self._uno(".uno:CharFontName", _arg("CharFontName.FamilyName", "string", self.font_box.currentFont().family()))
+        self._uno(".uno:CharFontName", _arg("CharFontName.FamilyName", "string", self.font_box.currentText()))
 
     def _apply_size(self, *_):
         try:
@@ -626,7 +661,7 @@ class MainWindow(QMainWindow):
                 if name == ".uno:SpellOnline":
                     self.proof_label.setText("Spelling on" if value == "true" else "Spelling off")
             elif name == ".uno:CharFontName" and value:
-                self.font_box.setCurrentFont(QFont(value))
+                self.font_box.show_font(value)
             elif name == ".uno:FontHeight" and value:
                 size = value.split()[0]
                 size = size.rstrip("0").rstrip(".") if "." in size else size
@@ -701,6 +736,7 @@ class MainWindow(QMainWindow):
         self._end_safety()
         if old:
             old.close()
+            doc.activate()          # or the engine reports nothing about it until the first key
         self.doc = doc
         self._modified = False
         self._password = None
@@ -708,6 +744,10 @@ class MainWindow(QMainWindow):
         self._page = 1
         self.a_header.setChecked(False)
         self.a_footer.setChecked(False)
+        if doc.untitled:            # the engine says nothing about these until the first key
+            self.font_box.show_font(lok.DEFAULT_FONT)
+            self.size_box.setEditText(str(lok.DEFAULT_SIZE))
+            self.style_box.setCurrentText("Body")
         self.canvas.set_document(doc)
         self._safety = recovery.SafetyCopy(None if doc.untitled else doc.path)
         self._unsaved_since_copy = False

@@ -4,7 +4,7 @@ A word processor for the Phosphor suite, by Dennis Godowsky (Cate-Tech). It open
 traditional word processor, in the Phosphor Modern dark look, with the page you write on set
 a gentle step apart from the window so it is easy on the eyes.
 
-**Status: 0.1.0, everyday use.** Write, format, find and replace, tables, pictures, headers and page
+**Status: 0.1.1, everyday use.** Write, format, find and replace, tables, pictures, headers and page
 numbers, printing with an exact preview, safety copies. Tested in clean Rocky 10 and Fedora
 installs; a real desktop with SELinux enforcing is the next check. The full plan is public:
 [97 capabilities](docs/CAPABILITIES.md), each with a release, and the [roadmap](docs/ROADMAP.md).
@@ -50,9 +50,12 @@ What Doc-Docs adds is everything around the engine:
 
 ## Install
 
-**RHEL 10, Rocky 10, AlmaLinux 10, Fedora.** One command, once 0.1.0 is on the releases page:
+**RHEL 10, Rocky 10, AlmaLinux 10, Fedora.** One command, once 0.1.1 is on the releases page:
 
-    sudo dnf install https://github.com/The-Cate-Tech/phosphor-doc-doc/releases/download/v0.1.0/phosphor-doc-doc-0.1.0-1.el10.x86_64.rpm
+    sudo dnf install https://github.com/The-Cate-Tech/phosphor-doc-doc/releases/download/v0.1.1/phosphor-doc-doc-0.1.1-1.el10.x86_64.rpm
+
+If you installed an earlier version with `install.sh`, run `./install.sh --uninstall` in that folder
+first. That copy lives in your home folder and would keep opening instead of this one.
 
 The same file serves all of them, and nothing outside the distribution's own repositories is
 needed. Remove it with `sudo dnf remove phosphor-doc-doc`.

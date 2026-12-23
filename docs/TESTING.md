@@ -65,8 +65,15 @@ Also on Rocky:
 `scripts/check-libs.sh` finds no text relocations and no executable stacks in the bundle, the two
 things SELinux stops in libraries.
 
-On 2026-12-18 the 19 tests of 0.0.1 passed on Petra, a real Rocky 10 workstation. 0.1.0 has not run
-there yet.
+## 0.1.1, tested 2026-12-22
+
+- 81 tests pass on Rocky 10.3. New: the font list, and font and size right after opening.
+- **Under GNOME's own window manager** (Mutter 49.4, headless) with injected mouse clicks: the
+  right-click menu opened 8 times out of 8 and stayed open.
+- On Petra, a real Rocky 10 desktop: 0.1.0 built there and its 79 tests passed. Dennis reports SELinux
+  stayed enforcing with no errors.
+
+On 2026-12-18 the 19 tests of 0.0.1 passed on Petra, a real Rocky 10 workstation.
 
 ## Engine probes for the plan, 2026-12-22
 

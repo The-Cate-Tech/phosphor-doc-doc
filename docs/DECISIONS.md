@@ -22,11 +22,10 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D4. Views never change the file.** Night sheet and Soft paper are applied to pixels on
   screen. Nothing about them is saved into the document. Why: a document must look the same
   to whoever you send it to.
-- **D5. Default body font is Carlito, 11 pt.** Why: Carlito has the same letter widths as
-  Calibri, the font most .docx files use, so documents exchanged with Word users keep their
-  line and page breaks. Inter (the Phosphor Modern interface font) is in the font list for
-  anyone who wants it. *Open: Dennis has not confirmed this default; it was the
-  recommendation offered on 2026-12-18.*
+- **D5. Default body font is Carlito, 12 pt** (11 pt until 0.1.1; Dennis chose 12 on 2026-12-22).
+  Why Carlito: it has the same letter widths as Calibri, the font most .docx files use, so documents
+  exchanged with Word users keep their line and page breaks. Files that set their own size are not
+  affected. Inter (the Phosphor Modern interface font) is in the font list for anyone who wants it.
 - **D6. Spelling is a dictionary, not a model.** Hunspell, inside the engine, on by default.
   Why: a dictionary is instant, never invents a "correction", and works with no AI loaded.
   The optional local model is for grammar, tone, ideas and feedback (planned, see ROADMAP).
@@ -218,3 +217,11 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   Related: the engine's PDF writer crashes if the keyboard focus was left in a closed document. Before
   every PDF, `pdd_settle` moves the focus to ours and waits for the engine to say it is done, instead of
   hoping a short pause is enough. Stressed with 168 exports on fully loaded processors: no crash.
+
+## 0.1.1 (2026-12-22)
+
+- **D45. The font box is a drop-down, not a text field.** On first use Dennis took it for a box you
+  type in, and so would anyone. A click anywhere on it opens the list.
+- **D46. The RPM and `install.sh` must not both be installed.** A copy from `install.sh` lives in the
+  home folder and wins over the RPM, in the terminal and in the menu, so a new version seems to change
+  nothing. The README says to remove it first.

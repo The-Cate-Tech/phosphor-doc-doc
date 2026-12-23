@@ -238,6 +238,9 @@ class Document:
     untitled = False
     _current: "Document | None" = None      # the one the engine has as its current view
 
+    def activate(self) -> None:
+        self._here()
+
     def _here(self):
         """Make this document the engine's current one (see pdd_view in native/lokshim.c)."""
         if Document._current is not self:
@@ -345,6 +348,9 @@ class Document:
         return out
 
 
+# What a new document is written in (DECISIONS D5).
+DEFAULT_FONT, DEFAULT_SIZE = "Carlito", 12
+
 _BLANK_FODT = """<?xml version="1.0" encoding="UTF-8"?>
 <office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
@@ -353,9 +359,9 @@ _BLANK_FODT = """<?xml version="1.0" encoding="UTF-8"?>
  office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
  <office:styles>
   <style:default-style style:family="paragraph">
-   <style:text-properties style:font-name="Carlito" fo:font-family="Carlito" fo:font-size="11pt" fo:language="en" fo:country="US"/>
+   <style:text-properties style:font-name="@FONT@" fo:font-family="@FONT@" fo:font-size="@SIZE@pt" fo:language="en" fo:country="US"/>
   </style:default-style>
  </office:styles>
  <office:body><office:text><text:p/></office:text></office:body>
 </office:document>
-"""
+""".replace("@FONT@", DEFAULT_FONT).replace("@SIZE@", str(DEFAULT_SIZE))

@@ -19,7 +19,7 @@
 %global __requires_exclude_from ^%{_libdir}/%{name}/.*$
 
 Name:           phosphor-doc-doc
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Word processor with a clean dark look, powered by LibreOffice's engine
 # Doc-Docs is GPL-3.0-or-later. The rest are the bundled parts; every text is in the package.
@@ -191,6 +191,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 %{_datadir}/icons/hicolor/*/apps/%{name}.*
 
 %changelog
+* Tue Dec 22 2026 Dennis Godowsky - 0.1.1-1
+- The font box is a drop-down; new documents start at 12 points
+
 * Tue Dec 22 2026 Dennis Godowsky - 0.1.0-1
 - Everyday word processing: dialogs, find and replace, printing, tables, pictures, safety copies
 

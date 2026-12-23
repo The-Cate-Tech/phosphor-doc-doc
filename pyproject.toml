@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phosphor-doc-doc"
-version = "0.1.0"
+version = "0.1.1"
 description = "A word processor for the Phosphor suite: LibreOffice's engine under a clean dark interface"
 readme = "README.md"
 license = "GPL-3.0-or-later"

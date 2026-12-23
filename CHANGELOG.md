@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 (2026-12-22)
+
+- The font box is now a real drop-down: click anywhere on it to see the fonts, each in its own letters.
+- New documents start at 12 points instead of 11.
+- The font and size boxes show the right values about a second after a file opens, not only
+  after the first key.
+- If you ever installed with `install.sh`, remove that copy first: `./install.sh --uninstall`. It
+  hides the packaged one.
+
+This is the first published version of 0.1. It includes everything under 0.1.0 below.
+
 ## 0.1.0 (2026-12-22), Everyday
 
 The first version meant for daily work. All 37 capabilities planned for 0.1 are in.
