@@ -38,6 +38,7 @@ JSDIALOG = 46
 CONTEXT_MENU = 23
 
 KEY_DOWN, KEY_UP = 0, 1
+TEXT = 0            # getDocumentType: 1 spreadsheet, 2 presentation, 3 drawing, 4 other
 MOUSE_DOWN, MOUSE_UP, MOUSE_MOVE = 0, 1, 2
 
 # Where a LibreOffice "program" directory may be: Doc-Docs' own engine first (put there by
@@ -105,6 +106,8 @@ def _shim() -> ctypes.CDLL:
     lib.pdd_close.argtypes = [vp]
     lib.pdd_size.argtypes = [vp, ctypes.POINTER(ctypes.c_long), ctypes.POINTER(ctypes.c_long)]
     lib.pdd_tile_mode.argtypes, lib.pdd_tile_mode.restype = [vp], ci
+    lib.pdd_type.argtypes, lib.pdd_type.restype = [vp], ci
+    lib.pdd_text_input.argtypes = [vp, ci, cp]
     lib.pdd_paint.argtypes = [vp, vp, ci, ci, ci, ci, ci, ci]
     lib.pdd_key.argtypes = [vp, ci, ci, ci]
     lib.pdd_mouse.argtypes = [vp, ci, ci, ci, ci, ci, ci]
@@ -148,9 +151,15 @@ def _fontconfig(config_dir: Path) -> str:
 
 # Settings written into the engine's own profile at every start, so that a document, or pasted
 # text, can never make the engine go online or run a macro. (path, name, value)
+#
+# DisableActiveContent is deliberately not in this list, and is switched back off below for
+# profiles that 0.1.1 and earlier wrote. It sounds like a safety setting, but what it does is stop
+# the engine loading embedded objects, and a chart is one: charts vanished from every file that
+# was opened, and saving such a file as .docx crashed the engine (DECISIONS D49). Macros, links
+# and web access are each switched off by their own settings here.
 _SAFE = [
+    ("org.openoffice.Office.Common/Security/Scripting", "DisableActiveContent", "false"),
     ("org.openoffice.Office.Common/Security/Scripting", "BlockUntrustedRefererLinks", "true"),
-    ("org.openoffice.Office.Common/Security/Scripting", "DisableActiveContent", "true"),
     ("org.openoffice.Office.Common/Security/Scripting", "DisableMacrosExecution", "true"),
     ("org.openoffice.Office.Common/Security/Scripting", "DisablePythonRuntime", "true"),
     ("org.openoffice.Office.Common/Security/Scripting", "MacroSecurityLevel", "3"),
@@ -226,6 +235,7 @@ class Document:
             raise EngineError(f"Could not open {self.path.name}: {self._lib.pdd_error().decode()}")
         self._view = self._lib.pdd_view(self._doc)
         Document._current = self
+        self.kind = self._lib.pdd_type(self._doc)       # TEXT, or something Doc-Docs has no window for
         self.bgra = self._lib.pdd_tile_mode(self._doc) == 1
         self._drain_buf = ctypes.create_string_buffer(1 << 22)
 
@@ -284,6 +294,17 @@ class Document:
                 self.key(9, 1282)
             else:
                 self.key(ord(ch), 0)
+
+    def compose(self, text: str) -> None:
+        """Text an input method is still putting together; shown in the document as it grows."""
+        self._lib.pdd_text_input(self._here(), 0, text.encode())
+
+    def commit(self, text: str = "") -> None:
+        """What an input method settled on: an emoji, an accented letter, a Chinese word.
+        Empty text ends a composition and keeps what compose() last showed."""
+        if text:
+            self._lib.pdd_text_input(self._here(), 0, text.encode())
+        self._lib.pdd_text_input(self._here(), 2, b"")
 
     def mouse(self, kind: int, x: int, y: int, count: int = 1, buttons: int = 1, modifier: int = 0) -> None:
         self._lib.pdd_mouse(self._here(), kind, x, y, count, buttons, modifier)
@@ -365,6 +386,34 @@ _BLANK_FODT = """<?xml version="1.0" encoding="UTF-8"?>
   <style:default-style style:family="paragraph">
    <style:text-properties style:font-name="@FONT@" fo:font-family="@FONT@" fo:font-size="@SIZE@pt" fo:language="en" fo:country="US"/>
   </style:default-style>
+  <style:style style:name="Standard" style:family="paragraph" style:class="text"/>
+  <style:style style:name="Text_20_body" style:display-name="Text body" style:family="paragraph" style:parent-style-name="Standard" style:class="text">
+   <style:paragraph-properties fo:margin-top="0in" fo:margin-bottom="0in" fo:line-height="100%"/>
+  </style:style>
+  <style:style style:name="Heading" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard" style:class="text">
+   <style:paragraph-properties fo:margin-top="0.17in" fo:margin-bottom="0.08in" fo:keep-with-next="always"/>
+   <style:text-properties style:font-name="@FONT@" fo:font-family="@FONT@" fo:font-size="14pt"/>
+  </style:style>
+  <style:style style:name="Title" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Standard" style:class="chapter">
+   <style:paragraph-properties fo:text-align="center" fo:margin-top="0in" fo:margin-bottom="0.12in"/>
+   <style:text-properties fo:font-size="26pt" fo:font-weight="bold"/>
+  </style:style>
+  <style:style style:name="Subtitle" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Standard" style:class="chapter">
+   <style:paragraph-properties fo:text-align="center" fo:margin-top="0in" fo:margin-bottom="0.2in"/>
+   <style:text-properties fo:font-size="15pt"/>
+  </style:style>
+  <style:style style:name="Heading_20_1" style:display-name="Heading 1" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Standard" style:default-outline-level="1" style:class="text">
+   <style:paragraph-properties fo:margin-top="0.22in" fo:margin-bottom="0.08in"/>
+   <style:text-properties fo:font-size="20pt" fo:font-weight="bold"/>
+  </style:style>
+  <style:style style:name="Heading_20_2" style:display-name="Heading 2" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Standard" style:default-outline-level="2" style:class="text">
+   <style:paragraph-properties fo:margin-top="0.17in" fo:margin-bottom="0.06in"/>
+   <style:text-properties fo:font-size="16pt" fo:font-weight="bold"/>
+  </style:style>
+  <style:style style:name="Heading_20_3" style:display-name="Heading 3" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Standard" style:default-outline-level="3" style:class="text">
+   <style:paragraph-properties fo:margin-top="0.14in" fo:margin-bottom="0.05in"/>
+   <style:text-properties fo:font-size="13pt" fo:font-weight="bold"/>
+  </style:style>
  </office:styles>
  <office:body><office:text><text:p/></office:text></office:body>
 </office:document>

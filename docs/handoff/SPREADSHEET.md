@@ -51,3 +51,26 @@ Not decided. Follow SUITE-PATTERNS.md: two letters, same lettering, a dark sheet
 
 Open an .xlsx, see the grid with headers, click a cell, type a number and a formula, save.
 That is the equivalent of Doc-Docs 0.0.1 and proves the grid canvas, the only real risk.
+
+## What Doc-Docs 0.1.2 learned about the engine (2026-12-30)
+
+Every one of these applies to anything built on LibreOfficeKit, the spreadsheet included.
+
+- **Don't set `DisableActiveContent`.** It deletes charts on opening and the .docx (and likely .xlsx)
+  writer then crashes. Use the macro settings instead (DECISIONS D49).
+- **Don't pass keys through.** The engine has LibreOffice's full keyboard behind your menus, and some
+  combinations end the process (Ctrl+W, Ctrl+F4, Ctrl+Shift+M, Ctrl+Shift+O in Writer). Forward typing,
+  moving and deleting only, and make every shortcut a menu entry of your own (D50). Calc will have its
+  own list of bad keys; don't hunt for them, allow-list.
+- **Damaged files make `documentLoad` wait forever** and it can't be interrupted. Check the archive and
+  its main XML before loading, and keep a second small process that can offer to stop (D53, D54).
+  `opening.py` and `stuck.py` have no Qt-window dependencies beyond the helper's own and can be copied.
+- **`sendDialogEvent` doesn't return while its handler has a second dialog open.** Send answers on a
+  thread (D56). When closing dialogs yourself, tell the engine about each, newest first, or its modal
+  question stays open and the next call ends the process.
+- **A notice's buttons come as `okbutton`, `cancelbutton`, `closebutton`,** not `pushbutton`.
+- **Typed text longer than one UTF-16 unit** (emoji) must go through `postWindowExtTextInputEvent` (D57).
+- **One process per document** keeps a crash to one file (D51). Two processes on one profile work.
+- **Run the three sweeps** on every release: all menu entries in each kind of place, all key
+  combinations, random mouse. They found everything above in a day.
+

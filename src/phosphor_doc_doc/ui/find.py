@@ -9,7 +9,10 @@ import json
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QToolButton, QVBoxLayout, QWidget
 
+import qtawesome as qta
+
 from ..engine import lok
+from . import theme
 
 FIND, FIND_ALL, REPLACE, REPLACE_ALL = 0, 1, 2, 3
 _IGNORE_CASE, _WHOLE_WORD = 256, 16
@@ -45,7 +48,9 @@ class FindBar(QWidget):
                   button("Find All", self.find_all, "Select every match"), self.case, self.words, self.said):
             top.addWidget(w)
         top.addStretch(1)
-        close = QToolButton(text="✕", toolTip="Close  (Esc)")
+        close = QToolButton(toolTip="Close  (Esc)")
+        close.setIcon(qta.icon("ph.x", color=theme.LABEL, color_active=theme.HOVER_FG))
+        close.setAccessibleName("Close")
         close.clicked.connect(self.dismiss)
         top.addWidget(close)
         for w in (self.with_, button("Replace", self.replace), button("Replace All", self.replace_all)):

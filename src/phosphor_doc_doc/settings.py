@@ -14,6 +14,7 @@ DEFAULTS = {
     "safety_minutes": 2,        # 0 turns safety copies off
     "page_mode": "night",
     "spelling": True,
+    "recent": True,             # keep the list for File > Open Recent
 }
 
 

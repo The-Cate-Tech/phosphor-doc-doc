@@ -9,7 +9,6 @@ import zipfile
 import pytest
 
 pytest.importorskip("PySide6")
-from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
@@ -47,7 +46,7 @@ def test_type_format_save(app, tmp_path):
     assert c.viewport().grab().toImage() != before
     assert win.a_spell.isChecked()              # spelling is on without being asked for
     assert win.a_bold.isChecked()               # the toolbar follows the engine's state
-    assert win.windowTitle().startswith("• ")   # modified
+    assert win.isWindowModified()               # the title shows unsaved changes
     assert "words" in win.words_label.text()
     out = tmp_path / "window.docx"
     assert win._write(out, "docx")

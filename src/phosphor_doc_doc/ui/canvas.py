@@ -17,7 +17,7 @@ from collections import OrderedDict
 
 import numpy as np
 
-from PySide6.QtCore import QBuffer, QMimeData, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QBuffer, QMimeData, QPoint, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QContextMenuEvent, QGuiApplication, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QAbstractScrollArea, QMenu
 
@@ -42,6 +42,17 @@ _KEYS = {
     Qt.Key_Backtab: 1282, Qt.Key_Backspace: 1283, Qt.Key_Space: 1284,
     Qt.Key_Insert: 1285, Qt.Key_Delete: 1286,
 }
+
+
+# Keys that move, select or delete: these go to the engine with any of Shift, Ctrl and Alt held
+# (Ctrl+Left by word, Ctrl+Shift+End to the end, Ctrl+Backspace a word back, Alt+arrows in tables).
+_MOVING = {Qt.Key_Down, Qt.Key_Up, Qt.Key_Left, Qt.Key_Right, Qt.Key_Home, Qt.Key_End, Qt.Key_PageUp, Qt.Key_PageDown,
+           Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Backspace, Qt.Key_Delete, Qt.Key_Space}
+# Nothing else held with Ctrl or Alt reaches the engine. It has a shortcut of its own on nearly
+# every key, made for LibreOffice's interface, and several of them end Doc-Docs on the spot:
+# Ctrl+W and Ctrl+F4 close the document under it, Ctrl+Shift+O and Ctrl+Shift+M switch to views
+# that don't exist here (measured, DECISIONS D50). Doc-Docs' own shortcuts are the window's menu
+# entries, which get the key before the page does.
 
 
 def _flip_lightness(buf: bytearray) -> None:
@@ -92,6 +103,7 @@ class Canvas(QAbstractScrollArea):
     dialog_message = Signal(str)       # a dialog the engine described (ui/dialogs.py)
     engine_event = Signal(int, str)    # search results, tables, context and the rest
     picture_opened = Signal()          # a picture was double-clicked
+    files_dropped = Signal(list)       # files dragged onto the page from the file manager
     menu_extra = None                  # set by the window: more entries for the right-click menu
 
     def __init__(self, parent=None):
@@ -118,6 +130,8 @@ class Canvas(QAbstractScrollArea):
         self._set_scale()
         self.setFocusPolicy(Qt.StrongFocus)
         self.setAttribute(Qt.WA_InputMethodEnabled, True)
+        self.setAcceptDrops(True)
+        self._composing = False                # an input method is putting text together
         self.viewport().setMouseTracking(True)     # the pointer changes over table borders
         self.viewport().setCursor(Qt.IBeamCursor)
         self._pump = QTimer(self, interval=15, timeout=self._drain)
@@ -133,6 +147,7 @@ class Canvas(QAbstractScrollArea):
         self._menu_wait.stop()
         self._selection = []
         self._graphic = self._grab = self._table = self._border = None
+        self._composing = False
         self._pages = doc.page_rects() if doc else []
         self._layout()
         if doc:
@@ -488,14 +503,21 @@ class Canvas(QAbstractScrollArea):
             return self.paste()
         if mods == SHIFT and key == Qt.Key_Delete:
             return self.cut()
-        code = _KEYS.get(key, 0)
-        if not code:
-            if Qt.Key_A <= key <= Qt.Key_Z:
-                code = 512 + key - Qt.Key_A
-            elif Qt.Key_0 <= key <= Qt.Key_9:
-                code = 256 + key - Qt.Key_0
-            elif Qt.Key_F1 <= key <= Qt.Key_F12:
-                code = 768 + key - Qt.Key_F1
+        held = mods & (CTRL | ALT)
+        if key == Qt.Key_Escape and not held:
+            code = _KEYS[key]
+        elif key in _MOVING:
+            code = _KEYS[key]
+        elif held:
+            # A shortcut. The window's own (Ctrl+B, Ctrl+S...) never get here, and the engine's
+            # are not wanted.
+            return event.ignore()
+        elif Qt.Key_A <= key <= Qt.Key_Z:
+            code = 512 + key - Qt.Key_A
+        elif Qt.Key_0 <= key <= Qt.Key_9:
+            code = 256 + key - Qt.Key_0
+        else:
+            code = 0            # F keys and Insert too: the engine's meanings for them fit LibreOffice, not this window
         char = ord(text[0]) if text and text.isprintable() and not mods & CTRL else 0
         if key in (Qt.Key_Return, Qt.Key_Enter):
             char = 13
@@ -503,11 +525,56 @@ class Canvas(QAbstractScrollArea):
             char = 9
         if not code and not char:
             return super().keyPressEvent(event)
+        if char > 0xFFFF or len(text) > 1:
+            return self.doc.commit(text)        # one key event holds one 16-bit unit; an emoji is two
         self.doc.key(char, code | mods)
 
+    # Input methods: the emoji picker, a compose key, Chinese, Japanese and Korean typing. The
+    # text being put together shows in the document, underlined by the engine, until it is final.
+
     def inputMethodEvent(self, event) -> None:
-        if self.doc and event.commitString():
-            self.doc.type_text(event.commitString())
+        if not self.doc:
+            return
+        commit, draft = event.commitString(), event.preeditString()
+        if commit:
+            self.doc.commit(commit)
+            self._composing = False
+        elif self._composing and not draft:
+            self.doc.compose("")
+            self.doc.commit()
+            self._composing = False
+        if draft:
+            self.doc.compose(draft)
+            self._composing = True
+        event.accept()
+
+    def inputMethodQuery(self, query):
+        # Where the cursor is, so the input method's own window (candidates, the emoji picker)
+        # opens next to the text instead of in a corner of the screen.
+        if query == Qt.ImCursorRectangle and self._cursor:
+            return self._to_view(self._cursor).toAlignedRect()
+        if query == Qt.ImEnabled:
+            return bool(self.doc)
+        return super().inputMethodQuery(query)
+
+    # Files dragged in from the file manager open; anything else dragged here is left alone.
+
+    @staticmethod
+    def _dropped_files(event) -> list[str]:
+        data = event.mimeData()
+        return [u.toLocalFile() for u in data.urls() if u.isLocalFile()] if data and data.hasUrls() else []
+
+    def dragEnterEvent(self, event) -> None:
+        event.acceptProposedAction() if self._dropped_files(event) else event.ignore()
+
+    def dragMoveEvent(self, event) -> None:
+        event.acceptProposedAction() if self._dropped_files(event) else event.ignore()
+
+    def dropEvent(self, event) -> None:
+        files = self._dropped_files(event)
+        if files:
+            event.acceptProposedAction()
+            self.files_dropped.emit(files)
 
     def mousePressEvent(self, event) -> None:
         if not self.doc:

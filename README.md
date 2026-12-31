@@ -4,9 +4,11 @@ A word processor for the Phosphor suite, by Dennis Godowsky (Cate-Tech). It open
 traditional word processor, in the Phosphor Modern dark look, with the page you write on set
 a gentle step apart from the window so it is easy on the eyes.
 
-**Status: 0.1.1, everyday use.** Write, format, find and replace, tables, pictures, headers and page
-numbers, printing with an exact preview, safety copies. Tested in clean Rocky 10 and Fedora
-installs; a real desktop with SELinux enforcing is the next check. The full plan is public:
+**Status: 0.1.2, everyday use.** Write, format, find and replace, tables, pictures, charts kept as they
+are, headers and page numbers, footnotes, columns, spelling, printing with an exact preview, safety
+copies, several documents at once. 0.1.2 is a bug pass: every menu entry, key and mouse action was
+tried by machine and what broke was fixed ([CHANGELOG](CHANGELOG.md)). Tested in clean Rocky 10 and
+Fedora installs, and 0.1.1 on a real Rocky 10 desktop with SELinux enforcing. The full plan is public:
 [97 capabilities](docs/CAPABILITIES.md), each with a release, and the [roadmap](docs/ROADMAP.md).
 
 ![Phosphor Doc-Docs with a table and a picture on the Night sheet](docs/img/night-sheet.png)
@@ -27,7 +29,7 @@ installs; a real desktop with SELinux enforcing is the next check. The full plan
   (see the honest list in [docs/FORMATS.md](docs/FORMATS.md)).
 - **Built for RHEL 10, Rocky 10 and Fedora, on GNOME, with SELinux enforcing.** RHEL 10 and
   Rocky 10 no longer ship an office suite, so Doc-Docs brings its own engine.
-- **No telemetry. No update checks. Nothing leaves your computer,** and we measured it. See [docs/PRIVACY.md](docs/PRIVACY.md).
+- **No telemetry, and no update check unless you click one. Nothing leaves your computer,** and we measured it. See [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Free software, GPL-3.0-or-later.**
 
 ## What makes it different
@@ -50,9 +52,16 @@ What Doc-Docs adds is everything around the engine:
 
 ## Install
 
-**RHEL 10, Rocky 10, AlmaLinux 10, Fedora.** One command, once 0.1.1 is on the releases page:
+**RHEL 10, Rocky 10, AlmaLinux 10.** Add the Phosphor repository once
+([how](https://github.com/The-Cate-Tech/phosphor-packages#readme)), then:
 
-    sudo dnf install https://github.com/The-Cate-Tech/phosphor-doc-doc/releases/download/v0.1.1/phosphor-doc-doc-0.1.1-1.el10.x86_64.rpm
+    sudo dnf install phosphor-doc-doc
+
+After that it is in Software with the other Phosphor apps, and updates arrive there.
+
+**Fedora, or without the repository.** One file, once 0.1.2 is on the releases page:
+
+    sudo dnf install https://github.com/The-Cate-Tech/phosphor-doc-doc/releases/download/v0.1.2/phosphor-doc-doc-0.1.2-1.el10.x86_64.rpm
 
 If you installed an earlier version with `install.sh`, run `./install.sh --uninstall` in that folder
 first. That copy lives in your home folder and would keep opening instead of this one.
@@ -75,6 +84,13 @@ To check that an install works: `phosphor-doc-doc --selftest`.
 
 Needs Python 3.10 or newer and `gcc`. `./install.sh --uninstall` removes it again. Building the
 packages yourself is in [packaging/README.md](packaging/README.md).
+
+## AI assistance
+
+The code, documents, designs and icon of Doc-Docs were written with Claude (Anthropic), to Dennis
+Godowsky's design and decisions. The bug pass of 0.1.2 was done with Claude Fable 5.2; earlier
+commits did not record which Claude model. The tests in [docs/TESTING.md](docs/TESTING.md) were run by Claude in containers
+unless that page says a person ran them. Doc-Docs contains no AI model.
 
 ## Documentation
 

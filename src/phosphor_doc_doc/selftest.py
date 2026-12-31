@@ -68,6 +68,39 @@ def _checks(folder: Path):
     pump(1.5)
     yield "dialogs open", bool(win.dialogs.open)
     win.dialogs.close_all()
+    # 0.1.2: the faults the bug pass found, checked in the copy that is actually installed.
+    made = lok.Document.new()
+    made.command(".uno:InsertObjectChart")
+    pump(1.5)
+    first, again = folder / "chart.docx", folder / "chart-again.docx"
+    ok = made.save_as(first, "docx")
+    made.close()
+    doc = lok.Document(first)
+    pump(0.5)
+    ok = ok and doc.save_as(again, "docx")
+    doc.close()
+    yield "a chart survives opening and saving", ok and any(
+        n.startswith("word/charts/") for n in zipfile.ZipFile(again).namelist())
+    win.doc.command(".uno:GoToEndOfDoc")
+    win.doc.commit("\U0001F600")
+    pump(0.5)
+    win.doc.command(".uno:SelectAll")
+    pump(0.4)
+    yield "an emoji is typed whole", "\U0001F600" in win.doc.selection()
+    from . import opening
+
+    broken = folder / "cut-off.docx"
+    broken.write_bytes(docx.read_bytes()[:900])
+    try:
+        opening.check(broken)
+        refused = False
+    except opening.CannotOpen:
+        refused = True
+    yield "a damaged file is refused, not opened", refused
+    from PySide6.QtGui import QKeySequence
+
+    keys = [a.shortcut().toString() for a in win.findChildren(type(win.a_bold)) if not a.shortcut().isEmpty()]
+    yield "Ctrl+W belongs to the window", QKeySequence("Ctrl+W").toString() in keys
     bundle = Path(__file__).resolve().parents[5]
     if (bundle / "engine").is_dir():    # a packaged copy, not a source checkout
         notices = bundle / "doc" / "licenses" / "README.txt"

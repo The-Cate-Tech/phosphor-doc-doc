@@ -22,7 +22,8 @@ so the same layer can sit under a spreadsheet (handoff/SPREADSHEET.md).
 - **Painting.** `paint(px_w, px_h, x, y, w, h)` renders a twip rectangle into pixels. The
   engine only reports later changes inside areas that have been painted (DECISIONS D9).
 - **Input.** `key`, `mouse`, `type_text`. Key codes are the engine's own (the table is in
-  `ui/canvas.py`).
+  `ui/canvas.py`). The canvas passes on only typing, moving and deleting keys (D50). Text longer than
+  one 16-bit unit, and input methods, go through `compose` and `commit` (D57).
 - **Commands.** `command(".uno:Bold")` and friends: everything in the toolbar and menus is
   one of these. Arguments are JSON.
 - **Events.** The engine calls back on its own thread. The shim copies each callback into a
@@ -47,17 +48,26 @@ so the same layer can sit under a spreadsheet (handoff/SPREADSHEET.md).
   cursor rather than what was last clicked.
 - Save uses `TakeOwnership` so the document becomes the saved file; Export does not.
 
+## Around the window (0.1.2)
+
+- `opening.py` looks a file over before the engine gets it and refuses what would hang it (D53).
+- `stuck.py` is the small second program that offers to stop an engine that hangs anyway (D54).
+- `instances.py`: one process per window. Each window writes `<pid>.json` (which file it has) and
+  listens on `<pid>.pipe` in `$XDG_RUNTIME_DIR/phosphor-doc-doc`. Opening a file that a window has
+  writes "raise" to that pipe (D51, D52). No sockets.
+- `recent.py` keeps the list for Open Recent. `updates.py` asks dnf, on a thread, when clicked (D58).
+- `ui/dialogs.py` sends each answer to an engine dialog on its own thread (D56).
+
 ## Adding a toolbar control
 
 1. Find the `.uno:` command (LibreOffice's "dispatch commands" list).
 2. Add an action in `_build_actions` with `uno=...`; if it has an on/off state, make it
-   `checkable` and add it to `self._checks`.
+   `checkable` and add it to `self._checks`. A shortcut must be given here: keys never reach the
+   engine's own shortcuts (D50).
 3. Use a Phosphor icon name; `tests/test_window.py` fails if the name does not exist.
 
 ## Planned pieces, and where they will sit
 
-- `ui/dialogs.py`: draws the engine's dialogs from the JSDialog messages it sends (event types 36
-  and 46) and answers with `sendDialogEvent`, which the shim has to expose (DECISIONS D29).
 - `ai/`: starts and stops the model runner, and turns its suggestions into tracked changes (D28,
   D30). Nothing else in the program may import it, so Doc-Docs stays complete without it.
 - `screenplay/`: element rules, Fountain and Final Draft files, the scene builder. The rules know

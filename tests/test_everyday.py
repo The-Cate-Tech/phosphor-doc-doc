@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("PySide6")
-from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt  # noqa: E402
+from PySide6.QtCore import QMimeData, QPoint, Qt  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QImage  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
-from PySide6.QtWidgets import QApplication, QLineEdit  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from phosphor_doc_doc import recovery  # noqa: E402
 from phosphor_doc_doc.engine import lok  # noqa: E402
@@ -290,7 +290,7 @@ def test_page_numbers_land_in_the_footer(app, win, tmp_path):
 
 def test_several_pages_keep_clicks_true(app, win):
     win.doc.type_text("page one")
-    for i in range(3):
+    for _ in range(3):
         win._uno(".uno:InsertPagebreak")
     pump(app)
     win.doc.type_text("last page")

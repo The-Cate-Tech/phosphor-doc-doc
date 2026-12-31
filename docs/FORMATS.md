@@ -50,3 +50,13 @@ turn this list into tested entries.
 - **Formats that need a proprietary converter.** None is shipped (LICENSING.md).
 - **Password-protected files.** The engine can open them, but Doc-Docs has no password
   prompt yet (planned for 0.1), so they cannot be opened. What the user sees when one is tried has not been tested.
+
+## What 0.1.2 learned
+
+- **Charts** inside .docx and .odt files are kept, shown and saved again (tested with a chart the engine
+  made itself; a chart from Microsoft Word has not been tried). Doc-Docs can't make or edit one yet.
+- **Plain text** that isn't UTF-8 is read as UTF-16 (by its mark) or Windows-1252 and saved as UTF-8.
+- **Damaged files** of the zipped kinds (.docx, .odt) are refused with a reason instead of freezing.
+- **Spreadsheets, presentations, PDFs, pictures and archives** are refused by name. The engine could
+  open some of them, but into a window built for text.
+

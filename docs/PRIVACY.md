@@ -1,8 +1,8 @@
 # Privacy
 
-**Doc-Docs has no telemetry, no analytics, no crash reporting, no update check and no
-account.** Its own code opens no network connection, and the engine inside it is kept from opening
-one.
+**Doc-Docs has no telemetry, no analytics, no crash reporting, no account, and no update check
+unless you click one.** Its own code opens no network connection, and the engine inside it is kept
+from opening one.
 
 ## What it writes to your disk
 
@@ -11,6 +11,12 @@ one.
   and `settings.json`.
 - `~/.cache/phosphor-doc-doc/`: the downloaded engine archive (install from source only).
 - Safety copies of unsaved work (below).
+- `~/.local/state/phosphor-doc-doc/recent.json`: the last twelve files you opened or saved, for
+  File > Open Recent. Only you can read it. Settings turns it off, which empties it.
+- `~/.local/state/phosphor-doc-doc/opened/`: when you open a text file that isn't UTF-8, a UTF-8
+  copy for the engine to read. Removed when the window closes.
+- In the session's private folder (`$XDG_RUNTIME_DIR/phosphor-doc-doc/`, gone at log-out): for each open
+  window, which file it has, so the same file is never open twice. Nothing else reads it.
 - Your name, inside the files you save, only if you enter it in Settings.
 - A temporary blank file for each new untitled document, in the system temp folder.
 
@@ -35,7 +41,9 @@ places we found: pasting text from a web page downloaded that page's pictures, a
 2. The engine's own settings, in Doc-Docs' private profile, send any web access to a port on this
    computer where nothing listens. It fails at once.
 
-The same settings switch off macros and other active content in documents.
+The same settings switch off macros, and stop documents from updating their links. Embedded objects
+such as charts are loaded: until 0.1.1 a setting kept them out, and that deleted charts from documents
+(DECISIONS D49).
 
 ## Measured on 2026-12-22
 
@@ -60,7 +68,18 @@ While a document has unsaved changes, a copy is written every two minutes to
 `~/.local/state/phosphor-doc-doc/recovery/`, readable only by you. Saving or closing the document
 deletes it. Password-protected documents get none. Settings can change the interval or turn it off.
 
-## The one time the network is used
+## When you ask for the network
+
+Three entries in the Help menu, and nothing else in the program, reach outside. Each does it only when
+you click it.
+
+- **Check for Updates** runs this computer's package manager (`dnf`), which asks the Phosphor package
+  repository on GitHub whether there is a newer Doc-Docs. That is the same request Software makes on its
+  own schedule. Doc-Docs sends nothing of its own. It is not run at start-up or on a timer.
+- **Report a Problem** and the releases link open a page on GitHub in your web browser. Nothing is filled
+  in or sent for you.
+
+## The other time the network is used
 
 Installing from source downloads the engine from The Document Foundation and Python
 packages from PyPI. That is the installer, at your request, not the program. The RPM

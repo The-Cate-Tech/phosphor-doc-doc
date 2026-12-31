@@ -29,7 +29,7 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 
 | # | what | release | how | note |
 |---|---|---|---|---|
-| 1 | Window title showing filename and basic status | done | works now, all or part | File name, and a dot when there are unsaved changes |
+| 1 | Window title showing filename and basic status | done | works now, all or part | File name, and the desktop's own mark when there are unsaved changes |
 | 2 | Customizable quick-access bar for frequent actions (save, undo, redo, repeat) | 0.2 | ours to build | Starts as today's toolbar; you choose what is on it |
 | 3 | Main command area that can be collapsed, expanded, rearranged, or extended with custom groups | 0.2 | ours to build | The single toolbar stays the default (D2). Extra groups are there to switch on, not in the way |
 | 4 | Ability to hide unused command groups and create personal ones | 0.2 | ours to build | With 2 and 3 |
@@ -41,7 +41,7 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 | 10 | Multiple document views: print layout, reading, web-style, outline, and draft | 0.2 | ours to build | Print layout is what exists today. Reading and draft in 0.2; outline comes with the navigation pane; web-style last |
 | 11 | Navigation pane for headings and structure | 0.2 | ours to build | Headings from the engine, click to jump, drag to reorder later |
 | 12 | Gridlines and formatting marks (paragraph marks, spaces, tabs) that can be toggled | 0.1 | works now (0.1.0) | Gridlines in 0.2 |
-| 13 | Ability to open multiple windows, arrange them, split a view, or view documents side-by-side with optional synchronized scrolling | 0.2 | engine, to be tried | Several windows first, then split view and side by side with linked scrolling |
+| 13 | Ability to open multiple windows, arrange them, split a view, or view documents side-by-side with optional synchronized scrolling | 0.2 | works now, all or part | Several windows since 0.1.2, each its own process (D51). Split view and side by side with linked scrolling in 0.2 |
 | 14 | Reading aids such as immersive reader modes and text-to-speech | 0.3 | ours to build | Reading view in 0.2. Read aloud uses the suite's own offline voices, never an online one |
 
 ## File Creation, Opening, and Saving
@@ -106,7 +106,7 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 | 50 | Different margins per section | 0.2 | engine, to be tried | Sections are built on page styles |
 | 51 | Page orientation and mixed orientations via sections | 0.2 | engine proven | Landscape proven for a whole document |
 | 52 | Standard and custom paper sizes | 0.1 | works now (0.1.0) | |
-| 53 | Columns: one, two, three, or more; unequal widths; spacing; optional lines; column breaks | 0.2 | engine dialog |  |
+| 53 | Columns: one, two, three, or more; unequal widths; spacing; optional lines; column breaks | 0.2 | works now, all or part | Layout > Columns since 0.1.2, for the whole page. Column breaks and sections in 0.2 |
 | 54 | Manual and automatic page breaks | 0.1 | works now (0.1.0) | |
 | 55 | Section breaks (next page, continuous, even page, odd page) | 0.2 | engine, to be tried |  |
 | 56 | Precise indentation via dialog or ruler | 0.1 | works now (0.1.0) | Ruler in 0.2 |
@@ -139,7 +139,7 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 | # | what | release | how | note |
 |---|---|---|---|---|
 | 70 | Automatic or manual tables of contents with heading-level control and update options | 0.2 | engine dialog |  |
-| 71 | Footnotes and endnotes with numbering, restart, and conversion options | 0.2 | engine proven | Footnotes proven; endnotes and options through the engine's dialog |
+| 71 | Footnotes and endnotes with numbering, restart, and conversion options | 0.2 | works now, all or part | Insert > Footnote and Endnote since 0.1.2. Numbering options through the engine's dialog in 0.2 |
 | 72 | Citations, source management, bibliographies, and common citation styles | 0.5 | ours to build | The engine's own bibliography is basic. A separate, free citation processor is to be evaluated |
 | 73 | Captions for figures and tables; cross-references | 0.2 | engine dialog |  |
 | 74 | Indexes and tables of authorities | 0.5 | engine dialog | Indexes are in the engine. It has no true table of authorities; a custom index is the nearest, and we will say so |
@@ -157,7 +157,7 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 
 | # | what | release | how | note |
 |---|---|---|---|---|
-| 79 | Spelling, grammar, thesaurus, word count, custom dictionaries, and AutoCorrect | 0.3 | works now, all or part | Spelling, word count and your own words done. Thesaurus and AutoCorrect in 0.2. Grammar in 0.3: the engine has none for English, so this is a free offline checker (to be evaluated) plus the model |
+| 79 | Spelling, grammar, thesaurus, word count, custom dictionaries, and AutoCorrect | 0.3 | works now, all or part | Spelling as you type, the Spelling window (0.1.2), word count and your own words done. Thesaurus and AutoCorrect in 0.2. Grammar in 0.3: the engine has none for English, so this is a free offline checker (to be evaluated) plus the model |
 | 80 | Track changes: enable/disable, view insertions/deletions, accept or reject individually or all, navigate by author | 0.3 | engine proven | Turning on, inserting, deleting and accept all proven |
 | 81 | Comments: insert, reply, resolve, delete, navigate | 0.3 | engine proven |  |
 | 82 | Compare and combine document versions | 0.3 | engine, to be tried |  |
@@ -176,7 +176,7 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 
 | # | what | release | how | note |
 |---|---|---|---|---|
-| 88 | Standard shortcuts for new, open, save, print, cut/copy/paste, undo/redo, select all, bold/italic/underline, find/replace, alignment, page break, and more | 0.1 | works now (0.1.0) | |
+| 88 | Standard shortcuts for new, open, save, print, cut/copy/paste, undo/redo, select all, bold/italic/underline, find/replace, alignment, page break, and more | 0.1 | works now (0.1.0) | Since 0.1.2 every shortcut is listed under Help > Keyboard Shortcuts, and no hidden ones remain (D50) |
 | 89 | Customizable shortcuts | 0.2 | ours to build |  |
 | 90 | Predictable keyboard-driven workflow without browser interference | done | works now, all or part | It is a desktop program, not a web page |
 

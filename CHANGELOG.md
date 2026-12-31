@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.1.2 (2026-12-30), the bug pass
+
+Every menu entry, every key and the mouse were tried by machine, in seven kinds of place in a document.
+What that found is fixed here. docs/TESTING.md has the detail, and what was not tested.
+
+**Fixed: things that lost work**
+
+- **Charts.** 0.1.1 removed every chart from a document as it opened, without a word. Saving as .docx then
+  crashed the program, and saving as .odt wrote the file without the chart. Charts now stay, and save.
+- **Keys that ended the program.** Ctrl+W, Ctrl+F4, Ctrl+Shift+M and Ctrl+Shift+O closed Doc-Docs on the
+  spot, unsaved work and all. Ctrl+W now closes the window and asks first.
+- **Keys that did things nobody asked for.** The engine had its own shortcuts behind ours: some opened
+  windows of LibreOffice's, some put comments or formula objects into the text, some left the keyboard
+  dead. Only typing, moving and deleting reach the engine now; every other shortcut is one of ours, and
+  Help > Keyboard Shortcuts lists them all.
+- **Damaged files froze the program for good.** A cut-off .docx, a .zip that isn't a document, or a file of
+  raw bytes made the engine wait forever. Doc-Docs now looks a file over first and says in plain words why
+  it can't be opened. If the engine still takes too long, a small window offers to stop.
+- **The Spelling window froze the program** when you corrected the last mistake. It also had no OK button
+  on its closing note; neither did any other notice from the engine.
+- **The same file in two windows.** Each window saved over the other. Now the window that has the file
+  comes forward instead, and a save says so if the file changed on disk since it was opened.
+- **A failed save says why** (no room, no permission, folder gone) instead of only "couldn't save".
+- **Saving in another format** (.docx, .doc, .rtf, .txt) first writes a safety copy, so a crash in the
+  engine's writer can't cost the work.
+
+**Fixed: everyday things**
+
+- Emoji and other characters outside the basic set typed as boxes. Input methods (accents by dead key,
+  Chinese, Japanese, Korean) now reach the page as you compose them.
+- Text files that aren't UTF-8 opened as garbage. They are now read as what they are, and Doc-Docs says so.
+- Redo also answers to Ctrl+Shift+Z. Ctrl+1, 2 and 5 set line spacing; before, they turned the paragraph
+  into a heading.
+- In a narrow window the buttons that don't fit were behind a "more" button nobody could see. It shows now.
+- Arrows and close marks in windows are drawn pictures. On Rocky's standard font some showed as boxes.
+- The line after a heading had a different gap and line height from Body. A new document's Title and
+  headings use one family of type, in sizes that step down evenly.
+- American spelling throughout: Center, Color.
+
+**New**
+
+- **File > Open Recent,** the last twelve files. Settings can turn it off, which also empties it.
+- **Several documents:** New and Open give each document its own window. One window in trouble does not
+  take the others with it. Open can take several files at once, and you can drop files on the page.
+- **Tools > Spelling** (F7) goes through the document mistake by mistake.
+- **Insert > Footnote and Endnote, Layout > Columns, Edit > Go to Page** (Ctrl+G).
+- **Help > Keyboard Shortcuts** (Ctrl+/), **Report a Problem**, and **Check for Updates**, which asks this
+  computer's own package manager, only when you click it.
+- The bottom bar says which version you have.
+
 ## 0.1.1 (2026-12-22)
 
 - The font box is now a real drop-down: click anywhere on it to see the fonts, each in its own letters.

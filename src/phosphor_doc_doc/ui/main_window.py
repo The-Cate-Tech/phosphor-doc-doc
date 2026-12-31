@@ -11,14 +11,14 @@ import tempfile
 from pathlib import Path
 
 import qtawesome as qta
-from PySide6.QtCore import QSize, QStandardPaths, QStringListModel, Qt, QTimer
-from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QFontDatabase, QIcon, QKeySequence, QPainter, QPixmap
+from PySide6.QtCore import QSize, QStandardPaths, QStringListModel, Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QActionGroup, QColor, QDesktopServices, QFont, QFontDatabase, QIcon, QKeySequence, QPainter, QPixmap
 from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QGridLayout, QInputDialog, QLabel, QLineEdit, QListView, QMainWindow, QMenu,
-    QMessageBox, QPushButton, QSlider, QToolBar, QToolButton, QVBoxLayout, QWidget, QWidgetAction,
+    QApplication, QComboBox, QFileDialog, QGridLayout, QInputDialog, QLabel, QLineEdit, QListView, QMainWindow, QMenu,
+    QMessageBox, QPushButton, QSizePolicy, QSlider, QToolBar, QToolButton, QVBoxLayout, QWidget, QWidgetAction,
 )
 
-from .. import __version__, recovery, settings
+from .. import __version__, instances, opening, recent, recovery, settings, stuck
 from ..engine import lok
 from . import theme, windows
 from .canvas import Canvas
@@ -26,6 +26,8 @@ from .dialogs import DialogHost
 from .find import FindBar
 
 APP_NAME = "Phosphor Doc-Docs"
+BYLINE = "By Dennis Godowsky, a.k.a. Cate-Tech"
+ISSUES = "https://github.com/The-Cate-Tech/phosphor-doc-doc/issues"
 
 OPEN_FILTER = (
     "Documents (*.odt *.fodt *.docx *.doc *.dot *.dotx *.rtf *.txt *.wpd *.wps *.wri *.sxw *.sdw *.abw *.lwp *.pages *.html *.htm);;"
@@ -117,6 +119,20 @@ class FontBox(QComboBox):
         self.setCurrentIndex(self.findText(name, Qt.MatchFixedString))
 
 
+class Byline(QLabel):
+    """The name, version and author in the status line: all of it, or nothing when there's no room."""
+
+    def __init__(self, text: str):
+        super().__init__(text)
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.setMinimumWidth(0)
+
+    def paintEvent(self, event) -> None:
+        if self.width() >= self.sizeHint().width():
+            super().paintEvent(event)
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -128,6 +144,9 @@ class MainWindow(QMainWindow):
         self._context = "Text"                 # what the cursor is in: Text, Table, Graphic...
         self._modified = False
         self._syncing = False
+        self._ready: opening.Ready | None = None    # a UTF-8 copy the open file was read from, if any
+        self._on_disk: tuple[int, int] | None = None   # the open file as Doc-Docs last read or wrote it
+        self.presence = instances.Presence(self._come_forward)
         self.setWindowIcon(QIcon(str(Path(__file__).resolve().parent.parent / "assets" / "phosphor-doc-doc.svg")))
         self.resize(1180, 860)
         self.canvas = Canvas(self)
@@ -136,6 +155,7 @@ class MainWindow(QMainWindow):
         self.canvas.engine_event.connect(self._on_engine)
         self.canvas.picture_opened.connect(lambda: self._uno(".uno:GraphicDialog"))
         self.canvas.modified.connect(self._touched)
+        self.canvas.files_dropped.connect(self.open_files)
         self.canvas.menu_extra = self._context_menu
         self.canvas.zoom_changed = self._show_zoom
         self.dialogs = DialogHost(self, on_close=self.canvas.setFocus)
@@ -185,7 +205,7 @@ class MainWindow(QMainWindow):
 
     def _build_actions(self):
         A = self._act
-        self.a_new = A("New", "ph.file", QKeySequence.New, self.new_document)
+        self.a_new = A("New", "ph.file", QKeySequence.New, self.new_window, tip="New document, in a window of its own")
         self.a_open = A("Open…", "ph.folder-open", QKeySequence.Open, self.open_dialog)
         self.a_save = A("Save", "ph.floppy-disk", QKeySequence.Save, self.save)
         self.a_save_as = A("Save As…", None, QKeySequence.SaveAs, self.save_as)
@@ -193,9 +213,19 @@ class MainWindow(QMainWindow):
         self.a_print = A("Print…", "ph.printer", QKeySequence.Print, self.print_document)
         self.a_properties = A("Properties…", None, None, uno=".uno:SetDocumentProperties")
         self.a_settings = A("Settings…", None, "Ctrl+,", self.open_settings)
-        self.a_quit = A("Quit", None, QKeySequence.Quit, self.close)
-        self.a_undo = A("Undo", "ph.arrow-counter-clockwise", QKeySequence.Undo, uno=".uno:Undo")
-        self.a_redo = A("Redo", "ph.arrow-clockwise", QKeySequence.Redo, uno=".uno:Redo")
+        self.a_close = A("Close", None, "Ctrl+W", self.close)
+        self.a_quit = A("Quit", None, "Ctrl+Q", self.close)
+        self.a_undo = A("Undo", "ph.arrow-counter-clockwise", "Ctrl+Z", uno=".uno:Undo")
+        self.a_redo = A("Redo", "ph.arrow-clockwise", "Ctrl+Y", uno=".uno:Redo")
+        self.a_redo.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])     # both habits
+        self.a_goto = A("Go to Page…", None, "Ctrl+G", uno=".uno:GotoPage")
+        self.a_spelling = A("Spelling…", "mdi6.spellcheck", "F7", uno=".uno:SpellingAndGrammarDialog", tip="Check the spelling of the whole document")
+        self.a_footnote = A("Footnote", None, None, uno=".uno:InsertFootnote")
+        self.a_endnote = A("Endnote", None, None, uno=".uno:InsertEndnote")
+        self.a_columns = A("Columns…", None, None, uno=".uno:FormatColumns")
+        self.a_keys = A("Keyboard Shortcuts", None, "Ctrl+/", self.show_shortcuts)
+        self.a_update = A("Check for Updates…", None, None, self.check_for_updates)
+        self.a_report = A("Report a Problem…", None, None, lambda: QDesktopServices.openUrl(QUrl(ISSUES)))
         self.a_cut = A("Cut", "ph.scissors", "Ctrl+X", self._on_canvas(self.canvas.cut))
         self.a_copy = A("Copy", "ph.copy", "Ctrl+C", self._on_canvas(self.canvas.copy))
         self.a_paste = A("Paste", "ph.clipboard", "Ctrl+V", self._on_canvas(self.canvas.paste))
@@ -234,11 +264,14 @@ class MainWindow(QMainWindow):
         self.a_header = A("Header", None, None, lambda: self._toggle_band("Header"), checkable=True)
         self.a_footer = A("Footer", None, None, lambda: self._toggle_band("Footer"), checkable=True)
         self.a_left = A("Align Left", "ph.text-align-left", "Ctrl+L", uno=".uno:LeftPara", checkable=True)
-        self.a_centre = A("Centre", "ph.text-align-center", "Ctrl+E", uno=".uno:CenterPara", checkable=True)
+        self.a_centre = A("Center", "ph.text-align-center", "Ctrl+E", uno=".uno:CenterPara", checkable=True)
         self.a_right = A("Align Right", "ph.text-align-right", "Ctrl+R", uno=".uno:RightPara", checkable=True)
         self.a_justify = A("Justify", "ph.text-align-justify", "Ctrl+J", uno=".uno:JustifyPara", checkable=True)
         self.a_bullets = A("Bulleted List", "ph.list-bullets", None, uno=".uno:DefaultBullet", checkable=True)
         self.a_numbers = A("Numbered List", "ph.list-numbers", None, uno=".uno:DefaultNumbering", checkable=True)
+        # Single, 1.5 and double on Ctrl+1, Ctrl+5 and Ctrl+2, the keys most people already know.
+        self._spacing_acts = [A(t, None, k, uno=".uno:" + u) for t, k, u in (
+            ("Single", "Ctrl+1", "SpacePara1"), ("1.15", None, "SpacePara115"), ("1.5", "Ctrl+5", "SpacePara15"), ("Double", "Ctrl+2", "SpacePara2"))]
         self.a_spell = A("Check Spelling as You Type", None, None, uno=".uno:SpellOnline", checkable=True)
         self.a_zoom_in = A("Zoom In", None, QKeySequence.ZoomIn, lambda: self._zoom_to(self.canvas.zoom * 1.1))
         self.a_zoom_out = A("Zoom Out", None, QKeySequence.ZoomOut, lambda: self._zoom_to(self.canvas.zoom / 1.1))
@@ -278,13 +311,18 @@ class MainWindow(QMainWindow):
 
     def _build_menus(self):
         bar = self.menuBar()
-        m = bar.addMenu("File")
-        self._put(m, [self.a_new, self.a_open, None, self.a_save, self.a_save_as, self.a_pdf, None, self.a_print, None,
-                      self.a_properties, self.a_settings, None, self.a_quit])
-        m = bar.addMenu("Edit")
+        m = bar.addMenu("&File")
+        self._put(m, [self.a_new, self.a_open])
+        self.recent_menu = m.addMenu("Open Recent")
+        self.recent_menu.aboutToShow.connect(self._fill_recent)
+        m.aboutToShow.connect(lambda: self.recent_menu.setEnabled(bool(self.settings["recent"] and recent.load())))
+        self._put(m, [None, self.a_save, self.a_save_as, self.a_pdf, None, self.a_print, None,
+                      self.a_properties, self.a_settings, None, self.a_close, self.a_quit])
+        m = bar.addMenu("&Edit")
         self._put(m, [self.a_undo, self.a_redo, None, self.a_cut, self.a_copy, self.a_paste, self.a_paste_match,
-                      self.a_paste_plain, self.a_painter, None, self.a_all, None, self.a_find, self.a_replace, self.a_next, self.a_previous])
-        m = bar.addMenu("View")
+                      self.a_paste_plain, self.a_painter, None, self.a_all, None, self.a_find, self.a_replace, self.a_next, self.a_previous,
+                      None, self.a_goto])
+        m = bar.addMenu("&View")
         group = QActionGroup(self)
         for key, mode in theme.PAGE_MODES.items():
             a = QAction(mode["label"], self, checkable=True, checked=key == self.canvas.page_mode)
@@ -294,20 +332,20 @@ class MainWindow(QMainWindow):
         self._put(m, [None, self.a_marks, None, self.a_fit_width, self.a_fit_page, self.a_fit_many, None,
                       self.a_zoom_in, self.a_zoom_out, self.a_zoom_100])
 
-        m = bar.addMenu("Insert")
+        m = bar.addMenu("&Insert")
         self._put(m, [self.a_page_break, self.a_blank_page, None])
         m.addMenu(self._table_picker(QMenu("Table", self)))
-        self._put(m, [self.a_picture, self.a_link, self.a_symbol, None, self.a_header, self.a_footer])
+        self._put(m, [self.a_picture, self.a_link, self.a_symbol, None, self.a_footnote, self.a_endnote, None, self.a_header, self.a_footer])
         numbers = m.addMenu("Page Numbers")
-        for text, band, side in (("Bottom Centre", "Footer", "CenterPara"), ("Bottom Right", "Footer", "RightPara"),
-                                 ("Top Centre", "Header", "CenterPara"), ("Top Right", "Header", "RightPara")):
+        for text, band, side in (("Bottom Center", "Footer", "CenterPara"), ("Bottom Right", "Footer", "RightPara"),
+                                 ("Top Center", "Header", "CenterPara"), ("Top Right", "Header", "RightPara")):
             numbers.addAction(text, lambda b=band, s=side: self._page_numbers(b, s))
         numbers.addSeparator()
         for text, uno in (("Page Number Here", ".uno:InsertPageNumberField"), ("Page Count Here", ".uno:InsertPageCountField")):
             numbers.addAction(text, lambda u=uno: self._uno(u))
         self._put(m, [None, self._act("Date", uno=".uno:InsertDateField"), self._act("Time", uno=".uno:InsertTimeField")])
 
-        m = bar.addMenu("Format")
+        m = bar.addMenu("F&ormat")
         self._put(m, [self.a_character, self.a_paragraph, None, self.a_bold, self.a_italic, self.a_under])
         lines = m.addMenu("Underline Style")
         for text, uno in (("Double", "UnderlineDouble"), ("Dotted", "UnderlineDotted")):
@@ -323,7 +361,7 @@ class MainWindow(QMainWindow):
         self._fill_spacing(spacing)
         self._put(m, [self.a_indent, self.a_outdent, None, self.a_bullets, self.a_numbers, self.a_promote, self.a_demote, self.a_list_dialog, None, self.a_clear])
 
-        m = bar.addMenu("Layout")
+        m = bar.addMenu("&Layout")
         margins = m.addMenu("Margins")
         for text, (sides, ends) in MARGINS.items():
             margins.addAction(text, lambda s=sides, e=ends: self._margins(s, e))
@@ -337,23 +375,24 @@ class MainWindow(QMainWindow):
             size.addAction(text, lambda p=wh: self._paper(p))
         size.addSeparator()
         size.addAction("Custom…", lambda: self._uno(".uno:PageDialog"))
-        self._put(m, [None, self.a_page_setup])
+        self._put(m, [None, self.a_columns, self.a_page_setup])
 
-        self.table_menu = bar.addMenu("Table")
+        self.table_menu = bar.addMenu("T&able")
         self.table_menu.addMenu(self._table_picker(QMenu("Insert Table", self)))
         self._put(self.table_menu, [None, *self._table_actions])
-        self.picture_menu = bar.addMenu("Picture")
+        self.picture_menu = bar.addMenu("&Picture")
         self._put(self.picture_menu, self._picture_actions)
 
-        m = bar.addMenu("Tools")
-        self._put(m, [self.a_spell, self._act("Word Count…", uno=".uno:WordCountDialog"), self._act("Thesaurus…", shortcut="Shift+F7", uno=".uno:ThesaurusDialog")])
-        m = bar.addMenu("Help")
+        m = bar.addMenu("&Tools")
+        self._put(m, [self.a_spelling, self.a_spell, None, self._act("Word Count…", uno=".uno:WordCountDialog"),
+                      self._act("Thesaurus…", shortcut="Shift+F7", uno=".uno:ThesaurusDialog")])
+        m = bar.addMenu("&Help")
+        self._put(m, [self.a_keys, None, self.a_update, self.a_report, None])
         m.addAction(QAction("About Phosphor Doc-Docs", self, triggered=self.about))
         self._follow_context()
 
     def _fill_spacing(self, menu) -> None:
-        for text, uno in (("Single", "SpacePara1"), ("1.15", "SpacePara115"), ("1.5", "SpacePara15"), ("Double", "SpacePara2")):
-            menu.addAction(text, lambda u=uno: self._uno(".uno:" + u))
+        self._put(menu, self._spacing_acts)
         menu.addSeparator()
         menu.addAction("More Space Between Paragraphs", lambda: self._uno(".uno:ParaspaceIncrease"))
         menu.addAction("Less Space Between Paragraphs", lambda: self._uno(".uno:ParaspaceDecrease"))
@@ -447,6 +486,14 @@ class MainWindow(QMainWindow):
         tb.setIconSize(QSize(18, 18))
         tb.setContextMenuPolicy(Qt.PreventContextMenu)
         self.addToolBar(tb)
+        # In a narrow window Qt moves what doesn't fit behind a button at the row's end. Its
+        # stock arrow is dark on this dark bar, so the buttons simply seemed to be gone.
+        more = tb.findChild(QToolButton, "qt_toolbar_ext_button")
+        if more:
+            more.setIcon(qta.icon("ph.caret-double-right", color=theme.HOVER_FG))
+            more.setIconSize(QSize(12, 12))
+            more.setStyleSheet("padding: 0; border: none;")     # it is 12 pixels wide; the usual padding left no room
+            more.setToolTip("More")
         return tb
 
     def _menu_button(self, icon: str, tip: str, menu: QMenu) -> QToolButton:
@@ -472,7 +519,7 @@ class MainWindow(QMainWindow):
         tb = self._row("Formatting")
         self.style_box = QComboBox()
         self.style_box.addItems(STYLES)
-        self.style_box.setMinimumWidth(118)
+        self.style_box.setMinimumWidth(136)
         self.style_box.setToolTip("Paragraph style")
         self.style_box.activated.connect(self._apply_style)
         tb.addWidget(self.style_box)
@@ -493,7 +540,7 @@ class MainWindow(QMainWindow):
         put(tb, [self.a_bold, self.a_italic, self.a_under, self.a_strike, self.a_super, self.a_sub])
         self._ink, self._marker = 0xE03131, 0xFFF176
         colours = self._colour_picker(QMenu(self), COLOURS, "Automatic", self._set_ink, lambda: self._uno(".uno:FontDialog"))
-        tb.addWidget(self._colour_button("mdi6.format-color-text", "Text colour", colours, "ink_button", lambda: self._set_ink(self._ink)))
+        tb.addWidget(self._colour_button("mdi6.format-color-text", "Text color", colours, "ink_button", lambda: self._set_ink(self._ink)))
         marks = self._colour_picker(QMenu(self), HIGHLIGHTS, "None", self._set_marker, lambda: self._uno(".uno:FontDialog"))
         tb.addWidget(self._colour_button("mdi6.marker", "Highlight", marks, "marker_button", lambda: self._set_marker(self._marker)))
         self._tint(self.ink_button, self._ink)
@@ -515,6 +562,9 @@ class MainWindow(QMainWindow):
         self.language_label, self.proof_label = QLabel(""), QLabel("")
         sb.addWidget(self.language_label)
         sb.addWidget(self.proof_label)
+        # Out of the way, and the first thing to give up its room in a narrow window.
+        self.byline = Byline(f"{APP_NAME} {__version__}  ·  {BYLINE}")
+        sb.addPermanentWidget(self.byline, 1)
         self.zoom_label = QLabel("100%")
         self.zoom_slider = QSlider(Qt.Horizontal)
         self.zoom_slider.setRange(10, 300)
@@ -668,10 +718,13 @@ class MainWindow(QMainWindow):
                 self.size_box.setEditText("" if size == "0" else size)     # 0: mixed sizes, or a picture
             elif name == ".uno:StyleApply" and value:
                 shown = next((k for k, v in STYLES.items() if v == value or k == value), None)
-                if value == "Default Paragraph Style":
+                # The engine follows every heading with its "Body Text" style. In a new document that
+                # is made to look exactly like Body (lok._BLANK_FODT), and it is called Body here.
+                if value in ("Default Paragraph Style", "Body Text", "Text body", "Text Body"):
                     shown = "Body"
-                if shown:
-                    self.style_box.setCurrentText(shown)
+                # With a picture or frame selected the engine names its frame style: not a paragraph style.
+                if value not in ("Graphics", "Frame", "OLE", "Formula", "Labels", "Marginalia", "Watermark"):
+                    self._show_style(shown or value)
             elif name == ".uno:StatePageNumber":
                 self.page_label.setText(value)
                 numbers = [int(n) for n in value.replace(",", "").split() if n.isdigit()]
@@ -692,6 +745,13 @@ class MainWindow(QMainWindow):
                 (self.a_undo if name.endswith("Undo") else self.a_redo).setEnabled(value != "disabled")
         finally:
             self._syncing = False
+
+    def _show_style(self, name: str) -> None:
+        """The style at the cursor, also one this short list doesn't offer (a table cell's,
+        a caption's, one a Word file brought along)."""
+        i = self.style_box.findText(name, Qt.MatchFixedString)
+        self.style_box.setPlaceholderText(name)
+        self.style_box.setCurrentIndex(i)
 
     _style_name = "Default Page Style"
     _page = 1
@@ -725,12 +785,17 @@ class MainWindow(QMainWindow):
 
     def _retitle(self) -> None:
         name = "Untitled" if not self.doc or self.doc.untitled else self.doc.path.name
-        self.setWindowTitle(f"{'• ' if self._modified else ''}{name} — {APP_NAME}")
+        # [*] is Qt's own mark for unsaved changes: it shows as * and tells the desktop too.
+        self.setWindowTitle(f"{name.replace('[*]', '[ *]')}[*] — {APP_NAME}")
+        self.setWindowModified(self._modified)
 
     # ---- files ----------------------------------------------------------------------
 
     def _set_document(self, doc: lok.Document) -> None:
         old = self.doc
+        if self._ready:
+            self._ready.clean()
+            self._ready = None
         self.dialogs.close_all()
         self.canvas.set_document(None)
         self._end_safety()
@@ -747,8 +812,10 @@ class MainWindow(QMainWindow):
         if doc.untitled:            # the engine says nothing about these until the first key
             self.font_box.show_font(lok.DEFAULT_FONT)
             self.size_box.setEditText(str(lok.DEFAULT_SIZE))
-            self.style_box.setCurrentText("Body")
+            self._show_style("Body")
         self.canvas.set_document(doc)
+        self._stamp()
+        self.presence.set_path(None if doc.untitled else doc.path)
         self._safety = recovery.SafetyCopy(None if doc.untitled else doc.path)
         self._unsaved_since_copy = False
         self._follow_context()
@@ -769,9 +836,19 @@ class MainWindow(QMainWindow):
         return choice == QMessageBox.Discard
 
     def new_document(self) -> None:
+        """A blank document in this window."""
         if self.doc and not self._may_discard():
             return
         self._set_document(lok.Document.new())
+
+    def is_blank(self) -> bool:
+        """Nothing in this window to lose: an untitled document nobody has typed in."""
+        return bool(self.doc) and self.doc.untitled and not self._modified and self._leftover is None
+
+    def new_window(self) -> None:
+        """File > New. Every document has a window of its own, so nothing is ever replaced."""
+        if not instances.new_window():
+            self.new_document()         # couldn't start another window: the old way, asking first
 
     def _folder(self) -> str:
         """Where the file windows start: next to the open file, or the chosen folder."""
@@ -783,33 +860,120 @@ class MainWindow(QMainWindow):
         return QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation) or str(Path.home())
 
     def open_dialog(self) -> None:
-        if not self._may_discard():
-            return
-        path, _ = QFileDialog.getOpenFileName(self, "Open", self._folder(), OPEN_FILTER)
-        if path:
-            self.open_path(path)
+        paths, _ = QFileDialog.getOpenFileNames(self, "Open", self._folder(), OPEN_FILTER)
+        self.open_files(paths)
+
+    def open_files(self, paths) -> None:
+        for path in paths:
+            self.open_file(path)
+
+    def open_file(self, path: str) -> bool:
+        """Open a file the person chose: here if this window is unused, else in a window of its
+        own. A file some window already has open is shown, not opened a second time."""
+        if self.doc and not self.doc.untitled and instances._same(str(self.doc.path), path):
+            self._come_forward("")
+            return True
+        other = instances.holder(path)
+        if other and instances.bring_forward(other):
+            return True
+        if self.is_blank():
+            return self.open_path(path)
+        if instances.new_window([path]):
+            return True
+        return self._may_discard() and self.open_path(path)
+
+    def _come_forward(self, token: str) -> None:
+        """Another Doc-Docs was asked for the file this window has: show this window."""
+        if token:
+            os.environ["XDG_ACTIVATION_TOKEN"] = token      # the desktop's leave to take the focus
+        if self.isMinimized():
+            self.showNormal()
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        if self.windowHandle():
+            self.windowHandle().requestActivate()
+        QApplication.alert(self)
+
+    def _fill_recent(self) -> None:
+        menu = self.recent_menu
+        menu.clear()
+        home = str(Path.home())
+        for path in recent.load():
+            if not os.path.exists(path):
+                continue
+            folder = os.path.dirname(path)
+            folder = "~" + folder[len(home):] if folder.startswith(home) else folder
+            a = menu.addAction(f"{os.path.basename(path)}    {folder}".replace("&", "&&"))
+            a.setToolTip(path)
+            a.triggered.connect(lambda _=False, p=path: self.open_file(p))
+        if menu.isEmpty():
+            menu.addAction("Nothing here yet").setEnabled(False)
+        menu.addSeparator()
+        menu.addAction("Clear This List", recent.clear)
+
+    def _remember(self, path) -> None:
+        if self.settings["recent"]:
+            recent.add(path)
 
     def _ask_password(self, name: str, wrong: bool) -> str | None:
         text, ok = QInputDialog.getText(
             self, "Password", ("That password didn't open it. " if wrong else "") + f"Password for {name}:", QLineEdit.Password)
         return text if ok else None
 
+    def _cannot(self, said: str, detail: str = "") -> None:
+        box = QMessageBox(QMessageBox.Warning, APP_NAME, said, parent=self)
+        if detail:
+            box.setDetailedText(detail)
+        box.exec()
+
     def open_path(self, path: str) -> bool:
+        """Open a file in this window, replacing what it shows."""
+        name = Path(path).name
+        try:
+            ready = opening.check(path)
+        except opening.CannotOpen as e:
+            self._cannot(str(e))
+            return False
         password = None
         while True:
             try:
-                doc = lok.Document(path, password)
+                with stuck.Watch(name):
+                    doc = lok.Document(ready.load, password)
                 break
             except lok.PasswordNeeded:
-                password = self._ask_password(Path(path).name, password is not None)
+                password = self._ask_password(name, password is not None)
                 if password is None:
+                    ready.clean()
                     return False
             except lok.EngineError as e:
-                QMessageBox.warning(self, APP_NAME, str(e))
+                ready.clean()
+                self._cannot(f"Doc-Docs couldn't open {name}. It may be damaged, or a kind of file Doc-Docs doesn't read.", str(e))
                 return False
+        if doc.kind != lok.TEXT:
+            what = {1: "a spreadsheet", 2: "a presentation", 3: "a drawing"}.get(doc.kind, "not a text document")
+            doc.close()
+            ready.clean()
+            self._cannot(f"{name} is {what}. Doc-Docs opens text documents.")
+            return False
+        doc.path = Path(path).resolve()         # also when it was read from a UTF-8 copy
         self._set_document(doc)
+        self._ready = ready
         self._password = password
+        self._remember(doc.path)
+        if ready.encoding:
+            self.statusBar().showMessage(f"Read as {ready.encoding} text. Saving writes it as UTF-8, which every program reads today.", 12000)
         return True
+
+    def _stamp(self) -> None:
+        """Note what the open file looks like on disk, to notice if another program changes it."""
+        self._on_disk = None
+        if self.doc and not self.doc.untitled:
+            try:
+                st = os.stat(self.doc.path)
+                self._on_disk = (st.st_mtime_ns, st.st_size)
+            except OSError:
+                pass
 
     # ---- safety copies --------------------------------------------------------------
 
@@ -881,6 +1045,8 @@ class MainWindow(QMainWindow):
             except OSError as e:
                 QMessageBox.warning(self, APP_NAME, f"Could not keep the settings: {e.strerror}.")
             self._start_safety_timer()
+            if not self.settings["recent"]:
+                recent.clear()
             self.canvas.set_page_mode(self.settings["page_mode"])
             if self.a_spell.isChecked() != self.settings["spelling"]:
                 self._uno(".uno:SpellOnline")          # it only knows how to flip
@@ -908,11 +1074,43 @@ class MainWindow(QMainWindow):
             target = target.with_name(target.name + "." + ext)
         return self._write(target, ext)
 
+    def _changed_elsewhere(self, target: Path) -> bool:
+        if self._on_disk is None or self.doc.untitled or not instances._same(str(target), str(self.doc.path)):
+            return False
+        try:
+            st = os.stat(target)
+        except OSError:
+            return False                # gone: saving simply puts it back
+        return (st.st_mtime_ns, st.st_size) != self._on_disk
+
     def _write(self, target: Path, ext: str) -> bool:
         if self._password and not self._confirm_open_text(target):
             return False
+        other = instances.holder(target)
+        if other:
+            self._cannot(f"{target.name} is open in another Doc-Docs window. Saving over it from here would undo what is being written there.\n\nSave under another name, or close that window first.")
+            instances.bring_forward(other)
+            return False
+        if self._changed_elsewhere(target):
+            box = QMessageBox(QMessageBox.Warning, APP_NAME, f"{target.name} was changed by another program after you opened it.", parent=self)
+            box.setInformativeText("Saving now replaces those changes with what is in this window.")
+            go = box.addButton("Save Anyway", QMessageBox.AcceptRole)
+            box.setDefaultButton(box.addButton(QMessageBox.Cancel))
+            box.exec()
+            if box.clickedButton() is not go:
+                return False
+        if ext != "odt" and self._safety and self._modified and not self._password:
+            # Writing another program's format is the engine's riskiest job. Should it fall over,
+            # the safety copy made here is offered at the next start with nothing missing.
+            if self._safety.write(self.doc):
+                self._unsaved_since_copy = False
         if not self.doc.save_as(target, ext, take_ownership=True):
-            QMessageBox.warning(self, APP_NAME, f"Could not save {target.name}.")
+            folder = target.parent
+            why = ("the folder isn't there any more" if not folder.is_dir()
+                   else "you don't have permission to write in that folder" if not os.access(folder, os.W_OK)
+                   else "you don't have permission to change that file" if target.exists() and not os.access(target, os.W_OK)
+                   else "the disk may be full, or the place can't be written to")
+            self._cannot(f"Could not save {target.name}: {why}.\n\nYour work is still here. Try File > Save As with another folder.")
             return False
         self.doc.path = target.resolve()
         self.doc.untitled = False
@@ -922,6 +1120,9 @@ class MainWindow(QMainWindow):
         self._end_safety()
         self._safety = recovery.SafetyCopy(self.doc.path)
         self._unsaved_since_copy = False
+        self._stamp()
+        self.presence.set_path(self.doc.path)
+        self._remember(self.doc.path)
         self._retitle()
         return True
 
@@ -945,16 +1146,33 @@ class MainWindow(QMainWindow):
         if path:
             target = Path(path if path.lower().endswith(".pdf") else path + ".pdf")
             if not self.doc.save_as(target, "pdf", options=ask.options()):
-                QMessageBox.warning(self, APP_NAME, f"Could not export {target.name}.")
+                self._cannot(f"Could not export {target.name}. Check that the folder can be written to and the disk isn't full.")
 
     def about(self) -> None:
         QMessageBox.about(
             self, f"About {APP_NAME}",
-            f"<b>{APP_NAME}</b> {__version__}<br>by Dennis Godowsky (Cate-Tech)<br><br>"
+            f"<b>{APP_NAME}</b> {__version__}<br>{BYLINE}<br><br>"
             "A word processor for the Phosphor suite. Free software under the GNU GPL, "
             "version 3 or later.<br><br>The document engine is <b>LibreOffice</b> (MPL-2.0), "
             "used unmodified through LibreOfficeKit. Doc-Docs is not affiliated with or "
             "endorsed by The Document Foundation.<br><br>No telemetry. Your documents stay on this computer.")
+
+    def show_shortcuts(self) -> None:
+        def walk(menu, rows, prefix=""):
+            for a in menu.actions():
+                if a.menu():
+                    walk(a.menu(), rows, a.text().replace("&", "") + ": ")
+                elif not a.shortcut().isEmpty():
+                    keys = " or ".join(k.toString(QKeySequence.NativeText) for k in a.shortcuts())
+                    rows.append((prefix + a.text().replace("&", "").rstrip("…"), keys))
+            return rows
+        groups = [(top.text().replace("&", ""), walk(top.menu(), [])) for top in self.menuBar().actions()]
+        windows.ShortcutsWindow([g for g in groups if g[1]], self).exec()
+        self.canvas.setFocus()
+
+    def check_for_updates(self) -> None:
+        windows.UpdateWindow(__version__, self).exec()
+        self.canvas.setFocus()
 
     def closeEvent(self, event) -> None:
         if not self._may_discard():
@@ -963,9 +1181,12 @@ class MainWindow(QMainWindow):
         self.dialogs.close_all()
         self.canvas.set_document(None)
         self._end_safety()
+        self.presence.close()
         if self.doc:
             self.doc.close()
             self.doc = None
+        if self._ready:
+            self._ready.clean()
         event.accept()
         # The engine's own exit handlers crash when run inside a host process (a known
         # LibreOfficeKit trait), so once every document is closed and saved, leave directly.

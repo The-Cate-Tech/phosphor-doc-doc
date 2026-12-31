@@ -19,7 +19,7 @@
 %global __requires_exclude_from ^%{_libdir}/%{name}/.*$
 
 Name:           phosphor-doc-doc
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        Word processor with a clean dark look, powered by LibreOffice's engine
 # Doc-Docs is GPL-3.0-or-later. The rest are the bundled parts; every text is in the package.
@@ -191,6 +191,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 %{_datadir}/icons/hicolor/*/apps/%{name}.*
 
 %changelog
+* Wed Dec 30 2026 Dennis Godowsky - 0.1.2-1
+- Bug pass: charts are kept and saved; no key ends the program; damaged files are refused
+  instead of freezing; one file, one window; emoji and input methods; the Spelling window
+- New: Open Recent, several documents, footnotes, columns, Check for Updates through dnf
+
 * Tue Dec 22 2026 Dennis Godowsky - 0.1.1-1
 - The font box is a drop-down; new documents start at 12 points
 

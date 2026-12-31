@@ -8,14 +8,18 @@ import math
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
+from PySide6.QtCore import QRectF, QTimer, QUrl
+from PySide6.QtGui import QColor, QDesktopServices, QImage, QPainter
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QMessageBox, QPushButton, QRadioButton, QScrollArea, QFrame, QSpinBox, QVBoxLayout, QWidget,
 )
 
-from .. import printing
+import threading
+
+import qtawesome as qta
+
+from .. import printing, updates
 from . import theme
 
 
@@ -125,8 +129,10 @@ class PrintWindow(QDialog):
         left.addWidget(self.preview, 1)
         nav = QHBoxLayout()
         self.where = QLabel()
-        for text, by in (("‹", -1), ("›", 1)):
-            b = QPushButton(text)
+        for icon, tip, by in (("ph.caret-left", "Previous sheet", -1), ("ph.caret-right", "Next sheet", 1)):
+            b = QPushButton(qta.icon(icon, color=theme.LABEL), "")
+            b.setToolTip(tip)
+            b.setAccessibleName(tip)
             b.setFixedWidth(34)
             b.setAutoDefault(False)
             b.clicked.connect(lambda _=False, n=by: (self.preview.turn(n), self._refresh()))
@@ -348,11 +354,13 @@ class SettingsWindow(QDialog):
             self.mode.addItem(mode["label"], key)
         self.mode.setCurrentIndex(max(0, self.mode.findData(values["page_mode"])))
         self.spelling = QCheckBox("Check spelling as you type", checked=values["spelling"])
+        self.recent = QCheckBox("Remember the files I opened lately", checked=values["recent"])
         form.addRow("Your name", self.author)
         form.addRow("Save new files in", row)
         form.addRow("Safety copy every", self.minutes)
         form.addRow("Show the page as", self.mode)
         form.addRow("", self.spelling)
+        form.addRow("", self.recent)
         box.addLayout(form)
         note = QLabel("Your name goes into the files you make and marks your comments. Leave it empty to keep it out. It takes effect at the next start.")
         note.setWordWrap(True)
@@ -367,7 +375,7 @@ class SettingsWindow(QDialog):
 
     def result_values(self) -> dict:
         return {"author": self.author.text().strip(), "save_folder": self.folder.text().strip(), "safety_minutes": self.minutes.value(),
-                "page_mode": self.mode.currentData(), "spelling": self.spelling.isChecked()}
+                "page_mode": self.mode.currentData(), "spelling": self.spelling.isChecked(), "recent": self.recent.isChecked()}
 
 
 class RecoverWindow(QDialog):
@@ -408,3 +416,134 @@ class RecoverWindow(QDialog):
 
     def index(self) -> int:
         return self.list.currentRow()
+
+
+class ShortcutsWindow(QDialog):
+    """Every shortcut the menus have, read from the menus themselves, so it can't go out of date."""
+
+    MOVING = [
+        ("By word", "Ctrl+Left, Ctrl+Right"), ("Start or end of the line", "Home, End"),
+        ("Start or end of the document", "Ctrl+Home, End"), ("Next or previous page", "Ctrl+Page Down, Up"),
+        ("Select while moving", "hold Shift"), ("Delete a word", "Ctrl+Backspace, Ctrl+Delete"),
+        ("Move a paragraph up or down", "Ctrl+Alt+Up, Ctrl+Alt+Down"),
+        ("A space that never breaks the line", "Ctrl+Shift+Space"), ("Next cell in a table", "Tab"),
+        ("Zoom", "Ctrl+mouse wheel"), ("Right-click menu", "Menu key, Shift+F10"),
+    ]
+
+    def __init__(self, groups: list[tuple[str, list[tuple[str, str]]]], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Keyboard Shortcuts")
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(16, 14, 16, 14)
+        body = QWidget()
+        columns = QHBoxLayout(body)
+        columns.setSpacing(28)
+        groups = [*groups, ("Moving and selecting", self.MOVING)]
+        total = sum(len(rows) + 2 for _, rows in groups)
+        column, used = None, total
+        for name, rows in groups:
+            if column is None or used + len(rows) + 2 > total / 3 + 4:
+                column, used = QVBoxLayout(), 0
+                column.setSpacing(3)
+                columns.addLayout(column)
+            used += len(rows) + 2
+            column.addWidget(_title(name))
+            for what, keys in rows:
+                line = QHBoxLayout()
+                k = QLabel(keys)
+                k.setObjectName("value")
+                line.addWidget(QLabel(what))
+                line.addStretch(1)
+                line.addSpacing(18)
+                line.addWidget(k)
+                column.addLayout(line)
+            column.addSpacing(10)
+        for i in range(columns.count()):
+            columns.itemAt(i).layout().addStretch(1)
+        area = QScrollArea(widgetResizable=True, frameShape=QFrame.NoFrame)
+        area.setWidget(body)
+        outer.addWidget(area, 1)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        close = QPushButton("Close")
+        close.setDefault(True)
+        close.clicked.connect(self.accept)
+        row.addWidget(close)
+        outer.addLayout(row)
+        self.resize(min(body.sizeHint().width() + 64, 1400), min(body.sizeHint().height() + 110, 720))
+
+
+class UpdateWindow(QDialog):
+    """Asks the system's package tool whether a newer Doc-Docs is ready. Installing is Software's job."""
+
+    def __init__(self, version: str, parent=None, check=updates.newer, packaged=None):
+        super().__init__(parent)
+        self.setWindowTitle("Check for Updates")
+        self.version, self._check = version, check
+        self._result: tuple[str, str] | None = None
+        box = QVBoxLayout(self)
+        box.setContentsMargins(18, 16, 18, 14)
+        box.setSpacing(10)
+        self.said = QLabel("")
+        self.said.setWordWrap(True)
+        self.said.setMinimumWidth(400)
+        self.more = QLabel("")
+        self.more.setWordWrap(True)
+        self.more.setObjectName("dim")
+        box.addWidget(self.said)
+        box.addWidget(self.more)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.action, close = QPushButton(""), QPushButton("Close")
+        self.action.setAutoDefault(False)
+        self.action.hide()
+        close.setDefault(True)
+        close.clicked.connect(self.accept)
+        row.addWidget(self.action)
+        row.addWidget(close)
+        box.addLayout(row)
+        if not (updates.from_package() if packaged is None else packaged):
+            self.said.setText(f"This is Doc-Docs {version}. It wasn't installed from the Phosphor repository, so it doesn't update with the system.")
+            self.more.setText("New versions are on its Releases page. Installed from the Phosphor repository, it updates with your other apps.")
+            self._offer("Open the Releases Page", lambda: QDesktopServices.openUrl(QUrl(updates.HOME_PAGE)))
+            return
+        self.said.setText("Asking the software source…")
+        self.more.setText("Doc-Docs itself doesn't go online. Your system's package tool looks at the Phosphor repository.")
+        threading.Thread(target=self._ask, daemon=True).start()
+        self._poll = QTimer(self, interval=150, timeout=self._look)
+        self._poll.start()
+
+    def _offer(self, text: str, slot) -> None:
+        self.action.setText(text)
+        self.action.clicked.connect(slot)
+        self.action.show()
+
+    def _ask(self) -> None:
+        try:
+            found = self._check()
+            self._result = ("new", found) if found else ("none", "")
+        except updates.CheckError as e:
+            self._result = ("error", str(e))
+        except Exception as e:      # nothing here may take the window down
+            self._result = ("error", str(e))
+
+    def _software(self) -> None:
+        if not updates.open_software():
+            self.more.setText(f"Software isn't installed here. In a terminal: sudo dnf upgrade {updates.PACKAGE}")
+
+    def _look(self) -> None:
+        if self._result is None:
+            return
+        self._poll.stop()
+        kind, text = self._result
+        if kind == "none":
+            self.said.setText(f"Doc-Docs {self.version} is the newest version.")
+            self.more.setText("")
+        elif kind == "new":
+            self.said.setText(f"Doc-Docs {text} is ready." if text[:1].isdigit() else "A newer Doc-Docs is ready.")
+            self.more.setText(f"You have {self.version}. Updates are installed in Software, on its Updates page, with your other apps.")
+            self._offer("Open Software", self._software)
+        else:
+            self.said.setText("Doc-Docs couldn't find out whether an update is ready.")
+            self.more.setText(f"{text} Software's Updates page shows what is waiting.")
+            self._offer("Open Software", self._software)

@@ -18,8 +18,10 @@ from __future__ import annotations
 import base64
 import json
 import re
+import threading
 from pathlib import Path
 
+import qtawesome as qta
 from PySide6.QtCore import QDate, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (
@@ -194,6 +196,7 @@ class EngineDialog(QDialog):
         self.window_id = str(message["id"])
         self.kind = message.get("jsontype", "dialog")
         self.is_popup = self.kind in ("popup", "modalpopup")
+        self.is_message = message.get("type") == "messagebox"
         self._send = send
         self._cells: dict[str, Cell] = {}
         self._nodes: dict[str, dict] = {}
@@ -543,9 +546,13 @@ class EngineDialog(QDialog):
         control = node.get("id", "")
         if not control:                 # the arrows and drop marks inside other controls
             return None
-        b = QPushButton(label(node.get("text", "")) or {"back": "‹", "next": "›"}.get(control, ""))
+        b = QPushButton(label(node.get("text", "")))
         if node.get("image") and not node.get("text"):
             b.setIcon(QIcon(pixmap(node["image"])))
+        elif not node.get("text") and control in ("back", "next"):
+            # Drawn arrows: a stock font set has no glyph for the characters that look like these.
+            b.setIcon(qta.icon("ph.caret-left" if control == "back" else "ph.caret-right", color=theme.LABEL))
+            b.setAccessibleName("Back" if control == "back" else "Next")
         if node.get("isToggle"):
             b.setCheckable(True)
             b.setChecked(bool(node.get("checked")))
@@ -566,6 +573,13 @@ class EngineDialog(QDialog):
 
     def _make_responsebutton(self, node: dict) -> QWidget | None:
         return self._make_pushbutton(node)
+
+    # A notice's own OK comes under a name of its own. Without these lines it wasn't drawn at
+    # all, and "The spellcheck is complete." could only be closed from the window's corner.
+    _make_okbutton = _make_cancelbutton = _make_closebutton = _make_responsebutton
+
+    def _make_helpbutton(self, node: dict) -> QWidget | None:
+        return None                     # opens LibreOffice's website
 
     def _make_linkbutton(self, node: dict) -> QWidget | None:
         return None                     # opens a web page
@@ -606,6 +620,15 @@ class EngineDialog(QDialog):
         return e
 
     def _make_multilineedit(self, node: dict) -> QWidget:
+        if self.is_message:
+            # A question or a notice: the engine sends its words as a text box. They are for
+            # reading, so they are shown as plain words, wrapped.
+            said = QLabel(node.get("text", ""))
+            said.setWordWrap(True)
+            said.setMinimumWidth(320)
+            said.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            said.setVisible(bool(node.get("text")))
+            return said
         e = QPlainTextEdit(node.get("text", ""))
         e.setMinimumHeight(70)
         e.textChanged.connect(lambda: self.tell(node["id"], "edit", "change", e.toPlainText()))
@@ -630,7 +653,8 @@ class EngineDialog(QDialog):
     _make_combobox = _make_listbox
 
     def _make_menubutton(self, node: dict) -> QWidget:
-        b = QPushButton(label(node.get("text", "")) + "  ▾")
+        b = QPushButton(label(node.get("text", "")))
+        b.setObjectName("menuButton")       # its drop arrow is drawn by style(), not a character
         if node.get("image"):
             pm = pixmap(node["image"])
             b.setIcon(QIcon(pm))
@@ -723,8 +747,26 @@ class DialogHost:
         self._early: dict[str, list[dict]] = {}    # changes that arrive before their window
 
     def send(self, window_id: str, args: dict) -> None:
-        if self.window.doc:
-            self.window.doc.dialog(window_id, args)
+        """Pass an answer to the engine without ever waiting on it for long.
+
+        Most answers are dealt with in a millisecond. But some buttons make the engine ask a
+        further question (Correct in the spelling window, at the end of the text: "continue at
+        the beginning?") and it then doesn't return until that question is answered, which it
+        can't be while this thread is the one waiting. So the answer travels on a thread of its
+        own; this one waits a moment for the usual case and then gets on with showing the
+        question. Found in 0.1.2's bug pass: before, the program froze for good.
+        """
+        doc = self.window.doc
+        if not doc:
+            return
+        last = self._sending
+        if last and last.is_alive():
+            last.join(0.25)
+        self._sending = threading.Thread(target=doc.dialog, args=(window_id, args), daemon=True)
+        self._sending.start()
+        self._sending.join(0.25)
+
+    _sending: threading.Thread | None = None
 
     def handle(self, payload: str) -> None:
         try:
@@ -771,9 +813,15 @@ class DialogHost:
         d.show()
 
     def close_all(self) -> None:
-        for d in list(self.open.values()):
+        """Close every engine window, newest first, and tell the engine about each.
+
+        A question from the engine ("continue at the beginning?") holds the engine until it is
+        answered. Closing only our drawing of it left the engine waiting, and the next thing
+        asked of it ended the program. Found in 0.1.2's bug pass.
+        """
+        for d in reversed(list(self.open.values())):
+            d.close()                   # tells the engine, unless the engine closed it
             d._closed_by_engine = True
-            d.close()
             d.deleteLater()
         self.open.clear()
         self._early.clear()
@@ -793,6 +841,7 @@ QListWidget#tabs {{ background: transparent; border: none; }}
 QListWidget#tabs::item {{ padding: 7px 10px; }}
 QHeaderView::section {{ background: {theme.PANEL_FACE}; color: {theme.DIM}; border: none; padding: 4px; }}
 QDialog#engineDialog {{ border: 1px solid {theme.PANEL_EDGE}; }}
+QPushButton#menuButton {{ background-image: url({theme._CHEVRON}); background-repeat: no-repeat; background-position: right center; background-origin: content; padding-right: 10px; text-align: left; }}
 QCheckBox, QRadioButton, QLabel {{ background: transparent; }}
 QCheckBox::indicator, QRadioButton::indicator {{ width: 13px; height: 13px; background: {theme.INPUT_BG}; border: 1px solid {theme.DIM}; border-radius: 3px; }}
 QRadioButton::indicator {{ border-radius: 7px; }}

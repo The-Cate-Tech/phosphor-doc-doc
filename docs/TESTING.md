@@ -75,6 +75,67 @@ things SELinux stops in libraries.
 
 On 2026-12-18 the 19 tests of 0.0.1 passed on Petra, a real Rocky 10 workstation.
 
+## 0.1.2, the bug pass, tested 2026-12-30
+
+Everything here was run by Claude (Fable 5.2) in a Rocky 10.3 cloud workspace and in containers, with
+Qt's "offscreen" display. **None of it was run on a real desktop, and Dennis has not yet tried 0.1.2.**
+
+**How the faults were found.** Small programs drove the real window:
+
+- **Every menu entry** triggered in seven kinds of place: plain text, a selection, inside a table,
+  selected cells, a selected picture, a header, a list. On 0.1.1's code: 166 of its 167 ran in each, no
+  crash, no error. On 0.1.2's final code: all 173 that were tried ran in each of the seven, no crash, no
+  error. Left out: File > Quit. Starting another window, the file choosers and the web browser were replaced by stand-ins.
+- **Every key** with every combination of Ctrl, Alt and Shift (letters, digits, punctuation, F1 to F12,
+  the editing keys). On 0.1.1's code four combinations ended the program and others opened stray
+  windows or broke typing (CHANGELOG). On 0.1.2's final code: no crash, no stray window, no error, and the
+  document still typed and saved afterwards.
+- **The mouse:** four runs of 260 random clicks, drags, double clicks, wheel turns and typing over
+  text, a table and a picture, with every button and modifier. No crash, no error; the document still
+  typed and saved after each.
+- **Files that should not open:** cut-off and garbled .docx and .odt files, a .zip, raw bytes, a PDF,
+  pictures, a spreadsheet, a presentation, a folder, a file without permission. 0.1.1 froze for good on
+  several; 0.1.2 refuses each with a sentence. One .docx with broken XML inside got past the first
+  version of the check and hung the engine: the "stop opening" helper appeared after 12 seconds as
+  designed, and the check was then extended to catch that file too.
+
+**The tests.** 148 tests pass on Rocky 10.3 (81 before), on the final code. The run takes about twelve minutes. New file `tests/test_safety.py` holds one or more tests for every fault in the
+changelog. The chart test uses a .docx with a chart that the engine itself made.
+
+**The package.** Built with no network in a Rocky 10 container; it runs its self-test twice while
+building. The self-test now also checks, in the installed copy: a chart survives opening and saving, an
+emoji is typed whole, a damaged file is refused, Ctrl+W is ours. With the old chart setting put back,
+that self-test fails, so it does catch the fault.
+
+- `phosphor-packages audit`: passes (two notes, both as before: the name is 17 letters, the desktop
+  file isn't named after the app ID).
+- Clean Rocky 10: installed 0.1.1, started it once so its profile held the old chart setting, upgraded
+  to 0.1.2 with dnf. The profile then says "false", a .docx with a chart opened and saved with its
+  chart, a second start with the same file ended at once (0.05 s) and handed over to the first, and
+  File > New's way of starting another window worked (1.2 s).
+- Clean Fedora 45: installs, self-test passes.
+
+**Known to be weak or missing**
+
+- **Macros and links.** Charts needed "disable active content" switched off (D49). The tests check that
+  a macro in a document does not run and a linked file is not fetched. But the same macro and link did
+  nothing even with every protection removed, because the engine as a library doesn't run them at all.
+  So these tests show no harm was done; they cannot show which lock would have stopped it.
+- **Check for Updates on an ordinary account.** In the container, dnf would not read the Phosphor
+  repository for root or for an ordinary user until someone had accepted its key by hand, and exited
+  as if nothing were wrong. Doc-Docs shows that as "couldn't find out" and points to Software. It never
+  claimed "newest" there. Whether it can ever answer for an ordinary account on a real desktop is not
+  known; the "an update is ready" and "newest" answers were tested only with dnf's replies played back.
+- **Not on a real desktop:** bringing another window to the front (needs GNOME's consent), dropping
+  files from Files, the emoji picker, a real input method, the look of the new windows on a real screen.
+  Input methods and drops were tested with events made up in the test.
+- **Chart from Microsoft Word:** not tried. The fixture was made by the engine.
+- **Old binary files** are not looked over before opening (D53).
+- **SELinux:** containers don't enforce it. 0.1.2 adds files under `$XDG_RUNTIME_DIR` and a named pipe
+  there, and runs `dnf` when asked; none of that has been run under an enforcing policy.
+- A leftover: one save test, run as root, made the folder `/nonexistent/dir` in the cloud workspace.
+  Nothing of it is in the repository or on any real computer.
+
 ## Engine probes for the plan, 2026-12-22
 
 Tried through Doc-Docs' engine layer and confirmed in the saved .docx: insert table, replace all,
@@ -110,3 +171,17 @@ the engine does send those dialogs as data (DECISIONS D29).
    misspelled word and pick a suggestion.
 13. Close with unsaved changes; the prompt appears; the program exits without a crash message.
 14. `getenforce` says Enforcing, and `sudo ausearch -m avc -ts recent` shows nothing about Doc-Docs.
+
+New in 0.1.2, the things only a real desktop can show:
+
+15. Open a .docx that has a chart (one from Microsoft Word if you have it). The chart shows. Save it
+    under a new name as .docx and open that: the chart is still there.
+16. Ctrl+W asks about unsaved work and closes the window; nothing else closes.
+17. File > New twice: three windows. Open the same file from two of them: the window that has it
+    comes to the front (GNOME may only flash it in the bar; say which).
+18. Drag a document from Files onto the page.
+19. Type an emoji from GNOME's picker (Ctrl+. or right-click > Insert Emoji in other apps).
+20. Tools > Spelling on a text with one mistake: Correct, then OK on "The spellcheck is complete."
+21. Help > Check for Updates. Write down exactly what it says.
+22. Afterwards `sudo ausearch -m avc -ts recent` still shows nothing about Doc-Docs.
+

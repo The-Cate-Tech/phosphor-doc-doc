@@ -186,6 +186,23 @@ int pdd_settle(void *d)
     return ok;
 }
 
+/* 0 text, 1 spreadsheet, 2 presentation, 3 drawing, 4 other. Doc-Docs only works with 0. */
+int pdd_type(void *d)
+{
+    LibreOfficeKitDocument *doc = d;
+    return doc->pClass->getDocumentType(doc);
+}
+
+/* Text from an input method (an emoji picker, a compose key, Chinese, Japanese or Korean input).
+ * kind 0: this is the text so far, shown in the document while it is being put together;
+ * kind 2: it is final. Key events can't carry this: each holds one 16-bit unit, and an emoji
+ * needs two. */
+void pdd_text_input(void *d, int kind, const char *text)
+{
+    LibreOfficeKitDocument *doc = d;
+    doc->pClass->postWindowExtTextInputEvent(doc, 0, kind, text ? text : "");
+}
+
 /* 0 = RGBA, 1 = BGRA (premultiplied), as LibreOffice reports it. */
 int pdd_tile_mode(void *d)
 {

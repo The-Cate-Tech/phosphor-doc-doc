@@ -31,6 +31,19 @@
   <provides><binary>phosphor-doc-doc</binary></provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.2" date="2026-12-30">
+      <description>
+        <p>A bug pass over the whole program.</p>
+        <ul>
+          <li>Charts in a document are kept and saved. Before, they were removed, and saving as .docx crashed.</li>
+          <li>No key ends the program any more. Ctrl+W closes the window and asks first.</li>
+          <li>Damaged files are refused with a reason instead of freezing the window.</li>
+          <li>The same file can't be open in two windows that save over each other.</li>
+          <li>Emoji and input methods work. The Spelling window no longer freezes.</li>
+          <li>New: Open Recent, several documents at once, footnotes, columns, a list of keyboard shortcuts.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-12-22">
       <description><p>The font box is a drop-down list, and new documents start at 12 points.</p></description>
     </release>

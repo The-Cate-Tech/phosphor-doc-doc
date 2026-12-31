@@ -14,12 +14,16 @@ its list works, not when a day arrives.
 Write, format and print a normal document. All 37 items of the list that belong to it work and
 have a test; CHANGELOG.md names them.
 
+**0.1.2 (2026-12-30) was a bug pass** over all of it: every menu entry, key and mouse action tried by
+machine, and what broke fixed (CHANGELOG.md). It brought forward a few small things from 0.2: several
+windows, footnotes and endnotes, page columns, the Spelling window, recent files.
+
 Still to do before anyone should call it settled: go through [TESTING.md](TESTING.md) on a real
 GNOME desktop with SELinux enforcing, with a real printer.
 
 ## 0.2 Layout: long and carefully laid out documents
 
-- Rulers, navigation pane, reading and outline views, several windows and split view (#9 to #13).
+- Rulers, navigation pane, reading and outline views, split view and side by side (#9 to #13).
 - Styles you can make, save and swap as sets; document themes (#45 to #47, #67, #68).
 - Sections, columns, mirror margins, hyphenation (#49 to #57).
 - Shapes, text boxes, object order and a list of objects (#58, #59, #63, #64). Equations (#66).
@@ -77,13 +81,19 @@ where a page is roughly a minute on screen.
 
 Flatpak (D34). Debian and Arch packages. The spreadsheet, from [handoff/](handoff/).
 
-## Known limits in 0.1.0
+## Known limits in 0.1.2
 
 - A protected file can be opened, but saving it writes it without the password. Doc-Docs warns
   first (D40). Setting passwords is 0.3.
 - Protected files get no safety copy, because the copy would hold their text in the open.
-- One document per window, one window per process.
-- Input methods for Chinese, Japanese and similar commit text but show nothing while composing.
+- One document per window, one window per process (D51). Each open document costs the memory of a
+  whole engine.
+- Input methods for Chinese, Japanese and similar are wired up and tested with made-up input events,
+  not yet with a real input method on a real desktop.
+- Charts are kept, shown and saved, but there is no chart editor: you can't make or change one.
+- Old binary formats (.doc, WordPerfect, Works) are not looked over before opening, so a damaged one
+  can still make the engine wait; the "stop opening" window is the way out (D54).
+- Shortcuts can't be changed yet (#89).
 - Night sheet flips the light and dark of photos (D3).
 - A header or footer turned on from the Insert menu applies to the default page style.
 - Your name, once set, goes into files from the next start on.
@@ -91,6 +101,7 @@ Flatpak (D34). Debian and Arch packages. The spreadsheet, from [handoff/](handof
 
 ## Done
 
+- **0.1.2 (2026-12-30):** the bug pass. **0.1.1 (2026-12-22):** font drop-down, 12 points.
 - **0.1.0 (2026-12-22):** everyday word processing. **0.0.3:** the first packages, replaced by 0.1.0
   before they were published.
 - **0.0.2 (2026-12-22):** right-click menu with spelling suggestions, visible cut, copy and paste.

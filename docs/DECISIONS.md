@@ -105,6 +105,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 ## Safety and privacy
 
 - **D22. No network code in Doc-Docs, and the engine's update module is not installed.**
+  (Since 0.1.2 there is an update check you start yourself; it runs dnf. See D58.)
   See PRIVACY.md for what has and has not been verified.
 - **D23. Saves go through the engine's own writer.** Export to PDF and "Save a copy" never
   change which file the open document is.
@@ -231,3 +232,61 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   doesn't; the tests now always set one. A browser opened from Doc-Docs may not see the list either.
 - **D48. Tests wait for what the engine reports, not for a fixed time.** The word count arrives about 0.8 s
   after typing. A test that allowed exactly 0.8 s stopped the 0.1.1 build on Petra.
+
+## 0.1.2 (2026-12-30), the bug pass
+
+- **D49. "Disable active content" is off, because it deletes charts.** The engine setting
+  `Security/Scripting/DisableActiveContent` sounds like a safety lock. Measured: with it on, every chart is
+  removed from a document while it opens. Saving as .docx then crashes the engine, and saving as .odt writes
+  the file without the chart. The engine's own notes say it covers embedded objects and DDE, and a chart is
+  an embedded object. Macros stay off through their own settings (macro execution disabled, macro security at
+  its highest), and links are never updated (Writer's `Update/Link` at "never"). The setting is written
+  as "false" at every start, not just left out, because profiles from 0.1.1 hold it as "true".
+- **D50. The engine gets typing, moving and deleting, and no other key.** Behind our menus the engine kept
+  LibreOffice's whole keyboard. Tried one by one: four combinations ended the program, others opened
+  LibreOffice windows we don't draw, put comments or formula objects into the text, or left typing dead.
+  A list of bad keys would miss the next one, so it is the other way round: the page passes on text, the
+  arrow and paging keys, Backspace, Delete, Enter, Tab and Escape. Every shortcut is a menu entry of
+  ours, so Help > Keyboard Shortcuts, built from the menus, is always the whole truth.
+- **D51. One document, one window, one process.** New and Open start another Doc-Docs. Why: the engine
+  can crash, and then it takes its whole process with it; this way it takes one document. The cost is
+  memory, about one engine per open document. The windows know of each other through small files and
+  named pipes in the session's private folder (`$XDG_RUNTIME_DIR/phosphor-doc-doc`, yours only), not
+  through a network socket: the test that forbids network code in Doc-Docs stays as strict as it was.
+- **D52. A file is open in one window only.** Two windows on one file each saved over the other, silently.
+  Opening a file that a window already has brings that window forward. A save is refused when another
+  window holds the target, and asks first when the file changed on disk since it was read.
+- **D53. Doc-Docs looks a file over before the engine sees it.** A cut-off .docx, a .zip that is no
+  document, broken XML inside a document, or raw bytes make the engine wait forever, inside a call we
+  cannot interrupt. `opening.py` checks what it can cheaply: the archive is whole, it says it is a text
+  document, its main part is well-formed; PDFs, pictures, archives and spreadsheets are named for what
+  they are. Old binary formats pass through unchecked, because we can't judge them.
+- **D54. If the engine still hangs, a second small program offers the way out.** The window itself is
+  frozen while the engine loads, so it can't show a button. `stuck.py` starts a helper that waits twelve
+  seconds, then asks: keep waiting, or stop opening. Stopping ends that one window; with D51, nothing else.
+- **D55. Text files are read as what they are, and saved as UTF-8.** The engine guessed, and guessed
+  wrong for old Windows text. Doc-Docs decodes (UTF-8, UTF-16 by its mark, then Windows-1252) and hands
+  the engine a UTF-8 copy. The window says which it read, and that saving writes UTF-8.
+- **D56. Answers to the engine's dialogs go on their own thread.** The engine takes a button press and
+  does not come back until its handler is done. When the handler opens a second window ("The spellcheck
+  is complete"), it waits for an answer the frozen window can never give. The window now waits a quarter
+  of a second and then carries on while the engine finishes.
+- **D57. Text goes in as text, not as keys.** A key event carries one 16-bit unit, so an emoji arrived
+  as half a character. Anything longer than one unit, and everything from an input method, uses the
+  engine's text-input call, which is also what shows a composition while it is being typed.
+- **D58. "Check for Updates" asks dnf, when clicked, and never says "newest" unless it knows.** This is
+  the suite's rule: the answer comes from the Phosphor repository on this computer, and the update
+  happens in Software, with its signature check. Nothing is asked unless you click. On an ordinary
+  account dnf can exit as if all were well while printing that it couldn't read the repository; that is
+  shown as "couldn't check". A copy not installed from the RPM gets a link to the releases page instead.
+  This changes "no update check" in D22 to "none that you didn't ask for".
+- **D59. Recent files are kept, and can be turned off.** Twelve paths in a file only you can read
+  (`~/.local/state/phosphor-doc-doc/recent.json`). Turning it off in Settings empties it.
+- **D60. A new document's styles are ours.** Title and Heading 1 to 3 share the body's family (Carlito)
+  at 26, 20, 16 and 13 points. The engine follows every heading with its own "Body Text" style, which had
+  a different gap and line height; in a new document it now looks exactly like Body and is shown as Body.
+  Documents from elsewhere keep their own styles untouched; there too the style box says Body for
+  "Body Text", though the two can differ in such a file.
+- **D61. American spelling in the window** (Center, Color). The suite is written for a US audience first.
+  Claude chose this during the bug pass; it is one search to change back.
+
