@@ -522,6 +522,8 @@ class UpdateWindow(QDialog):
         try:
             found = self._check()
             self._result = ("new", found) if found else ("none", "")
+        except updates.NotFollowed:
+            self._result = ("alone", "")
         except updates.CheckError as e:
             self._result = ("error", str(e))
         except Exception as e:      # nothing here may take the window down
@@ -539,6 +541,11 @@ class UpdateWindow(QDialog):
         if kind == "none":
             self.said.setText(f"Doc-Docs {self.version} is the newest version.")
             self.more.setText("")
+        elif kind == "alone":
+            self.said.setText(f"This is Doc-Docs {self.version}. This computer doesn't look for its updates.")
+            self.more.setText("It was installed from a single downloaded file. With the Phosphor repository added, "
+                              "it updates with your other apps. The page behind this button says how.")
+            self._offer("How to Add the Repository", lambda: QDesktopServices.openUrl(QUrl(updates.REPOSITORY)))
         elif kind == "new":
             self.said.setText(f"Doc-Docs {text} is ready." if text[:1].isdigit() else "A newer Doc-Docs is ready.")
             self.more.setText(f"You have {self.version}. Updates are installed in Software, on its Updates page, with your other apps.")

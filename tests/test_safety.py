@@ -486,6 +486,8 @@ def _tools(pk=None, dnf=None):
     asked = []
 
     def run(ask, **k):
+        if "repoquery" in ask:          # "where did this copy come from": this computer's own records
+            return SimpleNamespace(returncode=0, stdout="phosphor\n", stderr="")
         asked.append(ask[0])
         reply = pk if ask[0] == "pkcon" else dnf
         if reply is None:
@@ -510,6 +512,28 @@ def test_update_check_asks_packagekit_first():
     assert updates.newer(run, have) == "0.1.3" and asked == ["pkcon", "dnf"]
     run, asked = _tools(dnf=(0, ""))
     assert updates.newer(run, _none) is None and asked == ["dnf"]
+
+
+def test_a_copy_from_a_single_file_is_never_called_newest(app):
+    """Installed from a downloaded .rpm, no software source carries it: "nothing waiting" means nothing."""
+    from phosphor_doc_doc.ui.windows import UpdateWindow
+
+    def run(ask, **k):
+        if "repoquery" in ask:
+            return SimpleNamespace(returncode=0, stdout="@commandline\n", stderr="")
+        return SimpleNamespace(returncode=5 if ask[0] == "pkcon" else 0, stdout="", stderr="")
+    with pytest.raises(updates.NotFollowed):
+        updates.newer(run, lambda name: "/usr/bin/" + name)
+    with pytest.raises(updates.NotFollowed):
+        updates.newer(run, _none)
+    w = UpdateWindow("0.1.2", check=lambda: updates.newer(run, _none), packaged=True)
+    assert wait_until(app, lambda: "doesn't look for its updates" in w.said.text(), 5)
+    assert "newest" not in w.said.text() and not w.action.isHidden()
+    w.close()
+
+    def from_repo(ask, **k):
+        return SimpleNamespace(returncode=5 if ask[0] == "pkcon" else 0, stdout="phosphor\n" if "repoquery" in ask else "", stderr="")
+    assert updates.newer(from_repo, lambda name: "/usr/bin/" + name) is None
 
 
 def test_the_software_app_fits_the_desktop(monkeypatch):

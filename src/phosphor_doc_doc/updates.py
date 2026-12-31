@@ -20,8 +20,16 @@ PACKAGE = "phosphor-doc-doc"
 HOME_PAGE = "https://github.com/The-Cate-Tech/phosphor-doc-doc/releases"
 
 
+REPOSITORY = "https://github.com/The-Cate-Tech/phosphor-packages#readme"
+
+
 class CheckError(RuntimeError):
     pass
+
+
+class NotFollowed(CheckError):
+    """Installed from one downloaded file: no software source on this computer carries Doc-Docs,
+    so "nothing is waiting" would be true and mean nothing."""
 
 
 def from_package() -> bool:
@@ -92,7 +100,21 @@ def newer(run=subprocess.run, which=shutil.which) -> str | None:
     PackageKit is missing or fails (the suite's standard since 2026-12-30; Phosphor Mic is
     the reference)."""
     answered, version = _from_packagekit(run, which)
-    return version if answered else _from_dnf(run)
+    if not answered:
+        version = _from_dnf(run)
+    if version is None and not _followed(run):
+        raise NotFollowed("This copy was installed from a single downloaded file.")
+    return version
+
+
+def _followed(run) -> bool:
+    """False only when dnf's own records say this copy came from a file given on the command
+    line, not from a repository. Read from this computer's records; nothing is asked online."""
+    try:
+        r = _run(run, ["dnf", "-q", "-C", "repoquery", "--installed", "--qf", "%{from_repo}\n", PACKAGE])
+    except CheckError:
+        return True
+    return "@commandline" not in (getattr(r, "stdout", "") or "")
 
 
 def open_software(which=shutil.which, start=subprocess.Popen) -> bool:

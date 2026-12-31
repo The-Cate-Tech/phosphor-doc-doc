@@ -99,7 +99,7 @@ Qt's "offscreen" display. **None of it was run on a real desktop, and Dennis has
   version of the check and hung the engine: the "stop opening" helper appeared after 12 seconds as
   designed, and the check was then extended to catch that file too.
 
-**The tests.** 150 tests pass on Rocky 10.3 (81 before), on the final code. The run takes about twelve minutes. New file `tests/test_safety.py` holds one or more tests for every fault in the
+**The tests.** 151 tests pass on Rocky 10.3 (81 before), on the final code. The run takes about twelve minutes. New file `tests/test_safety.py` holds one or more tests for every fault in the
 changelog. The chart test uses a .docx with a chart that the engine itself made.
 
 **The package.** Built with no network in a Rocky 10 container; it runs its self-test twice while
@@ -126,7 +126,9 @@ that self-test fails, so it does catch the fault.
   It was not run against a real PackageKit: containers have none. Where only dnf answered, in the clean
   Rocky container with the real Phosphor repository, dnf skipped the repository for root and for an
   ordinary account until its key had been accepted by hand, and exited as if nothing were wrong;
-  Doc-Docs showed "couldn't find out" there and did not claim "newest". The click in the window on a
+  Doc-Docs showed "couldn't find out" there and did not claim "newest". A copy installed from the
+  .rpm file alone, with no repository, is told that this computer doesn't look for its updates
+  (checked in the clean Rocky container: dnf's records say `@commandline`). The click in the window on a
   real desktop is item 21 of the list below.
 - **Not on a real desktop:** bringing another window to the front (needs GNOME's consent), dropping
   files from Files, the emoji picker, a real input method, the look of the new windows on a real screen.

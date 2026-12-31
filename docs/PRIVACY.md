@@ -76,7 +76,8 @@ you click it.
 - **Check for Updates** asks this computer's own update service (PackageKit, the one behind Software)
   what it already knows is waiting. Only where that service is missing does it run `dnf`, which then
   asks the package repositories this computer uses, as any `dnf` command does. Doc-Docs sends nothing
-  of its own, and it is not run at start-up or on a timer.
+  of its own, and it is not run at start-up or on a timer. It also reads, from this computer's own
+  records, whether this copy came from a repository or from a single file.
 - **Report a Problem** and the releases link open a page on GitHub in your web browser. Nothing is filled
   in or sent for you.
 

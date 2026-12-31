@@ -281,7 +281,9 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   "nothing to update" while dnf prints that it skipped our repository; that is shown as "couldn't
   check". Nothing is asked unless you click; no key is accepted, no refresh forced, nothing installed.
   The update itself happens in Software (Discover on KDE), with its signature check. A copy not
-  installed as a package gets a link to the releases page instead. This changes "no update check" in
+  installed as a package gets a link to the releases page instead. A copy installed from one downloaded
+  .rpm is carried by no software source, so "nothing is waiting" would be true and worthless: dnf's own
+  records say where a package came from, and such a copy is told how to add the repository. This changes "no update check" in
   D22 to "none that you didn't ask for".
 - **D59. Recent files are kept, and can be turned off.** Twelve paths in a file only you can read
   (`~/.local/state/phosphor-doc-doc/recent.json`). Turning it off in Settings empties it.
