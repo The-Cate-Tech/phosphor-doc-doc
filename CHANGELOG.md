@@ -47,7 +47,7 @@ What that found is fixed here. docs/TESTING.md has the detail, and what was not 
 - **Tools > Spelling** (F7) goes through the document mistake by mistake.
 - **Insert > Footnote and Endnote, Layout > Columns, Edit > Go to Page** (Ctrl+G).
 - **Help > Keyboard Shortcuts** (Ctrl+/), **Report a Problem**, and **Check for Updates**, which asks this
-  computer's own package manager, only when you click it.
+  computer's own update service (the one behind Software), only when you click it.
 - The bottom bar says which version you have.
 
 ## 0.1.1 (2026-12-22)

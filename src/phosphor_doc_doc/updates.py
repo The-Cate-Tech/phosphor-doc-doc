@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""Is there a newer Doc-Docs? Asked only when the person clicks, and it's dnf that asks.
+"""Is there a newer Doc-Docs? Asked only when the person clicks, and it's the system that asks.
 
-Doc-Docs itself never goes online. When it was installed from the Phosphor repository, the
-system's own package tool is asked whether that repository holds a newer version; installing is
-left to Software, like every other app's updates. A copy that wasn't installed that way is told
+Doc-Docs itself never goes online. When it was installed as a package, the system's own update
+service (PackageKit, the one behind Software and Discover) is asked whether a newer version is
+waiting, and dnf only where that service isn't there; installing is left to Software, like every
+other app's updates. A copy that wasn't installed that way is told
 where it came from instead. This is the Phosphor suite's standard for its RPM apps.
 """
 
@@ -25,7 +26,7 @@ class CheckError(RuntimeError):
 
 def from_package() -> bool:
     """Installed by dnf or Software, which then also bring the updates."""
-    return Path(__file__).resolve().is_relative_to("/usr") and shutil.which("dnf") is not None
+    return Path(__file__).resolve().is_relative_to("/usr") and bool(shutil.which("pkcon") or shutil.which("dnf"))
 
 
 def _env() -> dict:
@@ -36,15 +37,37 @@ def _env() -> dict:
     return env
 
 
-def newer(run=subprocess.run) -> str | None:
-    """The newer version in the Phosphor repository, or None. Installs nothing, needs no password."""
-    ask = ["dnf", "-q", "--assumeno", "check-update", "--refresh", "--disablerepo=*", "--enablerepo=phosphor", PACKAGE]
+def _run(run, ask: list[str]):
     try:
-        r = run(ask, capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL, env=_env())
+        return run(ask, capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL, env=_env())
     except subprocess.TimeoutExpired:
         raise CheckError("The software source took too long to answer. Is this computer online?") from None
     except OSError as e:
         raise CheckError(str(e)) from None
+
+
+def _from_packagekit(run, which=shutil.which) -> tuple[bool, str | None]:
+    """(answered, newer version). PackageKit is the service behind Software and Discover: it
+    holds the repositories' keys, so it can answer for an ordinary account where dnf can't."""
+    if not which("pkcon"):
+        return False, None
+    try:
+        r = _run(run, ["pkcon", "-p", "get-updates"])
+    except CheckError:
+        return False, None
+    if r.returncode == 5:               # "there are no updates available at this time"
+        return True, None
+    if r.returncode != 0:
+        return False, None
+    for word in (r.stdout or "").split():           # Kind  name-version-release.arch (repo)
+        rest = word[len(PACKAGE) + 1:]
+        if word.startswith(PACKAGE + "-") and rest[:1].isdigit():
+            return True, rest.split("-")[0]
+    return True, None
+
+
+def _from_dnf(run) -> str | None:
+    r = _run(run, ["dnf", "-q", "--assumeno", "check-update", "--refresh", PACKAGE])
     if r.returncode == 100:
         for line in r.stdout.splitlines():
             parts = line.split()
@@ -63,10 +86,23 @@ def newer(run=subprocess.run) -> str | None:
     raise CheckError(last[-1] if last else f"dnf stopped (exit {r.returncode}).")
 
 
-def open_software() -> bool:
-    """Software on its Updates page. The person installs from there."""
-    exe = shutil.which("gnome-software")
-    if exe:
-        subprocess.Popen([exe, "--mode=updates"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True, env=_env())
-    return bool(exe)
+def newer(run=subprocess.run, which=shutil.which) -> str | None:
+    """The newer version waiting for this computer, or None. Installs nothing, accepts no key,
+    forces no refresh and needs no password. PackageKit is asked first, dnf only where
+    PackageKit is missing or fails (the suite's standard since 2026-12-30; Phosphor Mic is
+    the reference)."""
+    answered, version = _from_packagekit(run, which)
+    return version if answered else _from_dnf(run)
+
+
+def open_software(which=shutil.which, start=subprocess.Popen) -> bool:
+    """The desktop's software app on its updates page. The person installs from there."""
+    kde = "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+    apps = [["plasma-discover", "--mode", "update"], ["gnome-software", "--mode=updates"]]
+    for app in apps if kde else reversed(apps):
+        exe = which(app[0])
+        if exe:
+            start([exe, *app[1:]], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL, start_new_session=True, env=_env())
+            return True
+    return False

@@ -508,7 +508,7 @@ class UpdateWindow(QDialog):
             self._offer("Open the Releases Page", lambda: QDesktopServices.openUrl(QUrl(updates.HOME_PAGE)))
             return
         self.said.setText("Asking the software source…")
-        self.more.setText("Doc-Docs itself doesn't go online. Your system's package tool looks at the Phosphor repository.")
+        self.more.setText("Doc-Docs itself doesn't go online. It asks this computer's own update service, the one behind Software.")
         threading.Thread(target=self._ask, daemon=True).start()
         self._poll = QTimer(self, interval=150, timeout=self._look)
         self._poll.start()

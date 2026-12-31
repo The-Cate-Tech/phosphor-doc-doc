@@ -73,9 +73,10 @@ deletes it. Password-protected documents get none. Settings can change the inter
 Three entries in the Help menu, and nothing else in the program, reach outside. Each does it only when
 you click it.
 
-- **Check for Updates** runs this computer's package manager (`dnf`), which asks the Phosphor package
-  repository on GitHub whether there is a newer Doc-Docs. That is the same request Software makes on its
-  own schedule. Doc-Docs sends nothing of its own. It is not run at start-up or on a timer.
+- **Check for Updates** asks this computer's own update service (PackageKit, the one behind Software)
+  what it already knows is waiting. Only where that service is missing does it run `dnf`, which then
+  asks the package repositories this computer uses, as any `dnf` command does. Doc-Docs sends nothing
+  of its own, and it is not run at start-up or on a timer.
 - **Report a Problem** and the releases link open a page on GitHub in your web browser. Nothing is filled
   in or sent for you.
 

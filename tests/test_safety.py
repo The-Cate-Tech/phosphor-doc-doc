@@ -477,20 +477,66 @@ def _dnf(code, out="", err=""):
     return lambda *a, **k: SimpleNamespace(returncode=code, stdout=out, stderr=err)
 
 
+def _none(name):
+    return None
+
+
+def _tools(pk=None, dnf=None):
+    """Stand-ins for pkcon and dnf, and a record of which were asked."""
+    asked = []
+
+    def run(ask, **k):
+        asked.append(ask[0])
+        reply = pk if ask[0] == "pkcon" else dnf
+        if reply is None:
+            raise FileNotFoundError(ask[0])
+        return SimpleNamespace(returncode=reply[0], stdout=reply[1], stderr="")
+    return run, asked
+
+
+def test_update_check_asks_packagekit_first():
+    """The suite's standard since 2026-12-30: PackageKit has the keys an ordinary account's dnf lacks."""
+    have = lambda name: "/usr/bin/" + name      # noqa: E731
+    run, asked = _tools(pk=(5, "There are no updates available at this time.\n"))
+    assert updates.newer(run, have) is None and asked == ["pkcon"]
+    listed = ("Bug fix      phosphor-mic-0.2.0-1.el10.x86_64 (phosphor)\n"
+              "Available    phosphor-doc-doc-0.1.3-1.el10.x86_64 (phosphor)    Write and edit documents\n")
+    run, asked = _tools(pk=(0, listed))
+    assert updates.newer(run, have) == "0.1.3" and asked == ["pkcon"]
+    run, asked = _tools(pk=(0, "Available    phosphor-doc-doc-extras-1.0-1.el10.noarch (phosphor)\n"))
+    assert updates.newer(run, have) is None             # another package whose name only starts the same
+    # PackageKit there but failing, or not there at all: dnf answers.
+    run, asked = _tools(pk=(1, "Failed to contact PackageKit"), dnf=(100, "\nphosphor-doc-doc.x86_64  0.1.3-1.el10  phosphor\n"))
+    assert updates.newer(run, have) == "0.1.3" and asked == ["pkcon", "dnf"]
+    run, asked = _tools(dnf=(0, ""))
+    assert updates.newer(run, _none) is None and asked == ["dnf"]
+
+
+def test_the_software_app_fits_the_desktop(monkeypatch):
+    started = []
+    have = lambda name: "/usr/bin/" + name      # noqa: E731
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
+    assert updates.open_software(have, lambda cmd, **k: started.append(cmd))
+    monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
+    assert updates.open_software(have, lambda cmd, **k: started.append(cmd))
+    assert started == [["/usr/bin/plasma-discover", "--mode", "update"], ["/usr/bin/gnome-software", "--mode=updates"]]
+    assert not updates.open_software(_none, lambda cmd, **k: started.append(cmd))
+
+
 def test_update_check_reads_dnf():
-    assert updates.newer(_dnf(0)) is None
-    assert updates.newer(_dnf(100, "\nphosphor-doc-doc.x86_64    0.1.3-1.el10    phosphor\n")) == "0.1.3"
+    assert updates.newer(_dnf(0), _none) is None
+    assert updates.newer(_dnf(100, "\nphosphor-doc-doc.x86_64    0.1.3-1.el10    phosphor\n"), _none) == "0.1.3"
     with pytest.raises(updates.CheckError):
-        updates.newer(_dnf(1, err="Error: Failed to download metadata for repo 'phosphor'"))
+        updates.newer(_dnf(1, err="Error: Failed to download metadata for repo 'phosphor'"), _none)
     # dnf skips a repository whose key this account's cache lacks, and then says "nothing to
     # update". That must never be reported as "you have the newest".
     with pytest.raises(updates.CheckError):
-        updates.newer(_dnf(0, err="Importing GPG key 0xA53D7305 ... Ignoring repositories: phosphor"))
+        updates.newer(_dnf(0, err="Importing GPG key 0xA53D7305 ... Ignoring repositories: phosphor"), _none)
 
     def gone(*a, **k):
         raise FileNotFoundError("dnf")
     with pytest.raises(updates.CheckError):
-        updates.newer(gone)
+        updates.newer(gone, _none)
 
 
 @pytest.mark.parametrize("check, packaged, says", [

@@ -99,7 +99,7 @@ Qt's "offscreen" display. **None of it was run on a real desktop, and Dennis has
   version of the check and hung the engine: the "stop opening" helper appeared after 12 seconds as
   designed, and the check was then extended to catch that file too.
 
-**The tests.** 148 tests pass on Rocky 10.3 (81 before), on the final code. The run takes about twelve minutes. New file `tests/test_safety.py` holds one or more tests for every fault in the
+**The tests.** 150 tests pass on Rocky 10.3 (81 before), on the final code. The run takes about twelve minutes. New file `tests/test_safety.py` holds one or more tests for every fault in the
 changelog. The chart test uses a .docx with a chart that the engine itself made.
 
 **The package.** Built with no network in a Rocky 10 container; it runs its self-test twice while
@@ -121,18 +121,20 @@ that self-test fails, so it does catch the fault.
   a macro in a document does not run and a linked file is not fetched. But the same macro and link did
   nothing even with every protection removed, because the engine as a library doesn't run them at all.
   So these tests show no harm was done; they cannot show which lock would have stopped it.
-- **Check for Updates on an ordinary account.** In the container, dnf would not read the Phosphor
-  repository for root or for an ordinary user until someone had accepted its key by hand, and exited
-  as if nothing were wrong. Doc-Docs shows that as "couldn't find out" and points to Software. It never
-  claimed "newest" there. Whether it can ever answer for an ordinary account on a real desktop is not
-  known; the "an update is ready" and "newest" answers were tested only with dnf's replies played back.
+- **Check for Updates.** It reads PackageKit's and dnf's answers correctly when those answers are
+  played back to it (the PackageKit line format is the one Phosphor Mic got from a real Rocky 10.3).
+  It was not run against a real PackageKit: containers have none. Where only dnf answered, in the clean
+  Rocky container with the real Phosphor repository, dnf skipped the repository for root and for an
+  ordinary account until its key had been accepted by hand, and exited as if nothing were wrong;
+  Doc-Docs showed "couldn't find out" there and did not claim "newest". The click in the window on a
+  real desktop is item 21 of the list below.
 - **Not on a real desktop:** bringing another window to the front (needs GNOME's consent), dropping
   files from Files, the emoji picker, a real input method, the look of the new windows on a real screen.
   Input methods and drops were tested with events made up in the test.
 - **Chart from Microsoft Word:** not tried. The fixture was made by the engine.
 - **Old binary files** are not looked over before opening (D53).
 - **SELinux:** containers don't enforce it. 0.1.2 adds files under `$XDG_RUNTIME_DIR` and a named pipe
-  there, and runs `dnf` when asked; none of that has been run under an enforcing policy.
+  there, and runs `pkcon` or `dnf` when asked; none of that has been run under an enforcing policy.
 - A leftover: one save test, run as root, made the folder `/nonexistent/dir` in the cloud workspace.
   Nothing of it is in the repository or on any real computer.
 

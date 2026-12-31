@@ -274,12 +274,15 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D57. Text goes in as text, not as keys.** A key event carries one 16-bit unit, so an emoji arrived
   as half a character. Anything longer than one unit, and everything from an input method, uses the
   engine's text-input call, which is also what shows a composition while it is being typed.
-- **D58. "Check for Updates" asks dnf, when clicked, and never says "newest" unless it knows.** This is
-  the suite's rule: the answer comes from the Phosphor repository on this computer, and the update
-  happens in Software, with its signature check. Nothing is asked unless you click. On an ordinary
-  account dnf can exit as if all were well while printing that it couldn't read the repository; that is
-  shown as "couldn't check". A copy not installed from the RPM gets a link to the releases page instead.
-  This changes "no update check" in D22 to "none that you didn't ask for".
+- **D58. "Check for Updates" asks the system, when clicked, and never says "newest" unless it knows.**
+  This is the suite's rule of 2026-12-30, with Phosphor Mic as the reference. PackageKit is asked first
+  (`pkcon -p get-updates`): it is the service behind Software and Discover and holds the repositories'
+  keys. dnf is asked only where PackageKit is missing or fails, and there an ordinary account can get
+  "nothing to update" while dnf prints that it skipped our repository; that is shown as "couldn't
+  check". Nothing is asked unless you click; no key is accepted, no refresh forced, nothing installed.
+  The update itself happens in Software (Discover on KDE), with its signature check. A copy not
+  installed as a package gets a link to the releases page instead. This changes "no update check" in
+  D22 to "none that you didn't ask for".
 - **D59. Recent files are kept, and can be turned off.** Twelve paths in a file only you can read
   (`~/.local/state/phosphor-doc-doc/recent.json`). Turning it off in Settings empties it.
 - **D60. A new document's styles are ours.** Title and Heading 1 to 3 share the body's family (Carlito)

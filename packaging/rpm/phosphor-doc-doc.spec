@@ -194,7 +194,7 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 * Wed Dec 30 2026 Dennis Godowsky - 0.1.2-1
 - Bug pass: charts are kept and saved; no key ends the program; damaged files are refused
   instead of freezing; one file, one window; emoji and input methods; the Spelling window
-- New: Open Recent, several documents, footnotes, columns, Check for Updates through dnf
+- New: Open Recent, several documents, footnotes, columns, Check for Updates through the system
 
 * Tue Dec 22 2026 Dennis Godowsky - 0.1.1-1
 - The font box is a drop-down; new documents start at 12 points

@@ -55,7 +55,7 @@ so the same layer can sit under a spreadsheet (handoff/SPREADSHEET.md).
 - `instances.py`: one process per window. Each window writes `<pid>.json` (which file it has) and
   listens on `<pid>.pipe` in `$XDG_RUNTIME_DIR/phosphor-doc-doc`. Opening a file that a window has
   writes "raise" to that pipe (D51, D52). No sockets.
-- `recent.py` keeps the list for Open Recent. `updates.py` asks dnf, on a thread, when clicked (D58).
+- `recent.py` keeps the list for Open Recent. `updates.py` asks PackageKit, then dnf, on a thread, when clicked (D58).
 - `ui/dialogs.py` sends each answer to an engine dialog on its own thread (D56).
 
 ## Adding a toolbar control
