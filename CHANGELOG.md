@@ -39,6 +39,12 @@ What that found is fixed here. docs/TESTING.md has the detail, and what was not 
   headings use one family of type, in sizes that step down evenly.
 - American spelling throughout: Center, Color.
 
+**Found by the first build on Petra (2026-12-31)**
+
+- The tests ended without a report on a fast machine. Closing a document could run at the same moment as
+  an answer to one of its dialogs. Closing now waits for the answer (D62). A test run that ends badly now
+  says which test was running and what the engine last said.
+
 **New**
 
 - **File > Open Recent,** the last twelve files. Settings can turn it off, which also empties it.

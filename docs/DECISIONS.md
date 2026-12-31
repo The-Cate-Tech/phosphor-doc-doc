@@ -294,4 +294,17 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   "Body Text", though the two can differ in such a file.
 - **D61. American spelling in the window** (Center, Color). The suite is written for a US audience first.
   Claude chose this during the bug pass; it is one search to change back.
+- **D62. A document is not closed while an answer to one of its dialogs is still inside the engine.**
+  The first build of 0.1.2 on Petra stopped in the tests after 35 of 151, with no report: the engine had
+  ended the process. The same commit passed all 151 three times in the cloud workspace, which has two
+  processors; Petra has twenty-four threads. D56 put dialog answers on a thread of their own, and
+  nothing stopped the window from closing the document under such an answer. `Document.close` now
+  waits for answers in flight (ten seconds at most, then it leaves the document to the engine instead
+  of freeing it), and an answer for a closed document is dropped. **This cause is the likeliest one, not
+  a proven one:** the fault could not be reproduced off Petra, not by removing the wait and not with a
+  real input-method service running. So the test run now writes down which test is running and keeps
+  the engine's own messages (`scripts/run-tests.sh`), and prints both when a run ends badly.
+- **D63. The update check and the listing follow the suite's software-manager rules,** which are public
+  in SOFTWARE-MANAGERS.md of The-Cate-Tech/phosphor-packages. TESTING.md says which software managers and
+  desktops were really tried.
 

@@ -19,4 +19,18 @@ if [ ! -f "$T/ready" ]; then
 fi
 "$SRC/scripts/build-shim.sh"
 cd "$SRC"
-PDD_ENGINE="$T/engine/program" QT_QPA_PLATFORM=offscreen "$T/python/bin/python3" -m pytest "$@"
+# The engine's own messages go to a file, not to the screen: there are hundreds of harmless ones.
+# If the run ends badly, the test that was running and the engine's last words are printed.
+NOW="$SRC/build/test-now.txt"; SAID="$SRC/build/test-engine.log"
+rm -f "$NOW" "$SAID"
+rc=0
+PDD_TEST_NOW="$NOW" PDD_ENGINE="$T/engine/program" QT_QPA_PLATFORM=offscreen \
+    "$T/python/bin/python3" -X faulthandler -m pytest --capture=sys "$@" 2>"$SAID" || rc=$?
+if [ "$rc" != 0 ]; then
+    echo
+    echo "The test run ended with exit code $rc."
+    echo "Last test: $(cat "$NOW" 2>/dev/null || echo unknown)"
+    echo "The engine's last messages (all of them: build/test-engine.log):"
+    grep -av 'propagateSizeHints\|Allowlisted languages' "$SAID" | tail -n 40 || true
+fi
+exit "$rc"

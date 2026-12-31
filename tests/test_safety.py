@@ -697,3 +697,58 @@ def test_new_documents_have_one_family_of_type(app, win, tmp_path):
     assert win.doc.save_as(out, "odt")
     body = re.search(r'<style:style style:name="Text_20_body" .*?</style:style>', zipfile.ZipFile(out).read("styles.xml").decode(), re.S)[0]
     assert 'fo:margin-bottom="0in"' in body and 'fo:line-height="100%"' in body
+
+
+def test_a_document_is_not_closed_under_an_answer_still_in_the_engine(app):
+    """The 0.1.2 build stopped on Petra here: a dialog's answer was still inside the engine, on its
+    own thread, when the document was closed. A slow machine never showed it. This makes the
+    answer slow on purpose, so the order is the same everywhere."""
+    import threading
+    doc = lok.Document.new()
+    order = []
+
+    class Slow:
+        def __init__(self, lib):
+            self._lib = lib
+
+        def __getattr__(self, name):
+            return getattr(self._lib, name)
+
+        def pdd_dialog(self, *a):
+            time.sleep(0.6)
+            order.append("answered")
+
+        def pdd_close(self, d):
+            order.append("closed")
+            return self._lib.pdd_close(d)
+
+    doc._lib = Slow(doc._lib)
+    t = threading.Thread(target=doc.dialog, args=("1", {"id": "x"}), daemon=True)
+    t.start()
+    time.sleep(0.1)                     # the answer is inside the engine now
+    doc.close()
+    assert order == ["answered", "closed"]
+    doc.dialog("1", {"id": "x"})        # after closing: nothing happens, and nothing breaks
+    assert order == ["answered", "closed"]
+
+    # An answer that never comes back (a question nobody answered): the document is left alone.
+    held = lok.Document.new()
+    held.PATIENCE = 0.3
+    gate = threading.Event()
+    seen = []
+
+    class Stuck(Slow):
+        def pdd_dialog(self, *a):
+            gate.wait(5)
+
+        def pdd_close(self, d):
+            seen.append("closed")
+            return self._lib.pdd_close(d)
+
+    real = held._lib
+    held._lib = Stuck(real)
+    threading.Thread(target=held.dialog, args=("1", {"id": "x"}), daemon=True).start()
+    time.sleep(0.1)
+    held.close()
+    assert seen == []
+    gate.set()

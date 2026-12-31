@@ -15,6 +15,8 @@ import json
 import os
 import re
 import tempfile
+import threading
+import time
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -262,11 +264,24 @@ class Document:
             Document._current = self
         return self._doc
 
+    # Answers to dialogs travel on a thread of their own (ui/dialogs.py, DECISIONS D56). The
+    # document must not be closed under such a call: the engine would be handed memory that is
+    # gone, and the program ends without a word. On a fast machine with many processors the two
+    # really do run at the same moment; that stopped the 0.1.2 build on Petra (D62).
+    _calls = 0
+    _calls_lock = threading.Lock()
+    PATIENCE = 10.0         # seconds close() waits for an answer still inside the engine
+
     def close(self) -> None:
         if self._doc:
-            self._lib.pdd_close(self._doc)
-            self._doc = None
+            end = time.monotonic() + self.PATIENCE
+            while self._calls and time.monotonic() < end:
+                time.sleep(0.005)
+            doc, self._doc = self._doc, None
             Document._current = None
+            if self._calls:
+                return      # the engine still holds it (a question nobody answered): leave it be
+            self._lib.pdd_close(doc)
 
     def size(self) -> tuple[int, int]:
         """Document size in twips (1/1440 inch)."""
@@ -315,7 +330,16 @@ class Document:
 
     def dialog(self, window: str, args: dict) -> None:
         """Answer a dialog the engine described. Every value is sent as text, as it expects."""
-        self._lib.pdd_dialog(self._here(), int(window), json.dumps({k: str(v) for k, v in args.items()}).encode())
+        with self._calls_lock:
+            doc = self._doc and self._here()
+            if not doc:
+                return              # closed in the meantime: there is nobody left to answer
+            self._calls += 1
+        try:
+            self._lib.pdd_dialog(doc, int(window), json.dumps({k: str(v) for k, v in args.items()}).encode())
+        finally:
+            with self._calls_lock:
+                self._calls -= 1
 
     def graphic(self, kind: int, x: int, y: int) -> None:
         self._lib.pdd_graphic(self._here(), kind, x, y)

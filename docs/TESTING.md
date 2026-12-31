@@ -99,7 +99,7 @@ Qt's "offscreen" display. **None of it was run on a real desktop, and Dennis has
   version of the check and hung the engine: the "stop opening" helper appeared after 12 seconds as
   designed, and the check was then extended to catch that file too.
 
-**The tests.** 151 tests pass on Rocky 10.3 (81 before), on the final code. The run takes about twelve minutes. New file `tests/test_safety.py` holds one or more tests for every fault in the
+**The tests.** 152 tests pass on Rocky 10.3 (81 before), on the final code. The run takes about twelve minutes. New file `tests/test_safety.py` holds one or more tests for every fault in the
 changelog. The chart test uses a .docx with a chart that the engine itself made.
 
 **The package.** Built with no network in a Rocky 10 container; it runs its self-test twice while
@@ -114,6 +114,18 @@ that self-test fails, so it does catch the fault.
   chart, a second start with the same file ended at once (0.05 s) and handed over to the first, and
   File > New's way of starting another window worked (1.2 s).
 - Clean Fedora 45: installs, self-test passes.
+
+**The first build on Petra, 2026-12-31 (Dennis ran it).** Commit d7a3e4c stopped in the tests after 35
+dots with exit code 1 and no report. The 36th test is `test_dialogs_still_open_after_other_documents`.
+Not reproduced in the cloud workspace: not with the wait for dialog answers removed (50 tests passed),
+and not in a Rocky 10 container with a real ibus input-method service (12 passed). The fix in D62 closes
+a real gap, forced into the open by a new test that makes the dialog answer slow on purpose; whether it
+is what stopped Petra is only known once Petra builds again. Dennis reports from Petra that 0.1.1 runs
+with SELinux enforcing under GNOME, and that the repository shows updates there.
+
+**Software managers and desktops really tried for 0.1.2:** dnf on Rocky 10 and Fedora 45 in containers
+(install, upgrade from 0.1.1, remove). Not tried: GNOME Software's page for 0.1.2, KDE Discover,
+PackageKit's answer to Check for Updates, any click in a window on a real desktop.
 
 **Known to be weak or missing**
 
