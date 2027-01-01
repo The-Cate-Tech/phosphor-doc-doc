@@ -17,7 +17,7 @@ Flatpak waits for the Phosphor store (D34). Debian and Arch come after 1.0's gro
     make appimage
 
 Files land in `dist/`. `make deps` is the only step that asks for your password. For a release,
-the suite's `phosphor-release phosphor-doc-doc` runs the same steps from a clean clone and puts
+the suite's `phosphor-release phosphor-docs` runs the same steps from a clean clone and puts
 the files on a draft release.
 
 ## How it works
@@ -27,7 +27,7 @@ the files on a draft release.
    **This is the only step that uses the network.**
 2. `scripts/build-bundle.sh` turns `vendor/` into one folder with a launcher, removes what the app
    never loads, writes the licence notices (and stops if one is missing), and runs the self-test.
-3. The RPM puts that folder in `/usr/lib64/phosphor-doc-doc`. The AppImage wraps it.
+3. The RPM puts that folder in `/usr/lib64/phosphor-docs`. The AppImage wraps it.
 
 `scripts/make-dist.sh` packs source and `vendor/` into the tarball the RPM is built from, which is
 why the RPM builds with no network.
@@ -37,7 +37,7 @@ why the RPM builds with no network.
 - Python or Qt: `scripts/pins.sh`, and `packaging/bundle-requirements.txt` for the wheels.
 - The engine: `scripts/fetch_engine.py`, the headers in `native/include/LibreOfficeKit`, and the
   `bundled(...)` lines in the spec (docs/FORK.md, "Keeping up with the engine").
-- Doc-Docs itself: `src/phosphor_doc_doc/__init__.py`, `pyproject.toml`, the spec, the metainfo
+- Phosphor Docs itself: `src/phosphor_doc_doc/__init__.py`, `pyproject.toml`, the spec, the metainfo
   file, the changelog and the README's install command. A test fails if they disagree.
 
 After changing any of the first two, run `scripts/check-libs.sh BUNDLE` and compare its list with

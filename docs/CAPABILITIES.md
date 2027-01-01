@@ -6,12 +6,12 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 
 **Release** is when the item is finished; the note says what arrives sooner. **How** is one of:
 
-- **works now, all or part:** in Doc-Docs today. If a release is given, that release adds the rest.
+- **works now, all or part:** in Phosphor Docs today. If a release is given, that release adds the rest.
 - **works now (0.1.0):** finished in 0.1.0, each with a test. The note says what a later release adds.
-- **engine proven:** tried on 2026-12-22 through Doc-Docs' own engine layer and it worked; it needs
+- **engine proven:** tried on 2026-12-22 through Phosphor Docs' own engine layer and it worked; it needs
   a button or a panel.
-- **engine dialog:** the engine describes its own dialog as data and Doc-Docs draws it (D29).
-- **engine, to be tried:** the engine is known to do it; not yet tried from Doc-Docs.
+- **engine dialog:** the engine describes its own dialog as data and Phosphor Docs draws it (D29).
+- **engine, to be tried:** the engine is known to do it; not yet tried from Phosphor Docs.
 - **ours to build:** the engine does not do it, or not well enough.
 
 | release | items finished in it |
@@ -148,7 +148,7 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 
 | # | what | release | how | note |
 |---|---|---|---|---|
-| 75 | Mail merge for letters, labels, envelopes, and bulk messages | 0.5 | ours to build | Letters, labels and envelopes as files or print. Bulk e-mail would need network code, so Doc-Docs makes the messages and your mail program sends them |
+| 75 | Mail merge for letters, labels, envelopes, and bulk messages | 0.5 | ours to build | Letters, labels and envelopes as files or print. Bulk e-mail would need network code, so Phosphor Docs makes the messages and your mail program sends them |
 | 76 | Data sources from spreadsheets, databases, or contact lists | 0.5 | ours to build | Spreadsheet and CSV files and contact cards (.vcf) first; databases later if anyone needs them |
 | 77 | Address blocks, greeting lines, filtering, sorting, and preview | 0.5 | ours to build |  |
 | 78 | Envelope and label tools with vendor product codes and custom sizes | 0.5 | engine dialog |  |
@@ -194,11 +194,11 @@ on purpose. [ROADMAP.md](ROADMAP.md) says what each release is for.
 
 ## Beyond the list
 
-Already decided for Doc-Docs, in addition to the above:
+Already decided for Phosphor Docs, in addition to the above:
 
 - **Night sheet, Soft paper and True white** views in the Phosphor Modern look: done (D3).
 - **A local model built in,** loaded and ejected by you: 0.3 (D28).
 - **Template manager,** from letters and résumés to stage plays: 0.4.
 - **Screenplay mode** with a guided scene builder, automatic formatting, a teaching sidebar,
   Fountain and Final Draft files, and highlighting of missing or incomplete parts: 0.4.
-- **Notes hands over to Doc-Docs:** "Open as a document" in Phosphor Notes sends an .odt here.
+- **Notes hands over to Phosphor Docs:** "Open as a document" in Phosphor Notes sends an .odt here.

@@ -406,7 +406,7 @@ def test_saving_over_a_file_another_window_has_is_refused(app, win, tmp_path, mo
     monkeypatch.setattr(instances, "bring_forward", lambda pid: True)
     win.doc.type_text("mine")
     assert not win._write(target, "odt")
-    assert target.read_text() == "theirs" and "another Doc-Docs window" in win.said[0]
+    assert target.read_text() == "theirs" and "another Phosphor Docs window" in win.said[0]
 
 
 def test_a_file_changed_by_another_program_isnt_overwritten_unasked(app, win, tmp_path, monkeypatch):
@@ -509,13 +509,13 @@ def test_update_check_asks_packagekit_first():
     run, asked = _tools(pk=(5, "There are no updates available at this time.\n"))
     assert updates.newer(run, have) is None and asked == ["pkcon"]
     listed = ("Bug fix      phosphor-mic-0.2.0-1.el10.x86_64 (phosphor)\n"
-              "Available    phosphor-doc-doc-0.1.3-1.el10.x86_64 (phosphor)    Write and edit documents\n")
+              "Available    phosphor-docs-0.1.3-1.el10.x86_64 (phosphor)    Write and edit documents\n")
     run, asked = _tools(pk=(0, listed))
     assert updates.newer(run, have) == "0.1.3" and asked == ["pkcon"]
-    run, asked = _tools(pk=(0, "Available    phosphor-doc-doc-extras-1.0-1.el10.noarch (phosphor)\n"))
+    run, asked = _tools(pk=(0, "Available    phosphor-docs-extras-1.0-1.el10.noarch (phosphor)\n"))
     assert updates.newer(run, have) is None             # another package whose name only starts the same
     # PackageKit there but failing, or not there at all: dnf answers.
-    run, asked = _tools(pk=(1, "Failed to contact PackageKit"), dnf=(100, "\nphosphor-doc-doc.x86_64  0.1.3-1.el10  phosphor\n"))
+    run, asked = _tools(pk=(1, "Failed to contact PackageKit"), dnf=(100, "\nphosphor-docs.x86_64  0.1.3-1.el10  phosphor\n"))
     assert updates.newer(run, have) == "0.1.3" and asked == ["pkcon", "dnf"]
     run, asked = _tools(dnf=(0, ""))
     assert updates.newer(run, _none) is None and asked == ["dnf"]
@@ -556,7 +556,7 @@ def test_the_software_app_fits_the_desktop(monkeypatch):
 
 def test_update_check_reads_dnf():
     assert updates.newer(_dnf(0), _none) is None
-    assert updates.newer(_dnf(100, "\nphosphor-doc-doc.x86_64    0.1.3-1.el10    phosphor\n"), _none) == "0.1.3"
+    assert updates.newer(_dnf(100, "\nphosphor-docs.x86_64    0.1.3-1.el10    phosphor\n"), _none) == "0.1.3"
     with pytest.raises(updates.CheckError):
         updates.newer(_dnf(1, err="Error: Failed to download metadata for repo 'phosphor'"), _none)
     # dnf skips a repository whose key this account's cache lacks, and then says "nothing to
@@ -631,7 +631,7 @@ def test_shortcut_list_comes_from_the_menus(app, win, monkeypatch):
 
 def test_the_byline_and_american_spelling(win):
     from phosphor_doc_doc import __version__
-    assert win.byline.text() == f"Phosphor Doc-Docs {__version__}  ·  By Dennis Godowsky, a.k.a. Cate-Tech"
+    assert win.byline.text() == f"Phosphor Docs {__version__}  ·  By Dennis Godowsky, a.k.a. Cate-Tech"
     texts = {a.text() for a in win.findChildren(type(win.a_new))} | {win.ink_button.toolTip()}
     assert "Center" in texts and "Text color" in texts and not {"Centre", "Text colour"} & texts
 

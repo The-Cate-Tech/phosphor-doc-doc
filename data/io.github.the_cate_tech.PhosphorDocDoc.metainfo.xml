@@ -5,32 +5,38 @@
   <launchable type="desktop-id">phosphor-doc-doc.desktop</launchable>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>Phosphor Doc-Docs</name>
+  <name>Phosphor Docs</name>
   <summary>Write and edit documents</summary>
   <developer id="io.github.the_cate_tech"><name>Dennis Godowsky (Cate-Tech)</name></developer>
   <description>
-    <p>Phosphor Doc-Docs opens like any traditional word processor, in a dark look that is easy
+    <p>Phosphor Docs opens like any traditional word processor, in a dark look that is easy
       on the eyes. It opens and saves OpenDocument, Word, Rich Text and plain text, and exports
       PDF, using LibreOffice's document engine, official and unmodified.</p>
-    <p>There is no telemetry, no account and no update check. This is an early version: see the
-      roadmap for what is still to come.</p>
+    <p>There is no telemetry and no account, and it looks for updates only when you ask. This is an
+      early version: see the roadmap for what is still to come.</p>
   </description>
   <categories><category>Office</category><category>WordProcessor</category></categories>
-  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-doc-doc</url>
-  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-doc-doc/issues</url>
+  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-docs</url>
+  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-docs/issues</url>
   <screenshots>
     <screenshot type="default">
       <caption>Write on a dark page that prints as normal paper</caption>
-      <image type="source" width="1180" height="820">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-doc-doc/main/docs/img/night-sheet.png</image>
+      <image type="source" width="1180" height="820">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-docs/main/docs/img/night-sheet.png</image>
     </screenshot>
   </screenshots>
   <branding>
     <color type="primary" scheme_preference="light">#8ff0b5</color>
     <color type="primary" scheme_preference="dark">#17613c</color>
   </branding>
-  <provides><binary>phosphor-doc-doc</binary></provides>
+  <provides><binary>phosphor-docs</binary></provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.3" date="2027-01-01">
+      <description>
+        <p>The program is now called Phosphor Docs. It used to be Phosphor Doc-Docs. Your settings, recent files and safety copies stay where they are, and the update puts the new name in place by itself.</p>
+        <p>This is the first published version with the fixes of 0.1.2, below.</p>
+      </description>
+    </release>
     <release version="0.1.2" date="2026-12-30">
       <description>
         <p>A bug pass over the whole program.</p>

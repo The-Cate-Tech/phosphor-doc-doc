@@ -25,9 +25,9 @@ from .canvas import Canvas
 from .dialogs import DialogHost
 from .find import FindBar
 
-APP_NAME = "Phosphor Doc-Docs"
+APP_NAME = "Phosphor Docs"
 BYLINE = "By Dennis Godowsky, a.k.a. Cate-Tech"
-ISSUES = "https://github.com/The-Cate-Tech/phosphor-doc-doc/issues"
+ISSUES = "https://github.com/The-Cate-Tech/phosphor-docs/issues"
 
 OPEN_FILTER = (
     "Documents (*.odt *.fodt *.docx *.doc *.dot *.dotx *.rtf *.txt *.wpd *.wps *.wri *.sxw *.sdw *.abw *.lwp *.pages *.html *.htm);;"
@@ -145,7 +145,7 @@ class MainWindow(QMainWindow):
         self._modified = False
         self._syncing = False
         self._ready: opening.Ready | None = None    # a UTF-8 copy the open file was read from, if any
-        self._on_disk: tuple[int, int] | None = None   # the open file as Doc-Docs last read or wrote it
+        self._on_disk: tuple[int, int] | None = None   # the open file as Phosphor Docs last read or wrote it
         self.presence = instances.Presence(self._come_forward)
         self.setWindowIcon(QIcon(str(Path(__file__).resolve().parent.parent / "assets" / "phosphor-doc-doc.svg")))
         self.resize(1180, 860)
@@ -388,7 +388,7 @@ class MainWindow(QMainWindow):
                       self._act("Thesaurus…", shortcut="Shift+F7", uno=".uno:ThesaurusDialog")])
         m = bar.addMenu("&Help")
         self._put(m, [self.a_keys, None, self.a_update, self.a_report, None])
-        m.addAction(QAction("About Phosphor Doc-Docs", self, triggered=self.about))
+        m.addAction(QAction("About Phosphor Docs", self, triggered=self.about))
         self._follow_context()
 
     def _fill_spacing(self, menu) -> None:
@@ -883,7 +883,7 @@ class MainWindow(QMainWindow):
         return self._may_discard() and self.open_path(path)
 
     def _come_forward(self, token: str) -> None:
-        """Another Doc-Docs was asked for the file this window has: show this window."""
+        """Another Phosphor Docs was asked for the file this window has: show this window."""
         if token:
             os.environ["XDG_ACTIVATION_TOKEN"] = token      # the desktop's leave to take the focus
         if self.isMinimized():
@@ -948,13 +948,13 @@ class MainWindow(QMainWindow):
                     return False
             except lok.EngineError as e:
                 ready.clean()
-                self._cannot(f"Doc-Docs couldn't open {name}. It may be damaged, or a kind of file Doc-Docs doesn't read.", str(e))
+                self._cannot(f"Phosphor Docs couldn't open {name}. It may be damaged, or a kind of file Phosphor Docs doesn't read.", str(e))
                 return False
         if doc.kind != lok.TEXT:
             what = {1: "a spreadsheet", 2: "a presentation", 3: "a drawing"}.get(doc.kind, "not a text document")
             doc.close()
             ready.clean()
-            self._cannot(f"{name} is {what}. Doc-Docs opens text documents.")
+            self._cannot(f"{name} is {what}. Phosphor Docs opens text documents.")
             return False
         doc.path = Path(path).resolve()         # also when it was read from a UTF-8 copy
         self._set_document(doc)
@@ -1088,7 +1088,7 @@ class MainWindow(QMainWindow):
             return False
         other = instances.holder(target)
         if other:
-            self._cannot(f"{target.name} is open in another Doc-Docs window. Saving over it from here would undo what is being written there.\n\nSave under another name, or close that window first.")
+            self._cannot(f"{target.name} is open in another Phosphor Docs window. Saving over it from here would undo what is being written there.\n\nSave under another name, or close that window first.")
             instances.bring_forward(other)
             return False
         if self._changed_elsewhere(target):
@@ -1127,8 +1127,8 @@ class MainWindow(QMainWindow):
         return True
 
     def _confirm_open_text(self, target: Path) -> bool:
-        """Doc-Docs can open a protected file but not yet write one, and must say so."""
-        box = QMessageBox(QMessageBox.Warning, APP_NAME, "This file was protected by a password. Doc-Docs can't put the password back yet.", parent=self)
+        """Phosphor Docs can open a protected file but not yet write one, and must say so."""
+        box = QMessageBox(QMessageBox.Warning, APP_NAME, "This file was protected by a password. Phosphor Docs can't put the password back yet.", parent=self)
         box.setInformativeText(f"Saving will write {target.name} without a password, so anyone who has the file can read it.")
         go = box.addButton("Save Without a Password", QMessageBox.AcceptRole)
         box.setDefaultButton(box.addButton(QMessageBox.Cancel))
@@ -1153,8 +1153,8 @@ class MainWindow(QMainWindow):
             self, f"About {APP_NAME}",
             f"<b>{APP_NAME}</b> {__version__}<br>{BYLINE}<br><br>"
             "A word processor for the Phosphor suite. Free software under the GNU GPL, "
-            "version 3 or later.<br><br>The document engine is <b>LibreOffice</b> (MPL-2.0), "
-            "used unmodified through LibreOfficeKit. Doc-Docs is not affiliated with or "
+            "version 3 or later. Until version 0.1.2 it was called Phosphor Doc-Docs.<br><br>The document engine is <b>LibreOffice</b> (MPL-2.0), "
+            "used unmodified through LibreOfficeKit. Phosphor Docs is not affiliated with or "
             "endorsed by The Document Foundation.<br><br>No telemetry. Your documents stay on this computer.")
 
     def show_shortcuts(self) -> None:

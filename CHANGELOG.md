@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.1.2 (2026-12-30), the bug pass
+Until 0.1.2 this program was called Phosphor Doc-Docs. The entries below 0.1.3 use that name.
+
+## 0.1.3 (2027-01-01), Phosphor Docs
+
+**The program has a new name: Phosphor Docs.** "Doc-Docs" confused people. Nothing else about it
+changed, and nothing of yours moves.
+
+- **Updating:** if you have `phosphor-doc-doc` from the Phosphor repository, the next update installs
+  `phosphor-docs` in its place by itself, in Software or with `sudo dnf upgrade`.
+- **What stays:** your settings, recent files and safety copies (their folders keep the old name on
+  purpose), the entry in your menu and anything you pinned, and the command `phosphor-doc-doc`, which
+  other Phosphor apps use to open a document here. The new command is `phosphor-docs`.
+- **What moved:** the project's page is now https://github.com/The-Cate-Tech/phosphor-docs. Old links
+  are passed on by GitHub. The AppImage is now `Phosphor-Docs-x86_64.AppImage`; a 0.1.1 AppImage
+  can't find it by itself, so download it once by hand.
+- **0.1.2 was built but never published.** This is the first published version with the bug pass:
+  charts kept, no key ends the program, damaged files refused, and the rest of the list that follows.
+- The package no longer carries the name of the computer it was built on.
+- The store listing and the package description said "no update check". Since 0.1.2 there is one,
+  when you click Help > Check for Updates, and now they say so.
+
+## 0.1.2 (2026-12-30), the bug pass: built, first published in 0.1.3
 
 Every menu entry, every key and the mouse were tried by machine, in seven kinds of place in a document.
 What that found is fixed here. docs/TESTING.md has the detail, and what was not tested.

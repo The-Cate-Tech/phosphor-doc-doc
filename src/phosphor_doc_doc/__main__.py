@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 
 
-HELP = """Usage: phosphor-doc-doc [FILE...]
+HELP = """Usage: phosphor-docs [FILE...]
 
 Each file opens in a window of its own. A file that is already open is brought forward.
 
@@ -19,7 +19,7 @@ def main() -> int:
     if "--version" in options:
         from . import __version__
 
-        print(f"Phosphor Doc-Docs {__version__}")
+        print(f"Phosphor Docs {__version__}")
         return 0
     if "--help" in options or "-h" in options:
         print(HELP)
@@ -54,7 +54,7 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName("phosphor-doc-doc")
-    # The font list shows what the engine can use: Doc-Docs' fonts, the engine's, the system's.
+    # The font list shows what the engine can use: Phosphor Docs' fonts, the engine's, the system's.
     for folder in (lok.FONT_DIR, lok.engine_fonts()):
         for font in sorted(folder.glob("*.[to]tf")):
             QFontDatabase.addApplicationFont(str(font))

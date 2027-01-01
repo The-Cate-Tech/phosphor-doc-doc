@@ -1,7 +1,7 @@
 # Third-party software and fonts
 
-Phosphor Doc-Docs is GPL-3.0-or-later ([LICENSE](LICENSE)). It stands on the work below. Each
-part keeps its own licence, and each is compatible with Doc-Docs'.
+Phosphor Docs is GPL-3.0-or-later ([LICENSE](LICENSE)). It stands on the work below. Each
+part keeps its own licence, and each is compatible with Phosphor Docs'.
 [docs/LICENSING.md](docs/LICENSING.md) explains the reasoning. This is a careful reading,
 not legal advice.
 
@@ -12,7 +12,7 @@ not legal advice.
 | LibreOffice, official build by The Document Foundation, unmodified | 26.2.7 (build 26.2.7.3) | MPL-2.0, with third-party parts under their own licences | https://download.documentfoundation.org/libreoffice/stable/26.2.7/ ; source https://download.documentfoundation.org/libreoffice/src/26.2.7/ |
 
 `scripts/fetch_engine.py` downloads it, checks the SHA-256 pinned in the script, and unpacks
-the modules Doc-Docs uses. The engine's own `LICENSE`, `LICENSE.html`, `NOTICE` and
+the modules Phosphor Docs uses. The engine's own `LICENSE`, `LICENSE.html`, `NOTICE` and
 `CREDITS.fodt` are kept beside it; they list every library and font inside it. That includes
 the fonts it carries (Carlito, Caladea, Liberation, DejaVu, Noto and others) and its English
 spelling dictionaries (`share/extensions/dict-en`, licences in the README files there).

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""Several Doc-Docs windows at once, each its own program.
+"""Several Phosphor Docs windows at once, each its own program.
 
 Every window is a separate process with its own engine, so a document that brings the engine down
 takes one window with it and not the others. What the windows have to agree on is small: which
@@ -11,7 +11,7 @@ silently undo the other's work).
 Each window keeps two small things in a folder only its user can read ($XDG_RUNTIME_DIR, which
 the system empties at logout): a note naming its file, and a pipe through which it can be asked to
 come forward. A pipe is a file on this computer; there is no network code here or anywhere else
-in Doc-Docs (tests/test_no_network.py holds that line).
+in Phosphor Docs (tests/test_no_network.py holds that line).
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def _forget(d: Path, pid: str) -> None:
 
 
 def holder(path: str | os.PathLike) -> int | None:
-    """The other Doc-Docs window that has this file open, as a process number."""
+    """The other Phosphor Docs window that has this file open, as a process number."""
     d = folder()
     if not d:
         return None
@@ -163,7 +163,7 @@ class Presence:
 
 
 def command(paths=()) -> list[str]:
-    """How to start another Doc-Docs the way this one was started."""
+    """How to start another Phosphor Docs the way this one was started."""
     isolated = ["-I"] if sys.flags.isolated else []
     return [sys.executable, *isolated, "-m", "phosphor_doc_doc", *[str(p) for p in paths]]
 

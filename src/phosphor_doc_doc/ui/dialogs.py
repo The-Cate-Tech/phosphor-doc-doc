@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
 from . import theme
 
 # Only these arrive as windows. The engine also describes a sidebar, a ribbon and a formula
-# bar this way; Doc-Docs has its own interface and ignores them.
+# bar this way; Phosphor Docs has its own interface and ignores them.
 WINDOW_KINDS = {"dialog", "popup", "modalpopup", "messagebox"}
 # Buttons and tabs that lead nowhere here: Help opens LibreOffice's website, and the others
 # configure things only LibreOffice's own interface shows.

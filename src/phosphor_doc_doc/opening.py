@@ -4,7 +4,7 @@
 
 The engine is good at documents and bad at everything else. Handed a Word file that was cut off
 during a download, an ordinary .zip, or a file of raw bytes, it puts up a question in a window of
-its own, which Doc-Docs never shows, and waits for the answer for ever (measured; see TESTING.md).
+its own, which Phosphor Docs never shows, and waits for the answer for ever (measured; see TESTING.md).
 So the cases that can be told apart cheaply are told apart here, in plain words, and the engine
 only sees files it can open. What still gets stuck is caught by the watch in stuck.py.
 
@@ -52,7 +52,7 @@ _PICTURE = "is a picture. To put it in a document, use Insert > Picture."
 # What a file starts with -> the rest of the sentence. The ones spelled in plain letters only
 # count in a file that also holds zero bytes, so a note that begins "BM" or "RIFF" stays a note.
 _MAGIC = (
-    (b"%PDF-", "is a PDF. Phosphor Read opens PDFs, and Doc-Docs can make one with File > Export as PDF."),
+    (b"%PDF-", "is a PDF. Phosphor Read opens PDFs, and Phosphor Docs can make one with File > Export as PDF."),
     (b"\x89PNG\r\n\x1a\n", _PICTURE), (b"\xff\xd8\xff", _PICTURE), (b"GIF8", _PICTURE), (b"BM", _PICTURE),
     (b"II*\x00", _PICTURE), (b"MM\x00*", _PICTURE), (b"RIFF", "is a sound, video or picture file."),
     (b"\x7fELF", "is a program."), (b"\x1f\x8b", "is a compressed archive."), (b"7z\xbc\xaf", "is a compressed archive."),
@@ -160,7 +160,7 @@ def check(path: str | os.PathLike) -> Ready:
     if head.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")):
         said = _zip_kind(p)
         if said:
-            raise CannotOpen(f"{name} is {said}. Doc-Docs opens text documents.")
+            raise CannotOpen(f"{name} is {said}. Phosphor Docs opens text documents.")
         return Ready(p)
     binary = b"\x00" in head
     for magic, said in _MAGIC:
@@ -169,15 +169,15 @@ def check(path: str | os.PathLike) -> Ready:
     if head.startswith((b"\xd0\xcf\x11\xe0", b"{\\rtf", b"\xffWPC")) or ext in _LEGACY:
         return Ready(p)
     if ext in (".csv", ".tsv"):
-        raise CannotOpen(f"{name} is a table of values, which a spreadsheet opens. Doc-Docs opens text documents.")
+        raise CannotOpen(f"{name} is a table of values, which a spreadsheet opens. Phosphor Docs opens text documents.")
     start = head.lstrip(b"\xef\xbb\xbf \t\r\n")[:400].lower()
     if start.startswith(b"<"):
         for word, said in _NOT_TEXT.items():
             if b"opendocument." + word.encode() in head.lower():
-                raise CannotOpen(f"{name} is {said}. Doc-Docs opens text documents.")
+                raise CannotOpen(f"{name} is {said}. Phosphor Docs opens text documents.")
         return Ready(p)             # HTML, flat OpenDocument, AbiWord and other XML
     if binary and not head.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
-        raise CannotOpen(f"{name} isn't a kind of document Doc-Docs can open.")
+        raise CannotOpen(f"{name} isn't a kind of document Phosphor Docs can open.")
     try:
         data = p.read_bytes() if p.stat().st_size <= 64 * 1024 * 1024 else None
     except OSError as e:

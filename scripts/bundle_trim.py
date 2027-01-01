@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""Remove what Phosphor Doc-Docs never loads from the bundled Python (DECISIONS D32).
+"""Remove what Phosphor Docs never loads from the bundled Python (DECISIONS D32).
 
     python3 bundle_trim.py BUNDLE      (the folder holding python/)
 

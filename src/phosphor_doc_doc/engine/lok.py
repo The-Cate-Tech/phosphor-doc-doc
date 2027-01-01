@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Dennis Godowsky
 """The document engine: LibreOffice, driven through LibreOfficeKit.
 
-Doc-Docs does not lay out or convert documents itself. LibreOffice's engine does both, and
+Phosphor Docs does not lay out or convert documents itself. LibreOffice's engine does both, and
 this module is the only place that talks to it, through the small C shim in
 native/lokshim.c. Everything above this module (the canvas, the window, screenplay mode)
 sees a Document with plain Python methods and never a C pointer.
@@ -43,7 +43,7 @@ KEY_DOWN, KEY_UP = 0, 1
 TEXT = 0            # getDocumentType: 1 spreadsheet, 2 presentation, 3 drawing, 4 other
 MOUSE_DOWN, MOUSE_UP, MOUSE_MOVE = 0, 1, 2
 
-# Where a LibreOffice "program" directory may be: Doc-Docs' own engine first (put there by
+# Where a LibreOffice "program" directory may be: Phosphor Docs' own engine first (put there by
 # scripts/fetch_engine.py), then a system LibreOffice for development.
 _CANDIDATES = (
     str(Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "phosphor-doc-doc/engine/program"),
@@ -69,7 +69,7 @@ class EngineError(RuntimeError):
 
 
 def find_engine() -> str:
-    """The LibreOffice program directory Doc-Docs will use.
+    """The LibreOffice program directory Phosphor Docs will use.
 
     PDD_ENGINE wins (the AppImage, tarball and Flatpak set it to their bundled copy);
     otherwise the system's LibreOffice is used, which is how a development checkout runs.
@@ -137,7 +137,7 @@ def engine_fonts() -> Path:
 
 
 def _fontconfig(config_dir: Path) -> str:
-    """A fontconfig file that adds Doc-Docs' bundled fonts to the system's.
+    """A fontconfig file that adds Phosphor Docs' bundled fonts to the system's.
 
     The engine finds fonts through fontconfig, so this is how the bundled metric-compatible
     fonts reach it on a machine that doesn't have them installed.
@@ -198,7 +198,7 @@ def _write_profile(profile_dir: str, author: str, spelling: bool) -> None:
 
 
 def start(profile_dir: str | None = None, author: str = "", spelling: bool = True) -> None:
-    """Start the engine once per process, with a profile of Doc-Docs' own."""
+    """Start the engine once per process, with a profile of Phosphor Docs' own."""
     global _started
     if _started:
         return
@@ -211,7 +211,7 @@ def start(profile_dir: str | None = None, author: str = "", spelling: bool = Tru
     os.environ.setdefault("LOK_ALLOWLIST_LANGUAGES", "en-US en-GB")
     os.environ["FONTCONFIG_FILE"] = _fontconfig(Path(profile_dir).parent)
     # A NO_PROXY list on this computer would let the engine reach the sites on it past the dead proxy
-    # in _SAFE: the engine's downloader reads that list itself. Doc-Docs needs no web access at all.
+    # in _SAFE: the engine's downloader reads that list itself. Phosphor Docs needs no web access at all.
     for name in ("no_proxy", "NO_PROXY"):
         os.environ.pop(name, None)
     ok = _shim().pdd_init(find_engine().encode(), Path(profile_dir).as_uri().encode())
@@ -237,7 +237,7 @@ class Document:
             raise EngineError(f"Could not open {self.path.name}: {self._lib.pdd_error().decode()}")
         self._view = self._lib.pdd_view(self._doc)
         Document._current = self
-        self.kind = self._lib.pdd_type(self._doc)       # TEXT, or something Doc-Docs has no window for
+        self.kind = self._lib.pdd_type(self._doc)       # TEXT, or something Phosphor Docs has no window for
         self.bgra = self._lib.pdd_tile_mode(self._doc) == 1
         self._drain_buf = ctypes.create_string_buffer(1 << 22)
 
@@ -380,7 +380,7 @@ class Document:
         target = Path(path).resolve()
         ext = (fmt or target.suffix.lstrip(".")).lower()
         if ext not in SAVE_FILTERS:
-            raise EngineError(f"Doc-Docs cannot save as .{ext}")
+            raise EngineError(f"Phosphor Docs cannot save as .{ext}")
         if ext == "pdf":
             self._lib.pdd_settle(self._here())      # or the engine's PDF writer can crash
         opts = b"TakeOwnership" if take_ownership else json.dumps(options).encode() if options else None

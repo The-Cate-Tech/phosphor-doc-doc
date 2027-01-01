@@ -513,7 +513,7 @@ def test_safety_copy_and_recovery(app, win, tmp_path, monkeypatch):
     copy = win._safety.dir / "copy.odt"
     assert copy.is_file() and copy.stat().st_mode & 0o077 == 0 and win._safety.dir.stat().st_mode & 0o077 == 0
     assert win._modified and out.read_bytes() == before     # neither the state nor the file changed
-    assert recovery.leftovers() == []                       # this Doc-Docs is alive
+    assert recovery.leftovers() == []                       # this Phosphor Docs is alive
     info = win._safety.dir / "info.json"
     info.write_text(json.dumps({**json.loads(info.read_text()), "pid": 4_000_000, "started": "1"}))
     found = recovery.leftovers()

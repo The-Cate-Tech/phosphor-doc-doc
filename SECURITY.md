@@ -2,7 +2,7 @@
 
 ## Reporting
 
-Please report security problems privately: open the [Security tab](https://github.com/The-Cate-Tech/phosphor-doc-doc/security) and choose **Report a vulnerability**. If that button isn't there, open an issue that only asks for a private contact, and leave the details out of it. Say what happens, on which version, and how to make it happen.
+Please report security problems privately: open the [Security tab](https://github.com/The-Cate-Tech/phosphor-docs/security) and choose **Report a vulnerability**. If that button isn't there, open an issue that only asks for a private contact, and leave the details out of it. Say what happens, on which version, and how to make it happen.
 
 ## The engine is LibreOffice's
 

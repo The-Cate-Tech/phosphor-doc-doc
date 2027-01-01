@@ -1,10 +1,13 @@
 # Privacy
 
-**Doc-Docs has no telemetry, no analytics, no crash reporting, no account, and no update check
+**Phosphor Docs has no telemetry, no analytics, no crash reporting, no account, and no update check
 unless you click one.** Its own code opens no network connection, and the engine inside it is kept
 from opening one.
 
 ## What it writes to your disk
+
+The folders below are named `phosphor-doc-doc`, the program's name until 0.1.2. They were kept when it
+became Phosphor Docs, so nothing you had was lost or left behind under another name.
 
 - The documents you save, where you save them.
 - `~/.config/phosphor-doc-doc/`: the engine's private profile and a generated font list,
@@ -22,23 +25,23 @@ from opening one.
 
 ## The engine
 
-The engine is LibreOffice. LibreOffice the application can check for updates; Doc-Docs
+The engine is LibreOffice. LibreOffice the application can check for updates; Phosphor Docs
 prevents that in two ways:
 
 1. The engine's online-update module is not unpacked (`scripts/fetch_engine.py` skips it).
-2. Doc-Docs runs the engine as a library, not as the LibreOffice application, so the
+2. Phosphor Docs runs the engine as a library, not as the LibreOffice application, so the
    application's start-up jobs (update check, first-run wizard, crash reporter) never run.
 
-The engine's `versionrc` file still contains LibreOffice's update address, because Doc-Docs
+The engine's `versionrc` file still contains LibreOffice's update address, because Phosphor Docs
 does not edit the engine's files. With the update module absent, nothing reads it.
 
 The engine does contain code that can use a network (libcurl). Left alone it would use it in two
 places we found: pasting text from a web page downloaded that page's pictures, and opening an
-.html file fetched the page's stylesheet. Doc-Docs stops both, twice over (DECISIONS D39):
+.html file fetched the page's stylesheet. Phosphor Docs stops both, twice over (DECISIONS D39):
 
 1. Pasted text is cleaned before the engine sees it. Anything that points to another computer is
    removed. Links stay as links; nothing follows them.
-2. The engine's own settings, in Doc-Docs' private profile, send any web access to a port on this
+2. The engine's own settings, in Phosphor Docs' private profile, send any web access to a port on this
    computer where nothing listens. It fails at once.
 
 The same settings switch off macros, and stop documents from updating their links. Embedded objects
@@ -75,7 +78,7 @@ you click it.
 
 - **Check for Updates** asks this computer's own update service (PackageKit, the one behind Software)
   what it already knows is waiting. Only where that service is missing does it run `dnf`, which then
-  asks the package repositories this computer uses, as any `dnf` command does. Doc-Docs sends nothing
+  asks the package repositories this computer uses, as any `dnf` command does. Phosphor Docs sends nothing
   of its own, and it is not run at start-up or on a timer. It also reads, from this computer's own
   records, whether this copy came from a repository or from a single file.
 - **Report a Problem** and the releases link open a page on GitHub in your web browser. Nothing is filled

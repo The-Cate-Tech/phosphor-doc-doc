@@ -69,13 +69,13 @@ so the same layer can sit under a spreadsheet (handoff/SPREADSHEET.md).
 ## Planned pieces, and where they will sit
 
 - `ai/`: starts and stops the model runner, and turns its suggestions into tracked changes (D28,
-  D30). Nothing else in the program may import it, so Doc-Docs stays complete without it.
+  D30). Nothing else in the program may import it, so Phosphor Docs stays complete without it.
 - `screenplay/`: element rules, Fountain and Final Draft files, the scene builder. The rules know
   nothing about Qt, so they can be tested alone.
 
 ## The installed folder
 
-    bin/phosphor-doc-doc    launcher: points PDD_ENGINE at engine/ and starts the private Python
-    python/                 CPython, Qt, numpy, QtAwesome, Doc-Docs
+    bin/phosphor-docs       launcher: points PDD_ENGINE at engine/ and starts the private Python
+    python/                 CPython, Qt, numpy, QtAwesome, Phosphor Docs
     engine/                 LibreOffice, unmodified
     doc/                    licences and where every source is

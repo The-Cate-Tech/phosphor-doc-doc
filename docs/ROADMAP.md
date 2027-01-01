@@ -40,7 +40,7 @@ These belong together: the model's edits arrive as tracked changes (D30), so rev
   - Pick any GGUF. It runs on this computer, on the processor.
   - While it is loaded: fix grammar, change tone, shorten, summarise, suggest, explain. Always on
     text you selected, always as a proposal.
-  - Ejected, every model feature is gone from the window. Doc-Docs is complete without one.
+  - Ejected, every model feature is gone from the window. Phosphor Docs is complete without one.
 - Grammar checking that needs no model (#79). Read aloud with offline voices (#14).
 - Removing hidden information, accessibility and compatibility checks (#23, #24).
 
@@ -83,7 +83,7 @@ Flatpak (D34). Debian and Arch packages. The spreadsheet, from [handoff/](handof
 
 ## Known limits in 0.1.2
 
-- A protected file can be opened, but saving it writes it without the password. Doc-Docs warns
+- A protected file can be opened, but saving it writes it without the password. Phosphor Docs warns
   first (D40). Setting passwords is 0.3.
 - Protected files get no safety copy, because the copy would hold their text in the open.
 - One document per window, one window per process (D51). Each open document costs the memory of a
@@ -101,7 +101,8 @@ Flatpak (D34). Debian and Arch packages. The spreadsheet, from [handoff/](handof
 
 ## Done
 
-- **0.1.2 (2026-12-30):** the bug pass. **0.1.1 (2026-12-22):** font drop-down, 12 points.
+- **0.1.3 (2027-01-01):** the name Phosphor Docs, and the first published version with the bug pass.
+- **0.1.2 (2026-12-30):** the bug pass; built, not published. **0.1.1 (2026-12-22):** font drop-down, 12 points.
 - **0.1.0 (2026-12-22):** everyday word processing. **0.0.3:** the first packages, replaced by 0.1.0
   before they were published.
 - **0.0.2 (2026-12-22):** right-click menu with spelling suggestions, visible cut, copy and paste.

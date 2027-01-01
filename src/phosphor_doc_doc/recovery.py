@@ -27,7 +27,7 @@ def folder() -> Path:
 
 
 def _started(pid: int) -> str:
-    """When a process started, in kernel ticks: tells a live Doc-Docs from a reused number."""
+    """When a process started, in kernel ticks: tells a live Phosphor Docs from a reused number."""
     try:
         return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[19]
     except (OSError, IndexError):
@@ -59,7 +59,7 @@ class SafetyCopy:
 
 
 def leftovers() -> list[dict]:
-    """Safety copies whose Doc-Docs is no longer running, newest first."""
+    """Safety copies whose Phosphor Docs is no longer running, newest first."""
     found = []
     for d in folder().iterdir():
         try:

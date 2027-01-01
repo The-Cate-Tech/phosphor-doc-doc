@@ -6,7 +6,7 @@ This uses the exact Python, Qt and engine that ship (downloaded once into `vendo
 own instead: `python -m pytest`, with an engine from `./install.sh` or `PDD_ENGINE` pointing at a
 LibreOffice `program` folder. The tests run headless; no display is needed.
 
-An installed copy checks itself with `phosphor-doc-doc --selftest`, in a throwaway folder.
+An installed copy checks itself with `phosphor-docs --selftest`, in a throwaway folder.
 
 For now testing covers Rocky 10 and Fedora only (DECISIONS D35).
 
@@ -18,7 +18,7 @@ For now testing covers Rocky 10 and Fedora only (DECISIONS D35).
 | `tests/test_window.py` | The whole window: typing through the canvas changes the page on screen, the toolbar follows the engine, saving writes real bold into a real .docx, every icon name exists |
 | `tests/test_clipboard_menu.py` | Cut, copy and paste by keys, toolbar and menu; formatting kept or dropped; the right-click menu on plain text, a selection, a misspelling and off the page; long selections |
 | `tests/test_canvas.py` | Night sheet's lightness flip keeps hues; event parsing; page views are complete |
-| `tests/test_no_network.py` | Doc-Docs' code and shim contain no networking |
+| `tests/test_no_network.py` | Phosphor Docs' code and shim contain no networking |
 | `tests/test_everyday.py` | 0.1's features, each checked in the saved file: ten dialogs, paragraph and character settings, colours, format painter, find and replace, pages, page numbers, tables, pictures, pasting, protected files, recovery, settings, PDF options; and that nothing contacts a web server |
 | `tests/test_printing.py` | Page lists, the exact command given to CUPS, the print window on a real PDF, cleaning pasted text |
 | `tests/test_zz_exit.py` | The engine fetch script keeps and skips the right modules and cannot unpack outside its folder; the version is the same everywhere; every one of the 97 capabilities has a release |
@@ -125,7 +125,7 @@ with SELinux enforcing under GNOME, and that the repository shows updates there.
 
 **The second build on Petra, 2026-12-31 evening (Dennis ran it), commit 47a1bcc.** All 152 tests ran to
 the end in seven minutes: the stop of the first build did not come back. That fits D62 and does not
-prove it. 151 passed. One failed, and the fault was in the test, not in Doc-Docs:
+prove it. 151 passed. One failed, and the fault was in the test, not in Phosphor Docs:
 `test_a_save_that_fails_says_why` expected a save into a folder that has gone to fail, but the engine
 makes the folder again and saves. The cloud workspace never saw it because everything there ran as
 root, and the test skipped that line for root. **Every test run before this one was as root.** The test
@@ -133,7 +133,8 @@ is corrected, and the whole suite has now also passed as an ordinary account (15
 
 **Software managers and desktops really tried for 0.1.2:** dnf on Rocky 10 and Fedora 45 in containers
 (install, upgrade from 0.1.1, remove). Not tried: GNOME Software's page for 0.1.2, KDE Discover,
-PackageKit's answer to Check for Updates, any click in a window on a real desktop.
+PackageKit's answer to Check for Updates, any click in a window on a real desktop. For 0.1.3 the first three were tried:
+see its section below.
 
 **Known to be weak or missing**
 
@@ -143,10 +144,11 @@ PackageKit's answer to Check for Updates, any click in a window on a real deskto
   So these tests show no harm was done; they cannot show which lock would have stopped it.
 - **Check for Updates.** It reads PackageKit's and dnf's answers correctly when those answers are
   played back to it (the PackageKit line format is the one Phosphor Mic got from a real Rocky 10.3).
-  It was not run against a real PackageKit: containers have none. Where only dnf answered, in the clean
+  0.1.2 was not run against a real PackageKit; 0.1.3 was, in a container (see the section on 0.1.3).
+  Where only dnf answered, in the clean
   Rocky container with the real Phosphor repository, dnf skipped the repository for root and for an
   ordinary account until its key had been accepted by hand, and exited as if nothing were wrong;
-  Doc-Docs showed "couldn't find out" there and did not claim "newest". A copy installed from the
+  Phosphor Docs showed "couldn't find out" there and did not claim "newest". A copy installed from the
   .rpm file alone, with no repository, is told that this computer doesn't look for its updates
   (checked in the clean Rocky container: dnf's records say `@commandline`). The click in the window on a
   real desktop is item 21 of the list below.
@@ -160,16 +162,83 @@ PackageKit's answer to Check for Updates, any click in a window on a real deskto
 - A leftover: one save test, run as root, made the folder `/nonexistent/dir` in the cloud workspace.
   Nothing of it is in the repository or on any real computer.
 
+## 0.1.3, the new name, tested 2027-01-01
+
+**The third build of 0.1.2 on Petra (Dennis ran it, 2026-12-31, commit d08a58a).** All 152 tests
+passed, as an ordinary account on a real Rocky 10 workstation for the first time. The AppImage and
+the RPM passed their self-tests, the store audit passed with one note, and the draft release was
+made. It was never published (DECISIONS D65). Claude then checked the package Petra had built: its
+checksum is the one in the build log, every Python file in it is the file at the tag, and on a clean
+Rocky 10 it installed over 0.1.1 from the public repository, passed its self-test as an ordinary
+account and kept a chart with 0.1.1's old profile in place.
+
+**0.1.3, by Claude, in the cloud workspace and in containers. Not on a real desktop; Dennis has not
+tried it.**
+
+- **Tests:** 153 pass on Rocky 10.3, run as an ordinary account (D64). One is new: it holds the
+  rename in place (`test_the_first_name_still_works`).
+- **The RPM** was built with no network, with the same `rpmbuild -ba` line the release script uses,
+  and ran its self-test twice. It is `phosphor-docs`, provides and obsoletes `phosphor-doc-doc`, and
+  says it was built on `localhost` (D66). **The AppImage:** built by the renamed script as `Phosphor-Docs-x86_64.AppImage`; it answers `--version` and
+  passes its self-test as an ordinary account.
+- **The store audit** has one complaint, and it is expected here: the store picture's new address
+  doesn't open until the repository has been renamed on GitHub. The note about the name's length
+  is gone (13 letters).
+- **From the public 0.1.1 straight to 0.1.3** on a clean Rocky 10, with dnf: the old package is
+  replaced, the self-test passes as an ordinary account, a .docx with a chart opens and saves with
+  its chart although the profile still came from 0.1.1, and removing the package leaves nothing.
+- **The changeover through a real PackageKit** (PackageKit 1.2.8 on Rocky 10.3, in a container, with
+  a test copy of the Phosphor repository made by the repository tool's own code and signed with a
+  throwaway key). `phosphor-doc-doc` 0.1.2, Petra's build, was installed from that repository and
+  used by an ordinary account. Then 0.1.3 was added.
+  - PackageKit, asked by the ordinary account: `Available phosphor-docs-0.1.3-1.el10.x86_64 (phosphor)`.
+  - The update replaced the old package. Settings and the list of recent files were read by 0.1.3.
+    `phosphor-docs` and `phosphor-doc-doc` both start it. dnf's record says it came from `phosphor`.
+  - **Check for Updates, against the real service for the first time:** the code of 0.1.3 read the
+    line above as "0.1.3 is ready"; after the update it answered "newest", correctly. The button of
+    0.1.2 answered "newest" while 0.1.3 was waiting, because it looks for its own package name: the
+    reason 0.1.2 isn't published (D65).
+  - On a PC that never had the app, `dnf install phosphor-doc-doc` and `dnf install @phosphor` each
+    installed `phosphor-docs`.
+- **Software managers really tried:** GNOME Software 47.5 and KDE Discover 6.7.5 on Rocky 10.3, each
+  alone on a virtual screen. Both found one entry, "Phosphor Docs", with its own icon, the picture,
+  version 0.1.3 and the source "phosphor", and showed it as installed. The picture came from a
+  local address in that test, not from GitHub.
+- **The repository tool** listed both package names under one app ID until it was changed
+  (phosphor-packages, DECISIONS P27). With the change the old name leaves the index, the store and
+  `@phosphor`. Seen with the tool's own code on both versions of it.
+
+**Security and privacy check, 2027-01-01, before the push** (the suite's rule since that day). Looked
+at: every file as it will be on main, the commit's text, and the two new pictures with their
+metadata. Looked for: names of family and friends, private addresses and host names, home folder
+paths, personal e-mail, keys and tokens. Found in the files and the commit: nothing. Found in the
+package that Petra built on 2026-12-31, and in other published packages of the suite: each names the
+computer that built it. Changed here: the spec sets that name to `localhost` (D66). Still open, and
+not this repository's to fix: the packages already published.
+
+**Not tested for 0.1.3**
+
+- Anything on a real desktop: that a pinned icon and an "open with" choice survive (the menu entry's
+  file keeps its name for that, but nobody has looked), the window's icon in the dash, the new name
+  in the menu.
+- GitHub's side of the rename: that old links, the clone address and the store picture's old address
+  are passed on. GitHub says they are.
+- The release script on Petra with the repository's new name.
+- Fedora, where GNOME Software asks the dnf5 service and not PackageKit.
+- Phosphor Petra Installer 0.5.0 looks for the package `phosphor-doc-doc` in the repository's list,
+  so it will show the word processor as not available until the installer knows the new name. Read
+  from its code, not tried.
+
 ## Engine probes for the plan, 2026-12-22
 
-Tried through Doc-Docs' engine layer and confirmed in the saved .docx: insert table, replace all,
+Tried through Phosphor Docs' engine layer and confirmed in the saved .docx: insert table, replace all,
 tracked insertion and deletion, accept all, comment, footnote, page break, line spacing,
 highlight, header, paper size. Contents, columns and margins did nothing without their dialog;
 the engine does send those dialogs as data (DECISIONS D29).
 
 ## Not tested yet
 
-- **SELinux enforcing.** Containers do not enforce it. First check on Petra: after using Doc-Docs,
+- **SELinux enforcing.** Containers do not enforce it. First check on Petra: after using Phosphor Docs,
   `sudo ausearch -m avc -ts recent` should show nothing about it.
 - A real GNOME session, a real keyboard and mouse. A real screen with scaling.
 - RHEL 10 itself (Rocky is its rebuild), AlmaLinux, KDE, Debian, Arch.
@@ -194,7 +263,7 @@ the engine does send those dialogs as data (DECISIONS D29).
 12. Select text, right-click, Copy; paste it into another program and back. Right-click a
    misspelled word and pick a suggestion.
 13. Close with unsaved changes; the prompt appears; the program exits without a crash message.
-14. `getenforce` says Enforcing, and `sudo ausearch -m avc -ts recent` shows nothing about Doc-Docs.
+14. `getenforce` says Enforcing, and `sudo ausearch -m avc -ts recent` shows nothing about Phosphor Docs.
 
 New in 0.1.2, the things only a real desktop can show:
 
@@ -207,5 +276,5 @@ New in 0.1.2, the things only a real desktop can show:
 19. Type an emoji from GNOME's picker (Ctrl+. or right-click > Insert Emoji in other apps).
 20. Tools > Spelling on a text with one mistake: Correct, then OK on "The spellcheck is complete."
 21. Help > Check for Updates. Write down exactly what it says.
-22. Afterwards `sudo ausearch -m avc -ts recent` still shows nothing about Doc-Docs.
+22. Afterwards `sudo ausearch -m avc -ts recent` still shows nothing about Phosphor Docs.
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""Doc-Docs' own small windows: print, PDF options, settings, recovered work."""
+"""Phosphor Docs' own small windows: print, PDF options, settings, recovered work."""
 
 from __future__ import annotations
 
@@ -387,7 +387,7 @@ class RecoverWindow(QDialog):
         self.choice = "later"
         box = QVBoxLayout(self)
         box.setContentsMargins(16, 14, 16, 14)
-        text = QLabel("Doc-Docs closed without finishing last time. These safety copies hold work that wasn't saved.")
+        text = QLabel("Phosphor Docs closed without finishing last time. These safety copies hold work that wasn't saved.")
         text.setWordWrap(True)
         box.addWidget(text)
         self.list = QListWidget()
@@ -474,7 +474,7 @@ class ShortcutsWindow(QDialog):
 
 
 class UpdateWindow(QDialog):
-    """Asks the system's package tool whether a newer Doc-Docs is ready. Installing is Software's job."""
+    """Asks the system's package tool whether a newer Phosphor Docs is ready. Installing is Software's job."""
 
     def __init__(self, version: str, parent=None, check=updates.newer, packaged=None):
         super().__init__(parent)
@@ -503,12 +503,12 @@ class UpdateWindow(QDialog):
         row.addWidget(close)
         box.addLayout(row)
         if not (updates.from_package() if packaged is None else packaged):
-            self.said.setText(f"This is Doc-Docs {version}. It wasn't installed from the Phosphor repository, so it doesn't update with the system.")
+            self.said.setText(f"This is Phosphor Docs {version}. It wasn't installed from the Phosphor repository, so it doesn't update with the system.")
             self.more.setText("New versions are on its Releases page. Installed from the Phosphor repository, it updates with your other apps.")
             self._offer("Open the Releases Page", lambda: QDesktopServices.openUrl(QUrl(updates.HOME_PAGE)))
             return
         self.said.setText("Asking the software source…")
-        self.more.setText("Doc-Docs itself doesn't go online. It asks this computer's own update service, the one behind Software.")
+        self.more.setText("Phosphor Docs itself doesn't go online. It asks this computer's own update service, the one behind Software.")
         threading.Thread(target=self._ask, daemon=True).start()
         self._poll = QTimer(self, interval=150, timeout=self._look)
         self._poll.start()
@@ -539,18 +539,18 @@ class UpdateWindow(QDialog):
         self._poll.stop()
         kind, text = self._result
         if kind == "none":
-            self.said.setText(f"Doc-Docs {self.version} is the newest version.")
+            self.said.setText(f"Phosphor Docs {self.version} is the newest version.")
             self.more.setText("")
         elif kind == "alone":
-            self.said.setText(f"This is Doc-Docs {self.version}. This computer doesn't look for its updates.")
+            self.said.setText(f"This is Phosphor Docs {self.version}. This computer doesn't look for its updates.")
             self.more.setText("It was installed from a single downloaded file. With the Phosphor repository added, "
                               "it updates with your other apps. The page behind this button says how.")
             self._offer("How to Add the Repository", lambda: QDesktopServices.openUrl(QUrl(updates.REPOSITORY)))
         elif kind == "new":
-            self.said.setText(f"Doc-Docs {text} is ready." if text[:1].isdigit() else "A newer Doc-Docs is ready.")
+            self.said.setText(f"Phosphor Docs {text} is ready." if text[:1].isdigit() else "A newer Phosphor Docs is ready.")
             self.more.setText(f"You have {self.version}. Updates are installed in Software, on its Updates page, with your other apps.")
             self._offer("Open Software", self._software)
         else:
-            self.said.setText("Doc-Docs couldn't find out whether an update is ready.")
+            self.said.setText("Phosphor Docs couldn't find out whether an update is ready.")
             self.more.setText(f"{text} Software's Updates page shows what is waiting.")
             self._offer("Open Software", self._software)

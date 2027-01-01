@@ -3,8 +3,8 @@
 # Copyright (C) 2026 Dennis Godowsky
 # Build the one self-contained folder that both the RPM and the AppImage carry (DECISIONS D32):
 #
-#   DEST/bin/phosphor-doc-doc   the launcher
-#   DEST/python/                CPython, Qt (PySide6), numpy, QtAwesome and Doc-Docs itself, trimmed
+#   DEST/bin/phosphor-docs      the launcher
+#   DEST/python/                CPython, Qt (PySide6), numpy, QtAwesome and Phosphor Docs itself, trimmed
 #   DEST/engine/                LibreOffice, official and unmodified
 #   DEST/doc/                   licences, notices, SOURCES.txt
 #
@@ -23,13 +23,13 @@ V="$SRC/vendor"
 mkdir -p "$1"; D="$(cd "$1" && pwd)"
 VERSION="$(app_version "$SRC")"
 
-say "Phosphor Doc-Docs $VERSION: CPython $PY_FULL"
+say "Phosphor Docs $VERSION: CPython $PY_FULL"
 echo "$PBS_SHA_INSTALL  $V/$PY_INSTALL" | sha256sum -c --quiet -
 tar xzf "$V/$PY_INSTALL" -C "$D"                      # -> python/
 PYBIN="$D/python/bin/python3"
 SP="$D/python/lib/python$PY/site-packages"
 
-say "Python packages (hash-checked again) and Doc-Docs"
+say "Python packages (hash-checked again) and Phosphor Docs"
 PIP_ROOT_USER_ACTION=ignore "$PYBIN" -I -m pip install --quiet --no-cache-dir --disable-pip-version-check \
     --break-system-packages --no-index --find-links "$V/wheels" --no-deps --require-hashes \
     -r "$SRC/packaging/bundle-requirements.txt"
@@ -65,10 +65,10 @@ cp "$SRC/LICENSE" "$SRC/THIRD-PARTY.md" "$SRC/TRADEMARKS.md" "$D/doc/"
 PBS_RELEASE="$PBS_RELEASE" python3 "$SRC/scripts/bundle_notices.py" "$D" "$D/doc" "$V/python-notices" "$V/qt/qtbase" "$V/qt/qtsvg"
 LO="$(sed -n 's/^VERSION = "\(.*\)"/\1/p' "$SRC/scripts/fetch_engine.py")"
 cat > "$D/doc/SOURCES.txt" <<TXT
-Phosphor Doc-Docs $VERSION: where the source of everything in this package is.
+Phosphor Docs $VERSION: where the source of everything in this package is.
 
-Phosphor Doc-Docs (GPL-3.0-or-later)
-  https://github.com/The-Cate-Tech/phosphor-doc-doc/tree/v$VERSION
+Phosphor Docs (GPL-3.0-or-later)
+  https://github.com/The-Cate-Tech/phosphor-docs/tree/v$VERSION
 LibreOffice $LO (MPL-2.0), the official build, unmodified
   https://download.documentfoundation.org/libreoffice/src/$LO/
 Qt $QT_VERSION (LGPL-3.0-only)
@@ -84,24 +84,24 @@ numpy, QtAwesome, QtPy, packaging, pypdfium2 (with PDFium): the versions in pack
 
 Written offer: for three years from the date of this release, Dennis Godowsky will provide the
 complete corresponding source code of the LGPL and MPL parts above, for no more than the cost of
-providing it, to anyone who asks at https://github.com/The-Cate-Tech/phosphor-doc-doc/issues
+providing it, to anyone who asks at https://github.com/The-Cate-Tech/phosphor-docs/issues
 TXT
 
 say "Launcher"
 mkdir -p "$D/bin"
-cat > "$D/bin/phosphor-doc-doc" <<'SH'
+cat > "$D/bin/phosphor-docs" <<'SH'
 #!/bin/sh
-# Phosphor Doc-Docs with its own Python and its own engine, isolated from what this computer has.
+# Phosphor Docs with its own Python and its own engine, isolated from what this computer has.
 HERE="$(dirname "$(dirname "$(readlink -f "$0")")")"
 unset PYTHONHOME PYTHONPATH PYTHONSTARTUP
 export PDD_ENGINE="$HERE/engine/program"
 exec "$HERE/python/bin/python3" -I -m phosphor_doc_doc "$@"
 SH
-chmod 755 "$D/bin/phosphor-doc-doc"
+chmod 755 "$D/bin/phosphor-docs"
 # unchecked-hash: the folder is read-only once installed, so Python must never want to rewrite these.
-"$PYBIN" -I -m compileall -q -f -j 0 --invalidation-mode unchecked-hash -s "$D" -p /phosphor-doc-doc \
+"$PYBIN" -I -m compileall -q -f -j 0 --invalidation-mode unchecked-hash -s "$D" -p /phosphor-docs \
     "$D/python/lib/python$PY" >/dev/null 2>&1 || true
 
 say "Does it start and work?"
-"$D/bin/phosphor-doc-doc" --selftest
+"$D/bin/phosphor-docs" --selftest
 say "Bundle ready: $D ($(du -sh "$D" | cut -f1))"

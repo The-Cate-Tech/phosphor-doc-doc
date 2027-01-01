@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
 #
-# Installs Phosphor Doc-Docs for the current user from a source checkout: its own virtual
+# Installs Phosphor Docs for the current user from a source checkout: its own virtual
 # environment, the document engine, a launcher in ~/.local/bin, a menu entry and an icon.
 # Never uses sudo and never touches system Python.
 #
@@ -10,8 +10,8 @@
 #   ./install.sh --uninstall  remove everything it installed (never your documents)
 #
 # The engine (an official LibreOffice build, about 210 MB to download and 500 MB unpacked)
-# goes to ~/.local/share/phosphor-doc-doc/engine. RHEL 10 and Rocky 10 have no LibreOffice
-# package, which is why Doc-Docs brings its own. See docs/FORK.md.
+# goes to ~/.local/share/phosphor-doc-doc/engine (the folders keep the program's first name). RHEL 10 and Rocky 10 have no LibreOffice
+# package, which is why Phosphor Docs brings its own. See docs/FORK.md.
 
 set -euo pipefail
 
@@ -28,7 +28,7 @@ warn() { printf '\033[33m%s\033[0m\n' "$*" >&2; }
 die() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 if [[ "${1:-}" == "--uninstall" ]]; then
-    rm -rf "$VENV" "$PREFIX/engine" "$BIN/phosphor-doc-doc" "$APPS/phosphor-doc-doc.desktop" "$ICONS/phosphor-doc-doc.svg"
+    rm -rf "$VENV" "$PREFIX/engine" "$BIN/phosphor-docs" "$BIN/phosphor-doc-doc" "$APPS/phosphor-doc-doc.desktop" "$ICONS/phosphor-doc-doc.svg"
     command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" 2>/dev/null || true
     say "Removed. Your documents and your settings (~/.config/phosphor-doc-doc) were left alone."
     exit 0
@@ -72,19 +72,21 @@ say "Building the engine shim"
 say "Creating $VENV"
 "$PY" -m venv "$VENV"
 "$VENV/bin/python" -m pip install --quiet --upgrade pip
-say "Installing Phosphor Doc-Docs and its dependencies (downloads from PyPI)"
+say "Installing Phosphor Docs and its dependencies (downloads from PyPI)"
 "$VENV/bin/python" -m pip install --quiet --upgrade "$HERE"
 "$VENV/bin/python" "$HERE/scripts/fetch_engine.py" "$PREFIX/engine"
 
 # ---- launcher, menu entry, icon
 mkdir -p "$BIN" "$APPS" "$ICONS"
-cat >"$BIN/phosphor-doc-doc" <<LAUNCH
+cat >"$BIN/phosphor-docs" <<LAUNCH
 #!/usr/bin/env bash
-exec "$VENV/bin/phosphor-doc-doc" "\$@"
+exec "$VENV/bin/phosphor-docs" "\$@"
 LAUNCH
-chmod +x "$BIN/phosphor-doc-doc"
+chmod +x "$BIN/phosphor-docs"
+# The command's first name, which other Phosphor apps start it by.
+ln -sf phosphor-docs "$BIN/phosphor-doc-doc"
 install -m 644 "$HERE/data/phosphor-doc-doc.svg" "$ICONS/phosphor-doc-doc.svg"
-sed "s|^Exec=.*|Exec=$BIN/phosphor-doc-doc %f|" "$HERE/data/phosphor-doc-doc.desktop" >"$APPS/phosphor-doc-doc.desktop"
+sed "s|^Exec=.*|Exec=$BIN/phosphor-docs %f|" "$HERE/data/phosphor-doc-doc.desktop" >"$APPS/phosphor-doc-doc.desktop"
 command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" 2>/dev/null || true
 command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$DATA/icons/hicolor" 2>/dev/null || true
 
@@ -92,4 +94,4 @@ case ":$PATH:" in
     *":$BIN:"*) ;;
     *) warn "$BIN is not on your PATH. Add it, or launch from the menu." ;;
 esac
-say "Done. Start it from your menu, or run:  phosphor-doc-doc letter.docx"
+say "Done. Start it from your menu, or run:  phosphor-docs letter.docx"

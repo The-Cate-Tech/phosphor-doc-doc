@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""Is there a newer Doc-Docs? Asked only when the person clicks, and it's the system that asks.
+"""Is there a newer Phosphor Docs? Asked only when the person clicks, and it's the system that asks.
 
-Doc-Docs itself never goes online. When it was installed as a package, the system's own update
+Phosphor Docs itself never goes online. When it was installed as a package, the system's own update
 service (PackageKit, the one behind Software and Discover) is asked whether a newer version is
 waiting, and dnf only where that service isn't there; installing is left to Software, like every
 other app's updates. A copy that wasn't installed that way is told
@@ -16,8 +16,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-PACKAGE = "phosphor-doc-doc"
-HOME_PAGE = "https://github.com/The-Cate-Tech/phosphor-doc-doc/releases"
+PACKAGE = "phosphor-docs"     # phosphor-doc-doc until 0.1.2 (DECISIONS D65)
+HOME_PAGE = "https://github.com/The-Cate-Tech/phosphor-docs/releases"
 
 
 REPOSITORY = "https://github.com/The-Cate-Tech/phosphor-packages#readme"
@@ -28,7 +28,7 @@ class CheckError(RuntimeError):
 
 
 class NotFollowed(CheckError):
-    """Installed from one downloaded file: no software source on this computer carries Doc-Docs,
+    """Installed from one downloaded file: no software source on this computer carries Phosphor Docs,
     so "nothing is waiting" would be true and mean nothing."""
 
 

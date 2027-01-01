@@ -8,7 +8,7 @@ opening.py doesn't catch, and then the engine waits for ever for an answer to a 
 was shown. Without this, the person would see nothing at all: no window, no message.
 
 So a watch runs beside each opening. If it takes long, the watch starts a second, tiny program
-that puts up a window saying so, with a Stop button. Stop ends the stuck Doc-Docs. That is safe:
+that puts up a window saying so, with a Stop button. Stop ends the stuck Phosphor Docs. That is safe:
 a file is only ever opened in a window that holds no unsaved work.
 """
 
@@ -67,17 +67,17 @@ def run_window(pid: int, name: str) -> int:
     from .ui import theme
 
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("Phosphor Doc-Docs")
+    app.setApplicationName("Phosphor Docs")
     app.setDesktopFileName("phosphor-doc-doc")
     app.setStyleSheet(theme.stylesheet())
     box = QDialog()
-    box.setWindowTitle("Phosphor Doc-Docs")
+    box.setWindowTitle("Phosphor Docs")
     rows = QVBoxLayout(box)
     rows.setContentsMargins(18, 16, 18, 14)
     rows.setSpacing(12)
     said = QLabel(f"<b>{name}</b> is taking a long time to open.")
     more = QLabel("A very large document can need a minute. If nothing happens, the file may be damaged in a way "
-                  "Doc-Docs couldn't tell beforehand. Stopping loses nothing: no other document is open in that window.")
+                  "Phosphor Docs couldn't tell beforehand. Stopping loses nothing: no other document is open in that window.")
     more.setWordWrap(True)
     more.setObjectName("dim")
     more.setMinimumWidth(380)

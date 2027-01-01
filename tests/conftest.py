@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 # A throwaway profile, so tests never touch the real one.
 os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp(prefix="pdd-test-config-")
 os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp(prefix="pdd-test-state-")
-# The folder where windows find each other; a private one, so tests never meet a real Doc-Docs.
+# The folder where windows find each other; a private one, so tests never meet a real Phosphor Docs.
 os.environ["XDG_RUNTIME_DIR"] = tempfile.mkdtemp(prefix="pdd-test-run-")
 
 

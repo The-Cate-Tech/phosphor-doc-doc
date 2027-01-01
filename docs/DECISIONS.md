@@ -9,7 +9,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   on top of a word processor that is already solid, never in place of it. Why: a screenplay
   tool or an AI helper inside a word processor that loses formatting is worthless.
 - **D2. Opens like a traditional word processor.** One menu bar, one toolbar, the page, one
-  status line. Why: nobody should have to learn Doc-Docs; the suite's look is the only thing
+  status line. Why: nobody should have to learn Phosphor Docs; the suite's look is the only thing
   that should feel new.
 - **D3. The page sits a gentle step apart from the window; "Night sheet" is the default
   view.** The window is the Phosphor Modern dark palette. The sheet is shown dark with light
@@ -60,7 +60,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   LibreOffice has a ready-made GTK 3 widget for embedding; it does not help a Qt app, so
   the page canvas (`ui/canvas.py`) is ours.
 - **D11. The engine is fetched, not committed, and pinned by SHA-256.** `scripts/fetch_engine.py`
-  downloads one named release, checks its hash, and unpacks only the modules Doc-Docs uses.
+  downloads one named release, checks its hash, and unpacks only the modules Phosphor Docs uses.
   Why: 210 MB of someone else's binaries do not belong in git, and a pinned hash means every
   install and every package carries the same bytes.
 - **D12. The engine is pinned to LibreOffice 26.2.7, not the newest line.** On 2026-12-18 the
@@ -73,9 +73,9 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   tools to ask users to install.
 - **D14. Modules left out of the engine:** online update, desktop integration (GNOME/KDE
   plug-ins), Base and its database drivers, Impress, Calc, the Python bridge, the script
-  providers, extensions, help, gallery and templates. Why: Doc-Docs does not use them, and
+  providers, extensions, help, gallery and templates. Why: Phosphor Docs does not use them, and
   the update module in particular has no place in a program that promises no network use.
-  Calc is left out for now only because Doc-Docs does not edit embedded spreadsheets yet;
+  Calc is left out for now only because Phosphor Docs does not edit embedded spreadsheets yet;
   the spreadsheet app will need it (see handoff/SPREADSHEET.md).
 - **D15. The engine gets a profile of its own** (`~/.config/phosphor-doc-doc/engine-profile`).
   Why: a user's own LibreOffice settings, if they have LibreOffice, are never read or changed.
@@ -84,7 +84,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   everything is saved and closed, but it would still leave a core dump and a scary message.
   Leaving directly avoids it. Cost: Python exit handlers do not run, so nothing may rely on them.
 - **D17. Copy and paste.** The engine keeps its own rich clipboard; the desktop clipboard gets
-  plain text. Pasting what was just copied inside Doc-Docs keeps its formatting; text copied
+  plain text. Pasting what was just copied inside Phosphor Docs keeps its formatting; text copied
   in another program arrives as plain text. Why: it is the smallest correct behaviour.
   Rich paste from other programs is planned for 0.1.
 - **D18. Icons are Phosphor Icons through QtAwesome,** as in Phosphor Photo. Every icon name
@@ -93,7 +93,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 ## Packaging and distribution
 
 - **D19.** *(Changed by D32 to D34: RPM and AppImage first, Flatpak later.)* **Three packages: AppImage, tarball and Flatpak, published on GitHub releases, from a
-  new repository `The-Cate-Tech/phosphor-doc-doc`.** Each carries the engine, since RHEL 10
+  new repository `The-Cate-Tech/phosphor-docs`.** Each carries the engine, since RHEL 10
   and Rocky 10 have none.
 - **D20. The Flatpak is built to Flathub's shape but not submitted** until every repository
   in the suite is complete on GitHub (Dennis, 2026-12-18). Known obstacle: Flathub builds
@@ -104,7 +104,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 
 ## Safety and privacy
 
-- **D22. No network code in Doc-Docs, and the engine's update module is not installed.**
+- **D22. No network code in Phosphor Docs, and the engine's update module is not installed.**
   (Since 0.1.2 there is an update check you start yourself; it runs dnf. See D58.)
   See PRIVACY.md for what has and has not been verified.
 - **D23. Saves go through the engine's own writer.** Export to PDF and "Save a copy" never
@@ -116,12 +116,12 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   icon reads "Pd" on a dark ruled sheet, in the same stroked lettering as the other Phosphor
   icons, with the suite's amber power light. "Pd" sits beside the terminal's "Pt".
   At 48 px and below, the icon without ruled lines is used (`data/phosphor-doc-doc-small.svg`).
-- **D25. Shown name "Phosphor Doc-Docs", icon word "Docs"** (Dennis, 2026-12-21; replaces
+- **D25. Shown name "Phosphor Doc-Docs", icon word "Docs"** (Dennis, 2026-12-21; changed again by D65; replaces
   D24's name and the "Pd" lettering). Why: "Docs" says what it is at a glance. It is an
   ordinary word; Google's mark is "Google Docs", and the black sheet with green lettering
   looks nothing like theirs. The command, repository, Python package, settings folder and
   desktop file keep `phosphor-doc-doc`, so existing installs and links keep working.
-- **D26. The right-click menu is Doc-Docs' own** and takes only the spelling entries from the
+- **D26. The right-click menu is Phosphor Docs' own** and takes only the spelling entries from the
   engine's. Why: the engine's menu is long and most of it opens LibreOffice dialogs, which
   do not exist here, so those entries would do nothing. Cut, Copy and Paste also sit on the
   toolbar and show their shortcuts, because a user looked for them and could not find them.
@@ -139,10 +139,10 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   model ships with the program. A running Phosphor stays the second way to provide one. Why: one
   way of doing it across the suite is learned once and maintained once, and a second package to
   install is friction for the people this is for. What does not change: the word processor is
-  complete without a model, spelling is a dictionary (D6), and Doc-Docs never goes online.
+  complete without a model, spelling is a dictionary (D6), and Phosphor Docs never goes online.
   llama.cpp will run as a separate program reached through a private socket file rather than a
   network port, if testing bears that out; the no-network test will name that single exception.
-- **D29. Doc-Docs draws the engine's dialogs itself.** Tested on 2026-12-22: asked for its
+- **D29. Phosphor Docs draws the engine's dialogs itself.** Tested on 2026-12-22: asked for its
   Character, Page Style or Table of Contents dialog, the engine does not open a window. It sends a
   description of the dialog as data (LibreOfficeKit's JSDialog messages), keeps working, and
   accepts answers through `sendDialogEvent`. So one renderer, in Phosphor Modern, gives every such
@@ -158,7 +158,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   layer. It is why review and the model share a release.
 - **D31. The target is RHEL 10, Rocky 10 and later, then Fedora, on GNOME, with SELinux
   enforcing** (Dennis, 2026-12-22). Why: that is what enterprise Linux ships, it is steadier, and
-  its simplicity suits people arriving from other systems. Doc-Docs should also work on KDE, and
+  its simplicity suits people arriving from other systems. Phosphor Docs should also work on KDE, and
   nothing is done to prevent it, but GNOME decides when the two disagree. No package may ask a
   user to loosen SELinux: the RPM installs into the standard library folder, which gets the right
   labels without a policy of our own, and `scripts/check-libs.sh` reports the two
@@ -169,7 +169,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   no LibreOffice, and Python and Qt versions differ between EL and each Fedora. Carrying them
   means one RPM installs on both, needs no EPEL or CRB, and behaves the same everywhere. Cost,
   stated plainly: about 800 MB installed, and security fixes to Qt or the engine reach users only
-  through a new Doc-Docs release, so following them is our job. Because everything is fetched
+  through a new Phosphor Docs release, so following them is our job. Because everything is fetched
   first and checked, the RPM builds with the network off.
 - **D33. The RPM installs with one `dnf` command straight from the GitHub release.** No repository
   to add, no script piped into a shell. Why: it is the shortest path a newcomer can trust. Cost:
@@ -198,7 +198,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   doing. Pasted text is now cleaned of everything that points outside, and the engine's own settings
   send any web access to a port on this computer where nothing listens. Two locks, because the first
   only covers the clipboard. LibreOffice itself is not changed; these are settings in our own profile.
-- **D40. Saving a protected file warns first.** Doc-Docs can read an encrypted file but not yet write
+- **D40. Saving a protected file warns first.** Phosphor Docs can read an encrypted file but not yet write
   one. Dropping the password without a word would be the worst outcome, so it asks, and the safe answer
   is the default.
 - **D41. Printing sends a PDF to CUPS with its own `lp` command.** The preview and the paper come from
@@ -212,7 +212,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   the script that writes it held two versions and used the wrong one. The self-test now checks this,
   and 0.1.0 takes its place. The exception in D36 was for 0.0.3 only, so 0.1.0 is built and published
   from Petra as usual.
-- **D44. Doc-Docs names its document before every engine call.** The engine keeps one current view for
+- **D44. Phosphor Docs names its document before every engine call.** The engine keeps one current view for
   the whole program and opens dialogs only for that one; closing any other document cleared it, and
   dialogs silently stopped. Found by the packages' self-test, not by the test suite, which now covers it.
   Related: the engine's PDF writer crashes if the keyboard focus was left in a closed document. Before
@@ -226,10 +226,10 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D46. The RPM and `install.sh` must not both be installed.** A copy from `install.sh` lives in the
   home folder and wins over the RPM, in the terminal and in the menu, so a new version seems to change
   nothing. The README says to remove it first.
-- **D47. Doc-Docs clears `NO_PROXY` for itself before the engine starts.** The engine is kept offline by a
+- **D47. Phosphor Docs clears `NO_PROXY` for itself before the engine starts.** The engine is kept offline by a
   proxy that isn't there (`_SAFE` in `engine/lok.py`), and a `NO_PROXY` list, common on work computers, lets it go
   around that for the addresses listed. Found 2026-12-23 because the test machine has such a list and Petra
-  doesn't; the tests now always set one. A browser opened from Doc-Docs may not see the list either.
+  doesn't; the tests now always set one. A browser opened from Phosphor Docs may not see the list either.
 - **D48. Tests wait for what the engine reports, not for a fixed time.** The word count arrives about 0.8 s
   after typing. A test that allowed exactly 0.8 s stopped the 0.1.1 build on Petra.
 
@@ -248,15 +248,15 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   A list of bad keys would miss the next one, so it is the other way round: the page passes on text, the
   arrow and paging keys, Backspace, Delete, Enter, Tab and Escape. Every shortcut is a menu entry of
   ours, so Help > Keyboard Shortcuts, built from the menus, is always the whole truth.
-- **D51. One document, one window, one process.** New and Open start another Doc-Docs. Why: the engine
+- **D51. One document, one window, one process.** New and Open start another Phosphor Docs. Why: the engine
   can crash, and then it takes its whole process with it; this way it takes one document. The cost is
   memory, about one engine per open document. The windows know of each other through small files and
   named pipes in the session's private folder (`$XDG_RUNTIME_DIR/phosphor-doc-doc`, yours only), not
-  through a network socket: the test that forbids network code in Doc-Docs stays as strict as it was.
+  through a network socket: the test that forbids network code in Phosphor Docs stays as strict as it was.
 - **D52. A file is open in one window only.** Two windows on one file each saved over the other, silently.
   Opening a file that a window already has brings that window forward. A save is refused when another
   window holds the target, and asks first when the file changed on disk since it was read.
-- **D53. Doc-Docs looks a file over before the engine sees it.** A cut-off .docx, a .zip that is no
+- **D53. Phosphor Docs looks a file over before the engine sees it.** A cut-off .docx, a .zip that is no
   document, broken XML inside a document, or raw bytes make the engine wait forever, inside a call we
   cannot interrupt. `opening.py` checks what it can cheaply: the archive is whole, it says it is a text
   document, its main part is well-formed; PDFs, pictures, archives and spreadsheets are named for what
@@ -265,7 +265,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   frozen while the engine loads, so it can't show a button. `stuck.py` starts a helper that waits twelve
   seconds, then asks: keep waiting, or stop opening. Stopping ends that one window; with D51, nothing else.
 - **D55. Text files are read as what they are, and saved as UTF-8.** The engine guessed, and guessed
-  wrong for old Windows text. Doc-Docs decodes (UTF-8, UTF-16 by its mark, then Windows-1252) and hands
+  wrong for old Windows text. Phosphor Docs decodes (UTF-8, UTF-16 by its mark, then Windows-1252) and hands
   the engine a UTF-8 copy. The window says which it read, and that saving writes UTF-8.
 - **D56. Answers to the engine's dialogs go on their own thread.** The engine takes a button press and
   does not come back until its handler is done. When the handler opens a second window ("The spellcheck
@@ -312,3 +312,33 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   anywhere, so tests about refused saves say nothing as root. One such test was wrong from the day it
   was written and only Petra, where Dennis is an ordinary user, showed it (2026-12-31).
 
+## 0.1.3 (2027-01-01), the name
+
+- **D65. The program is called Phosphor Docs** (Dennis, 2026-12-31; replaces D25's "Phosphor Doc-Docs").
+  Why: "Doc-Docs" confused people. "Docs" is an ordinary word for what the program makes; Dennis's
+  comparison is "dumpster", a word everybody uses whatever its history as a brand. D25 has the
+  earlier note on the word. Nobody has done a trademark search, and this is not legal advice.
+  - **Changed:** the shown name everywhere; the package, `phosphor-docs`; the repository,
+    `The-Cate-Tech/phosphor-docs`; the command, `phosphor-docs`; the folder the package installs into;
+    the AppImage's file name.
+  - **Kept on purpose:** the command `phosphor-doc-doc` as a second name (Phosphor Calculator and
+    Phosphor Notes start the program by it); the folders for settings, recent files, safety copies and
+    the engine; the app ID `io.github.the_cate_tech.PhosphorDocDoc`; the menu entry's file name and the
+    icon's. Each of these is something an installed computer already points at: a pinned icon, an
+    "open with" choice, a saved setting. Changing them would lose that for no gain anyone can see.
+    This is the suite's rule for renames (phosphor-packages, DECISIONS P14; Phosphor Terminal went
+    the same way).
+  - **Kept because nobody sees it:** the Python package `phosphor_doc_doc` and the `PDD_` names in the
+    scripts. The test copy of this program, P-Docs (Beta), merges fixes from here, and a renamed
+    package would turn every merge into a conflict.
+  - **How an installed copy changes over:** the package says it provides and obsoletes
+    `phosphor-doc-doc`, so dnf and the software apps replace the old package by themselves, and
+    `dnf install phosphor-doc-doc` still finds this one.
+  - **0.1.2 is not published.** It was built on Petra on 2026-12-31 and stayed a draft. Publishing it
+    and renaming it the day after would have put a second package name into the repository for a
+    day, and 0.1.2's own "Check for Updates" looks for its own package name, so it would have called
+    itself the newest while the renamed version waited. 0.1.1, the version people have, has no such
+    button. So the fixes of 0.1.2 go out as 0.1.3, under the new name.
+- **D66. The package doesn't say which computer built it.** rpm writes the build computer's network name
+  into every package. The spec now sets it to `localhost`. Found on 2026-12-31's build, which carried
+  the workstation's name on the home network.

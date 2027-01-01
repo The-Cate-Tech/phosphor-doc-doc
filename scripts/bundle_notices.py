@@ -154,9 +154,9 @@ def main(argv: list[str]) -> int:
         copy(qt_srcs[0] / "LICENSES" / "Unicode-3.0.txt", out / "icu" / "Unicode-3.0.txt")
 
     (out / "README.txt").write_text(
-        "Licences of everything inside Phosphor Doc-Docs\n"
+        "Licences of everything inside Phosphor Docs\n"
         "===============================================\n\n"
-        "Phosphor Doc-Docs: GPL-3.0-or-later, ../LICENSE\n\n"
+        "Phosphor Docs: GPL-3.0-or-later, ../LICENSE\n\n"
         "LibreOffice (the document engine, unmodified): MPL-2.0. Its LICENSE, NOTICE and\n"
         "CREDITS.fodt are in the engine/ folder and cover every library, font and dictionary in it.\n\n"
         "Qt 6 and Qt for Python (PySide6, shiboken6): LGPL-3.0-only, LGPL-3.0-only.txt with\n"

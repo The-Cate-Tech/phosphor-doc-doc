@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""Doc-Docs' own code must not be able to open a network connection (docs/PRIVACY.md)."""
+"""Phosphor Docs' own code must not be able to open a network connection (docs/PRIVACY.md)."""
 
 import re
 from pathlib import Path

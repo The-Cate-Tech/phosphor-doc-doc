@@ -49,9 +49,9 @@ _KEYS = {
 _MOVING = {Qt.Key_Down, Qt.Key_Up, Qt.Key_Left, Qt.Key_Right, Qt.Key_Home, Qt.Key_End, Qt.Key_PageUp, Qt.Key_PageDown,
            Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Backspace, Qt.Key_Delete, Qt.Key_Space}
 # Nothing else held with Ctrl or Alt reaches the engine. It has a shortcut of its own on nearly
-# every key, made for LibreOffice's interface, and several of them end Doc-Docs on the spot:
+# every key, made for LibreOffice's interface, and several of them end Phosphor Docs on the spot:
 # Ctrl+W and Ctrl+F4 close the document under it, Ctrl+Shift+O and Ctrl+Shift+M switch to views
-# that don't exist here (measured, DECISIONS D50). Doc-Docs' own shortcuts are the window's menu
+# that don't exist here (measured, DECISIONS D50). Phosphor Docs' own shortcuts are the window's menu
 # entries, which get the key before the page does.
 
 
@@ -80,7 +80,7 @@ def _spelling(payload: str) -> tuple[list[tuple[str, str]], list[tuple[str, str]
     """(suggestions, other spelling actions) from the engine's right-click menu.
 
     Each is (text, command). The engine's full menu is long and mostly opens LibreOffice
-    dialogs, which Doc-Docs does not show, so only the spelling entries are taken from it.
+    dialogs, which Phosphor Docs does not show, so only the spelling entries are taken from it.
     """
     try:
         items = json.loads(payload).get("menu", [])

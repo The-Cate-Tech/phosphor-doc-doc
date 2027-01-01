@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Dennis Godowsky
  *
- * lokshim: a small flat C interface over LibreOfficeKit, so that Phosphor Doc-Docs'
+ * lokshim: a small flat C interface over LibreOfficeKit, so that Phosphor Docs'
  * Python code never has to know the layout of LibreOffice's C structs. It is compiled
- * against the headers of the exact LibreOffice version that Doc-Docs bundles
+ * against the headers of the exact LibreOffice version that Phosphor Docs bundles
  * (native/include/LibreOfficeKit, MPL-2.0), which is what keeps the two in step.
  *
  * Threading: LibreOffice calls back on its own thread. The shim does no work there;
@@ -186,7 +186,7 @@ int pdd_settle(void *d)
     return ok;
 }
 
-/* 0 text, 1 spreadsheet, 2 presentation, 3 drawing, 4 other. Doc-Docs only works with 0. */
+/* 0 text, 1 spreadsheet, 2 presentation, 3 drawing, 4 other. Phosphor Docs only works with 0. */
 int pdd_type(void *d)
 {
     LibreOfficeKitDocument *doc = d;

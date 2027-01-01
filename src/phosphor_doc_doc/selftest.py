@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Dennis Godowsky
-"""phosphor-doc-doc --selftest: prove an installed copy works, without touching your files.
+"""phosphor-docs --selftest: prove an installed copy works, without touching your files.
 
 Uses a throwaway profile and folder. Runs without a display unless QT_QPA_PLATFORM is set. The
 package builds run it, and so can anyone who wants to know whether their install is healthy.
@@ -104,7 +104,7 @@ def _checks(folder: Path):
     bundle = Path(__file__).resolve().parents[5]
     if (bundle / "engine").is_dir():    # a packaged copy, not a source checkout
         notices = bundle / "doc" / "licenses" / "README.txt"
-        yield "licence notices are ours", "inside Phosphor Doc-Docs" in notices.read_text()
+        yield "licence notices are ours", "inside Phosphor Docs" in notices.read_text()
 
 
 def run() -> int:
@@ -114,7 +114,7 @@ def run() -> int:
     failed = 0
     with tempfile.TemporaryDirectory(prefix="pdd-selftest-") as tmp:
         os.environ["XDG_CONFIG_HOME"] = os.environ["XDG_STATE_HOME"] = tmp
-        print(f"Phosphor Doc-Docs {__version__} selftest")
+        print(f"Phosphor Docs {__version__} selftest")
         try:
             for name, ok in _checks(Path(tmp)):
                 print(f"  {'ok    ' if ok else 'FAILED'}  {name}", flush=True)
