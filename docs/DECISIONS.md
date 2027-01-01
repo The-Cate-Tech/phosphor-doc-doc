@@ -302,9 +302,13 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   waits for answers in flight (ten seconds at most, then it leaves the document to the engine instead
   of freeing it), and an answer for a closed document is dropped. **This cause is the likeliest one, not
   a proven one:** the fault could not be reproduced off Petra, not by removing the wait and not with a
-  real input-method service running. So the test run now writes down which test is running and keeps
+  real input-method service running. The second build on Petra, with this change, ran all
+  152 tests to the end. So the test run now writes down which test is running and keeps
   the engine's own messages (`scripts/run-tests.sh`), and prints both when a run ends badly.
 - **D63. The update check and the listing follow the suite's software-manager rules,** which are public
   in SOFTWARE-MANAGERS.md of The-Cate-Tech/phosphor-packages. TESTING.md says which software managers and
   desktops were really tried.
+- **D64. The tests are run as an ordinary account before a release, not only as root.** Root may write
+  anywhere, so tests about refused saves say nothing as root. One such test was wrong from the day it
+  was written and only Petra, where Dennis is an ordinary user, showed it (2026-12-31).
 

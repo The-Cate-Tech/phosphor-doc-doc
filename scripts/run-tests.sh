@@ -31,6 +31,6 @@ if [ "$rc" != 0 ]; then
     echo "The test run ended with exit code $rc."
     echo "Last test: $(cat "$NOW" 2>/dev/null || echo unknown)"
     echo "The engine's last messages (all of them: build/test-engine.log):"
-    grep -av 'propagateSizeHints\|Allowlisted languages' "$SAID" | tail -n 40 || true
+    grep -av 'propagateSizeHints\|Allowlisted languages\|does not support' "$SAID" | tail -n 40 || true
 fi
 exit "$rc"

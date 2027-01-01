@@ -427,15 +427,22 @@ def test_a_file_changed_by_another_program_isnt_overwritten_unasked(app, win, tm
 
 
 def test_a_save_that_fails_says_why(app, win, tmp_path):
+    """Run as an ordinary account, as on Petra: root may write anywhere, so as root only the first half
+    says anything. (Until 2026-12-31 this was only ever run as root, and its first line was wrong.)"""
     win.doc.type_text("Keep me")
-    assert not win._write(tmp_path / "no-such-folder" / "x.odt", "odt") if os.getuid() else True
-    if os.getuid():
-        assert "folder isn't there" in win.said[0]
+    # A folder that has gone is made again by the engine, and the work is saved: nothing to complain of.
+    gone = tmp_path / "no-such-folder" / "x.odt"
+    assert win._write(gone, "odt") and gone.is_file() and not win.said
+    # A place where no folder can be made: the save fails, and says so.
+    (tmp_path / "a-file").write_text("not a folder")
+    assert not win._write(tmp_path / "a-file" / "x.odt", "odt")
+    assert "Could not save x.odt" in win.said[-1] and "Your work is still here" in win.said[-1]
     locked = tmp_path / "locked"
     locked.mkdir()
     locked.chmod(0o500)
     if os.getuid():                     # root may write anywhere
         assert not win._write(locked / "x.odt", "odt") and "permission" in win.said[-1]
+    locked.chmod(0o700)
     pump(app, 0.3)
     assert text_of(app, win) == "Keep me"
 

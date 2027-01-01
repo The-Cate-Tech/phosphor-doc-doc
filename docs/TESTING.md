@@ -123,6 +123,14 @@ a real gap, forced into the open by a new test that makes the dialog answer slow
 is what stopped Petra is only known once Petra builds again. Dennis reports from Petra that 0.1.1 runs
 with SELinux enforcing under GNOME, and that the repository shows updates there.
 
+**The second build on Petra, 2026-12-31 evening (Dennis ran it), commit 47a1bcc.** All 152 tests ran to
+the end in seven minutes: the stop of the first build did not come back. That fits D62 and does not
+prove it. 151 passed. One failed, and the fault was in the test, not in Doc-Docs:
+`test_a_save_that_fails_says_why` expected a save into a folder that has gone to fail, but the engine
+makes the folder again and saves. The cloud workspace never saw it because everything there ran as
+root, and the test skipped that line for root. **Every test run before this one was as root.** The test
+is corrected, and the whole suite has now also passed as an ordinary account (152 of 152).
+
 **Software managers and desktops really tried for 0.1.2:** dnf on Rocky 10 and Fedora 45 in containers
 (install, upgrade from 0.1.1, remove). Not tried: GNOME Software's page for 0.1.2, KDE Discover,
 PackageKit's answer to Check for Updates, any click in a window on a real desktop.

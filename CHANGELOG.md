@@ -22,7 +22,8 @@ What that found is fixed here. docs/TESTING.md has the detail, and what was not 
   on its closing note; neither did any other notice from the engine.
 - **The same file in two windows.** Each window saved over the other. Now the window that has the file
   comes forward instead, and a save says so if the file changed on disk since it was opened.
-- **A failed save says why** (no room, no permission, folder gone) instead of only "couldn't save".
+- **A failed save says why** (no room, no permission, no such place) instead of only "couldn't save".
+  If only the folder has gone, it is made again and the work is saved.
 - **Saving in another format** (.docx, .doc, .rtf, .txt) first writes a safety copy, so a crash in the
   engine's writer can't cost the work.
 
