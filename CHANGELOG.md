@@ -2,6 +2,16 @@
 
 Until 0.1.2 this program was called Phosphor Doc-Docs. The entries below 0.1.3 use that name.
 
+## Unreleased
+
+**A correction to what 0.1.3 says about 0.1.2.** Text only. It is right here now; the copy inside the
+package follows with the next version.
+
+- The 0.1.3 package, its entry in the software stores and its release notes say that 0.1.2 was never
+  published, and that 0.1.3 is the first published version with the bug pass. That is wrong. 0.1.2
+  was published on 2027-01-01 under the old name, about forty minutes before 0.1.3. The program
+  itself is as those notes describe it.
+
 ## 0.1.3 (2027-01-01), Phosphor Docs
 
 **The program has a new name: Phosphor Docs.** "Doc-Docs" confused people. Nothing else about it
@@ -15,13 +25,14 @@ changed, and nothing of yours moves.
 - **What moved:** the project's page is now https://github.com/The-Cate-Tech/phosphor-docs. Old links
   are passed on by GitHub. The AppImage is now `Phosphor-Docs-x86_64.AppImage`; a 0.1.1 AppImage
   can't find it by itself, so download it once by hand.
-- **0.1.2 was built but never published.** This is the first published version with the bug pass:
-  charts kept, no key ends the program, damaged files refused, and the rest of the list that follows.
+- **If you have 0.1.2:** its Help > Check for Updates looks for the old package name, so it says you
+  have the newest version while this one is waiting. Software, Discover and `sudo dnf upgrade` are
+  not affected and bring 0.1.3 by themselves. From 0.1.3 on the button is right again.
 - The package no longer carries the name of the computer it was built on.
 - The store listing and the package description said "no update check". Since 0.1.2 there is one,
   when you click Help > Check for Updates, and now they say so.
 
-## 0.1.2 (2026-12-30), the bug pass: built, first published in 0.1.3
+## 0.1.2 (2026-12-30), the bug pass
 
 Every menu entry, every key and the mouse were tried by machine, in seven kinds of place in a document.
 What that found is fixed here. docs/TESTING.md has the detail, and what was not tested.

@@ -63,7 +63,7 @@ What Phosphor Docs adds is everything around the engine:
 
 After that it is in Software with the other Phosphor apps, and updates arrive there.
 
-**Fedora, or without the repository.** One file, once 0.1.3 is on the releases page:
+**Fedora, or without the repository.** One file from the releases page:
 
     sudo dnf install https://github.com/The-Cate-Tech/phosphor-docs/releases/download/v0.1.3/phosphor-docs-0.1.3-1.el10.x86_64.rpm
 

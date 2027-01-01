@@ -34,7 +34,7 @@
     <release version="0.1.3" date="2027-01-01">
       <description>
         <p>The program is now called Phosphor Docs. It used to be Phosphor Doc-Docs. Your settings, recent files and safety copies stay where they are, and the update puts the new name in place by itself.</p>
-        <p>This is the first published version with the fixes of 0.1.2, below.</p>
+        <p>If you have 0.1.2: its own Check for Updates button looks for the old name and says nothing is waiting. Software brings this version all the same.</p>
       </description>
     </release>
     <release version="0.1.2" date="2026-12-30">

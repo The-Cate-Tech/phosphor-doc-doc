@@ -101,8 +101,8 @@ Flatpak (D34). Debian and Arch packages. The spreadsheet, from [handoff/](handof
 
 ## Done
 
-- **0.1.3 (2027-01-01):** the name Phosphor Docs, and the first published version with the bug pass.
-- **0.1.2 (2026-12-30):** the bug pass; built, not published. **0.1.1 (2026-12-22):** font drop-down, 12 points.
+- **0.1.3 (2027-01-01):** the name Phosphor Docs.
+- **0.1.2 (2026-12-30):** the bug pass; published 2027-01-01, the last version under the old name. **0.1.1 (2026-12-22):** font drop-down, 12 points.
 - **0.1.0 (2026-12-22):** everyday word processing. **0.0.3:** the first packages, replaced by 0.1.0
   before they were published.
 - **0.0.2 (2026-12-22):** right-click menu with spelling suggestions, visible cut, copy and paste.

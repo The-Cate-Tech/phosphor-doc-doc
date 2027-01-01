@@ -209,7 +209,7 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 * Fri Jan 01 2027 Dennis Godowsky - 0.1.3-1
 - The program is now called Phosphor Docs, and the package phosphor-docs. It takes the place
   of phosphor-doc-doc on upgrade; settings, recent files and the old command stay.
-- First published version with the bug pass of 0.1.2
+- The package no longer names the computer that built it
 
 * Wed Dec 30 2026 Dennis Godowsky - 0.1.2-1
 - Bug pass: charts are kept and saved; no key ends the program; damaged files are refused

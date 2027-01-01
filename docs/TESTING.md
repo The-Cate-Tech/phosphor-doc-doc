@@ -167,7 +167,8 @@ see its section below.
 **The third build of 0.1.2 on Petra (Dennis ran it, 2026-12-31, commit d08a58a).** All 152 tests
 passed, as an ordinary account on a real Rocky 10 workstation for the first time. The AppImage and
 the RPM passed their self-tests, the store audit passed with one note, and the draft release was
-made. It was never published (DECISIONS D65). Claude then checked the package Petra had built: its
+made. Dennis published it on 2027-01-01, under the old name (DECISIONS D65). Before that, Claude
+checked the package Petra had built: its
 checksum is the one in the build log, every Python file in it is the file at the tag, and on a clean
 Rocky 10 it installed over 0.1.1 from the public repository, passed its self-test as an ordinary
 account and kept a chart with 0.1.1's old profile in place.
@@ -196,8 +197,8 @@ tried it.**
     `phosphor-docs` and `phosphor-doc-doc` both start it. dnf's record says it came from `phosphor`.
   - **Check for Updates, against the real service for the first time:** the code of 0.1.3 read the
     line above as "0.1.3 is ready"; after the update it answered "newest", correctly. The button of
-    0.1.2 answered "newest" while 0.1.3 was waiting, because it looks for its own package name: the
-    reason 0.1.2 isn't published (D65).
+    0.1.2 answered "newest" while 0.1.3 was waiting, because it looks for its own package name.
+    0.1.2 was published all the same, so whoever has it sees this (D65).
   - On a PC that never had the app, `dnf install phosphor-doc-doc` and `dnf install @phosphor` each
     installed `phosphor-docs`.
 - **Software managers really tried:** GNOME Software 47.5 and KDE Discover 6.7.5 on Rocky 10.3, each
@@ -208,7 +209,34 @@ tried it.**
   (phosphor-packages, DECISIONS P27). With the change the old name leaves the index, the store and
   `@phosphor`. Seen with the tool's own code on both versions of it.
 
-**Security and privacy check, 2027-01-01, before the push** (the suite's rule since that day). Looked
+**The rename itself, on Petra and on GitHub, 2027-01-01 (Dennis ran `rename.sh`).**
+
+- 0.1.2 was published at 14:29 and went into the Phosphor repository under the old name. Two minutes
+  later the repository on GitHub got its new name and the first text of 0.1.3 was pushed.
+- GitHub's side, seen from outside afterwards: the old clone address and the old address of GitHub's
+  API both answer with the renamed repository, and the store picture opens at its new address (the
+  audit on Petra had no complaint about it).
+- The release script on Petra, with the new name, built 0.1.3 from that first text: 153 tests passed
+  as an ordinary account, the AppImage's and the RPM's self-tests passed three times, and the store
+  audit had its one known note. **That build is the published 0.1.3:** Dennis published it at 15:11.
+  Its changelog, its store text and the package's own changelog say 0.1.2 never went out. That is
+  wrong (DECISIONS D65; CHANGELOG, Unreleased).
+- **The published 0.1.3, looked at from outside by Claude, minutes after it went out:**
+  - The Phosphor repository's index holds `phosphor-docs` 0.1.3 and no `phosphor-doc-doc` any more.
+    The store catalogue has the app once, as Phosphor Docs; `@phosphor` and the repository's web page
+    name `phosphor-docs`. The package says it was built on `localhost`.
+  - On a clean Rocky 10 with the live repository and its real key: a PC that had 0.1.2, used by an
+    ordinary account, ran `dnf upgrade`. 0.1.3 replaced the old package, signed by the repository's
+    key. Settings and the list of recent files were read, both commands answered "Phosphor Docs
+    0.1.3", the self-test passed, a .docx with a chart kept its chart, and `rpm -V` found every file
+    as packaged.
+  - On a PC that never had it, `dnf install phosphor-doc-doc` installed `phosphor-docs` 0.1.3.
+- **The correction after it changes text only:** CHANGELOG, the store text, the package's own
+  changelog, the README's install line, DECISIONS, ROADMAP and this file. No program code, no test.
+  Checked with the four quick tests that hold the documents and the rename in place, and the lint.
+  The full suite of 153 wasn't run on it, and no package has been built from it for release.
+
+**Security and privacy check, 2027-01-01, before each of the two pushes** (the suite's rule since that day). Looked
 at: every file as it will be on main, the commit's text, and the two new pictures with their
 metadata. Looked for: names of family and friends, private addresses and host names, home folder
 paths, personal e-mail, keys and tokens. Found in the files and the commit: nothing. Found in the
@@ -221,9 +249,8 @@ not this repository's to fix: the packages already published.
 - Anything on a real desktop: that a pinned icon and an "open with" choice survive (the menu entry's
   file keeps its name for that, but nobody has looked), the window's icon in the dash, the new name
   in the menu.
-- GitHub's side of the rename: that old links, the clone address and the store picture's old address
-  are passed on. GitHub says they are.
-- The release script on Petra with the repository's new name.
+- GitHub's side of the rename in a browser: that an old link to a page or a download is passed on.
+  GitHub says it is; the clone address and the API were seen to be (above).
 - Fedora, where GNOME Software asks the dnf5 service and not PackageKit.
 - Phosphor Petra Installer 0.5.0 looks for the package `phosphor-doc-doc` in the repository's list,
   so it will show the word processor as not available until the installer knows the new name. Read

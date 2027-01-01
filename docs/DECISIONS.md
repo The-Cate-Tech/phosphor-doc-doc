@@ -334,11 +334,20 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   - **How an installed copy changes over:** the package says it provides and obsoletes
     `phosphor-doc-doc`, so dnf and the software apps replace the old package by themselves, and
     `dnf install phosphor-doc-doc` still finds this one.
-  - **0.1.2 is not published.** It was built on Petra on 2026-12-31 and stayed a draft. Publishing it
-    and renaming it the day after would have put a second package name into the repository for a
-    day, and 0.1.2's own "Check for Updates" looks for its own package name, so it would have called
-    itself the newest while the renamed version waited. 0.1.1, the version people have, has no such
-    button. So the fixes of 0.1.2 go out as 0.1.3, under the new name.
+  - **0.1.2 went out under the old name, and 0.1.3 went out saying it hadn't.** The plan written
+    here first was to leave 0.1.2 a draft, because its own "Check for Updates" looks for its own
+    package name and so calls itself the newest while the renamed version waits (seen with a real
+    PackageKit). On 2027-01-01 Dennis published 0.1.2 at 14:29, the repository got its new name two
+    minutes later, and 0.1.3 was built from the text as it then stood and published at 15:11. So the
+    0.1.3 package, its store text, its own changelog and its release notes say 0.1.2 was never
+    published. That is wrong. A published release is never changed: the text is corrected in this
+    repository (CHANGELOG, Unreleased), and the package's copy follows with the next version.
+    What it means for people: on 0.1.2 that one button says "newest" although 0.1.3 is there.
+    Software, Discover and dnf go by what the new package replaces, not by that button, and bring
+    0.1.3 by themselves (seen from the live repository). 0.1.2 was the newest version for 42 minutes.
+  - **For the next rename, anywhere in the suite:** don't publish a version that has an update check
+    shortly before its package gets a new name. And between handing a rename over and running it,
+    publish nothing for that app: the hand-over's text is written for the state it was made in.
 - **D66. The package doesn't say which computer built it.** rpm writes the build computer's network name
   into every package. The spec now sets it to `localhost`. Found on 2026-12-31's build, which carried
   the workstation's name on the home network.
