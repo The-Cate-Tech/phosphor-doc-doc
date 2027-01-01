@@ -19,3 +19,6 @@ to submit it under this licence (https://developercertificate.org).
   for that exact action. See [docs/PRIVACY.md](docs/PRIVACY.md).
 - Record why, not only what, in [docs/DECISIONS.md](docs/DECISIONS.md) when you change a
   design decision.
+- If AI wrote a significant part, say so with `Assisted-by: MODEL (COMPANY)` in the commit. See
+  [AI-POLICY.md](AI-POLICY.md).
+- Security problems go through [SECURITY.md](SECURITY.md), not a public issue.
