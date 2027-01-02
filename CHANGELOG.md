@@ -12,6 +12,12 @@ package follows with the next version.
   was published on 2027-01-01 under the old name, about forty minutes before 0.1.3. The program
   itself is as those notes describe it.
 
+**No computer's own name in these pages.** Text and one new test; the program is unchanged.
+
+- The notes here used to call the computer that builds the releases by its own name. They now say
+  "the workstation" (the suite's rule of 2027-01-01, DECISIONS D67). A new test fails on a pasted
+  terminal prompt, home folder or network name, so one can't come in unnoticed.
+
 ## 0.1.3 (2027-01-01), Phosphor Docs
 
 **The program has a new name: Phosphor Docs.** "Doc-Docs" confused people. Nothing else about it
@@ -72,7 +78,7 @@ What that found is fixed here. docs/TESTING.md has the detail, and what was not 
   headings use one family of type, in sizes that step down evenly.
 - American spelling throughout: Center, Color.
 
-**Found by the first build on Petra (2026-12-31)**
+**Found by the first build on the workstation (2026-12-31)**
 
 - The tests ended without a report on a fast machine. Closing a document could run at the same moment as
   an answer to one of its dialogs. Closing now waits for the answer (D62). A test run that ends badly now

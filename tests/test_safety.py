@@ -427,7 +427,7 @@ def test_a_file_changed_by_another_program_isnt_overwritten_unasked(app, win, tm
 
 
 def test_a_save_that_fails_says_why(app, win, tmp_path):
-    """Run as an ordinary account, as on Petra: root may write anywhere, so as root only the first half
+    """Run as an ordinary account, as a release build is: root may write anywhere, so as root only the first half
     says anything. (Until 2026-12-31 this was only ever run as root, and its first line was wrong.)"""
     win.doc.type_text("Keep me")
     # A folder that has gone is made again by the engine, and the work is saved: nothing to complain of.
@@ -707,7 +707,7 @@ def test_new_documents_have_one_family_of_type(app, win, tmp_path):
 
 
 def test_a_document_is_not_closed_under_an_answer_still_in_the_engine(app):
-    """The 0.1.2 build stopped on Petra here: a dialog's answer was still inside the engine, on its
+    """The 0.1.2 release build stopped here: a dialog's answer was still inside the engine, on its
     own thread, when the document was closed. A slow machine never showed it. This makes the
     answer slow on purpose, so the order is the same everywhere."""
     import threading

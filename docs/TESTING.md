@@ -70,10 +70,10 @@ things SELinux stops in libraries.
 - 81 tests pass on Rocky 10.3. New: the font list, and font and size right after opening.
 - **Under GNOME's own window manager** (Mutter 49.4, headless) with injected mouse clicks: the
   right-click menu opened 8 times out of 8 and stayed open.
-- On Petra, a real Rocky 10 desktop: 0.1.0 built there and its 79 tests passed. Dennis reports SELinux
+- On Dennis's workstation, a real Rocky 10 desktop: 0.1.0 built there and its 79 tests passed. Dennis reports SELinux
   stayed enforcing with no errors.
 
-On 2026-12-18 the 19 tests of 0.0.1 passed on Petra, a real Rocky 10 workstation.
+On 2026-12-18 the 19 tests of 0.0.1 passed on Dennis's workstation, a real Rocky 10 desktop.
 
 ## 0.1.2, the bug pass, tested 2026-12-30
 
@@ -115,15 +115,15 @@ that self-test fails, so it does catch the fault.
   File > New's way of starting another window worked (1.2 s).
 - Clean Fedora 45: installs, self-test passes.
 
-**The first build on Petra, 2026-12-31 (Dennis ran it).** Commit d7a3e4c stopped in the tests after 35
+**The first build on the workstation, 2026-12-31 (Dennis ran it).** Commit d7a3e4c stopped in the tests after 35
 dots with exit code 1 and no report. The 36th test is `test_dialogs_still_open_after_other_documents`.
 Not reproduced in the cloud workspace: not with the wait for dialog answers removed (50 tests passed),
 and not in a Rocky 10 container with a real ibus input-method service (12 passed). The fix in D62 closes
 a real gap, forced into the open by a new test that makes the dialog answer slow on purpose; whether it
-is what stopped Petra is only known once Petra builds again. Dennis reports from Petra that 0.1.1 runs
+is what stopped the build there is only known once the workstation builds again. Dennis reports from it that 0.1.1 runs
 with SELinux enforcing under GNOME, and that the repository shows updates there.
 
-**The second build on Petra, 2026-12-31 evening (Dennis ran it), commit 47a1bcc.** All 152 tests ran to
+**The second build on the workstation, 2026-12-31 evening (Dennis ran it), commit 47a1bcc.** All 152 tests ran to
 the end in seven minutes: the stop of the first build did not come back. That fits D62 and does not
 prove it. 151 passed. One failed, and the fault was in the test, not in Phosphor Docs:
 `test_a_save_that_fails_says_why` expected a save into a folder that has gone to fail, but the engine
@@ -164,11 +164,11 @@ see its section below.
 
 ## 0.1.3, the new name, tested 2027-01-01
 
-**The third build of 0.1.2 on Petra (Dennis ran it, 2026-12-31, commit d08a58a).** All 152 tests
+**The third build of 0.1.2 on the workstation (Dennis ran it, 2026-12-31, commit d08a58a).** All 152 tests
 passed, as an ordinary account on a real Rocky 10 workstation for the first time. The AppImage and
 the RPM passed their self-tests, the store audit passed with one note, and the draft release was
 made. Dennis published it on 2027-01-01, under the old name (DECISIONS D65). Before that, Claude
-checked the package Petra had built: its
+checked the package the workstation had built: its
 checksum is the one in the build log, every Python file in it is the file at the tag, and on a clean
 Rocky 10 it installed over 0.1.1 from the public repository, passed its self-test as an ordinary
 account and kept a chart with 0.1.1's old profile in place.
@@ -190,7 +190,7 @@ tried it.**
   its chart although the profile still came from 0.1.1, and removing the package leaves nothing.
 - **The changeover through a real PackageKit** (PackageKit 1.2.8 on Rocky 10.3, in a container, with
   a test copy of the Phosphor repository made by the repository tool's own code and signed with a
-  throwaway key). `phosphor-doc-doc` 0.1.2, Petra's build, was installed from that repository and
+  throwaway key). `phosphor-doc-doc` 0.1.2, the workstation's build, was installed from that repository and
   used by an ordinary account. Then 0.1.3 was added.
   - PackageKit, asked by the ordinary account: `Available phosphor-docs-0.1.3-1.el10.x86_64 (phosphor)`.
   - The update replaced the old package. Settings and the list of recent files were read by 0.1.3.
@@ -209,14 +209,14 @@ tried it.**
   (phosphor-packages, DECISIONS P27). With the change the old name leaves the index, the store and
   `@phosphor`. Seen with the tool's own code on both versions of it.
 
-**The rename itself, on Petra and on GitHub, 2027-01-01 (Dennis ran `rename.sh`).**
+**The rename itself, on the workstation and on GitHub, 2027-01-01 (Dennis ran `rename.sh`).**
 
 - 0.1.2 was published at 14:29 and went into the Phosphor repository under the old name. Two minutes
   later the repository on GitHub got its new name and the first text of 0.1.3 was pushed.
 - GitHub's side, seen from outside afterwards: the old clone address and the old address of GitHub's
   API both answer with the renamed repository, and the store picture opens at its new address (the
-  audit on Petra had no complaint about it).
-- The release script on Petra, with the new name, built 0.1.3 from that first text: 153 tests passed
+  audit on the workstation had no complaint about it).
+- The release script on the workstation, with the new name, built 0.1.3 from that first text: 153 tests passed
   as an ordinary account, the AppImage's and the RPM's self-tests passed three times, and the store
   audit had its one known note. **That build is the published 0.1.3:** Dennis published it at 15:11.
   Its changelog, its store text and the package's own changelog say 0.1.2 never went out. That is
@@ -240,9 +240,24 @@ tried it.**
 at: every file as it will be on main, the commit's text, and the two new pictures with their
 metadata. Looked for: names of family and friends, private addresses and host names, home folder
 paths, personal e-mail, keys and tokens. Found in the files and the commit: nothing. Found in the
-package that Petra built on 2026-12-31, and in other published packages of the suite: each names the
+package that the workstation built on 2026-12-31, and in other published packages of the suite: each names the
 computer that built it. Changed here: the spec sets that name to `localhost` (D66). Still open, and
 not this repository's to fix: the packages already published.
+
+**The same check again on 2027-01-02, by the stricter rule that came the evening before** (no
+computer's own name at all, DECISIONS D67). The check above had looked for the workstation's name
+with its network ending and for addresses, and passed over the plain name, which these pages had
+used as a nickname since December. Found: 29 lines in six files (this file, DECISIONS, CHANGELOG,
+two tests and one comment in the engine code). Changed: all 29, and `tests/test_no_local_names.py`
+added, which passes here (13 checks). Looked at and clean: prompts, home folders, home and tailnet
+addresses in every file; who signed each of the 26 commits and 3 tags. Not changed: six older
+commit messages and the published packages' own copies (D67). Pictures: none was added or changed.
+The five in `docs/img` were looked at again: windows of the program made in the cloud workspace,
+with made-up documents and a made-up printer's name, and no metadata in the files.
+Tests after the change, in the cloud workspace on Rocky 10.3: the whole suite as an ordinary account,
+164 passed and 2 skipped. The two skipped are the new checks that read git, which refuses a checkout
+that belongs to another account there; run as the checkout's owner they pass, with the other 11 of
+the new file. The release build runs them as the owner. No package was built from this change.
 
 **Not tested for 0.1.3**
 
@@ -265,7 +280,7 @@ the engine does send those dialogs as data (DECISIONS D29).
 
 ## Not tested yet
 
-- **SELinux enforcing.** Containers do not enforce it. First check on Petra: after using Phosphor Docs,
+- **SELinux enforcing.** Containers do not enforce it. First check on the workstation: after using Phosphor Docs,
   `sudo ausearch -m avc -ts recent` should show nothing about it.
 - A real GNOME session, a real keyboard and mouse. A real screen with scaling.
 - RHEL 10 itself (Rocky is its rebuild), AlmaLinux, KDE, Debian, Arch.

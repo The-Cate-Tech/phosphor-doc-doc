@@ -267,7 +267,7 @@ class Document:
     # Answers to dialogs travel on a thread of their own (ui/dialogs.py, DECISIONS D56). The
     # document must not be closed under such a call: the engine would be handed memory that is
     # gone, and the program ends without a word. On a fast machine with many processors the two
-    # really do run at the same moment; that stopped the 0.1.2 build on Petra (D62).
+    # really do run at the same moment; that stopped the 0.1.2 build on the workstation (D62).
     _calls = 0
     _calls_lock = threading.Lock()
     PATIENCE = 10.0         # seconds close() waits for an answer still inside the engine

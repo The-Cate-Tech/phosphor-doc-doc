@@ -179,10 +179,10 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   Flathub still holds when its turn comes.
 - **D35. Testing covers Rocky 10 and Fedora only, for now** (Dennis, 2026-12-22). Why: effort goes
   to the systems that matter most first. Debian, Arch and KDE are not claimed to work.
-- **D36. One exception to D21: 0.0.3 was built in Claude's workspace, not on Petra, and
-  published from Petra** (Dennis, 2026-12-22, "this once"). It was built in clean Rocky 10 containers, the RPM with
+- **D36. One exception to D21: 0.0.3 was built in Claude's workspace, not on the workstation, and
+  published from the workstation** (Dennis, 2026-12-22, "this once"). It was built in clean Rocky 10 containers, the RPM with
   the network off. Why it is written down: anyone checking a release should know where it was made.
-  The rule is unchanged; the next release comes from Petra.
+  The rule is unchanged; the next release comes from the workstation.
 
 ## 0.1.0 (2026-12-22)
 
@@ -211,7 +211,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D43. 0.0.3 is not published.** Its packages carried a licence overview copied from Phosphor Burn:
   the script that writes it held two versions and used the wrong one. The self-test now checks this,
   and 0.1.0 takes its place. The exception in D36 was for 0.0.3 only, so 0.1.0 is built and published
-  from Petra as usual.
+  from the workstation as usual.
 - **D44. Phosphor Docs names its document before every engine call.** The engine keeps one current view for
   the whole program and opens dialogs only for that one; closing any other document cleared it, and
   dialogs silently stopped. Found by the packages' self-test, not by the test suite, which now covers it.
@@ -228,10 +228,10 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   nothing. The README says to remove it first.
 - **D47. Phosphor Docs clears `NO_PROXY` for itself before the engine starts.** The engine is kept offline by a
   proxy that isn't there (`_SAFE` in `engine/lok.py`), and a `NO_PROXY` list, common on work computers, lets it go
-  around that for the addresses listed. Found 2026-12-23 because the test machine has such a list and Petra
+  around that for the addresses listed. Found 2026-12-23 because the test machine has such a list and the workstation
   doesn't; the tests now always set one. A browser opened from Phosphor Docs may not see the list either.
 - **D48. Tests wait for what the engine reports, not for a fixed time.** The word count arrives about 0.8 s
-  after typing. A test that allowed exactly 0.8 s stopped the 0.1.1 build on Petra.
+  after typing. A test that allowed exactly 0.8 s stopped the 0.1.1 build on the workstation.
 
 ## 0.1.2 (2026-12-30), the bug pass
 
@@ -295,14 +295,14 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D61. American spelling in the window** (Center, Color). The suite is written for a US audience first.
   Claude chose this during the bug pass; it is one search to change back.
 - **D62. A document is not closed while an answer to one of its dialogs is still inside the engine.**
-  The first build of 0.1.2 on Petra stopped in the tests after 35 of 151, with no report: the engine had
+  The first build of 0.1.2 on the workstation stopped in the tests after 35 of 151, with no report: the engine had
   ended the process. The same commit passed all 151 three times in the cloud workspace, which has two
-  processors; Petra has twenty-four threads. D56 put dialog answers on a thread of their own, and
+  processors; the workstation has twenty-four threads. D56 put dialog answers on a thread of their own, and
   nothing stopped the window from closing the document under such an answer. `Document.close` now
   waits for answers in flight (ten seconds at most, then it leaves the document to the engine instead
   of freeing it), and an answer for a closed document is dropped. **This cause is the likeliest one, not
-  a proven one:** the fault could not be reproduced off Petra, not by removing the wait and not with a
-  real input-method service running. The second build on Petra, with this change, ran all
+  a proven one:** the fault could not be reproduced off the workstation, not by removing the wait and not with a
+  real input-method service running. The second build on the workstation, with this change, ran all
   152 tests to the end. So the test run now writes down which test is running and keeps
   the engine's own messages (`scripts/run-tests.sh`), and prints both when a run ends badly.
 - **D63. The update check and the listing follow the suite's software-manager rules,** which are public
@@ -310,7 +310,7 @@ point at it. If you change one, say why here; do not delete the old reasoning.
   desktops were really tried.
 - **D64. The tests are run as an ordinary account before a release, not only as root.** Root may write
   anywhere, so tests about refused saves say nothing as root. One such test was wrong from the day it
-  was written and only Petra, where Dennis is an ordinary user, showed it (2026-12-31).
+  was written and only the workstation, where Dennis is an ordinary user, showed it (2026-12-31).
 
 ## 0.1.3 (2027-01-01), the name
 
@@ -351,3 +351,23 @@ point at it. If you change one, say why here; do not delete the old reasoning.
 - **D66. The package doesn't say which computer built it.** rpm writes the build computer's network name
   into every package. The spec now sets it to `localhost`. Found on 2026-12-31's build, which carried
   the workstation's name on the home network.
+
+## 2027-01-02, no computer's own name
+
+- **D67. Nothing here names one of the maintainer's computers or accounts** (the suite's rule of
+  2027-01-01; the public text is SECURITY-AUDITS.md in phosphor-suite). Not a host name, with or
+  without a network's ending; not an account's prompt or home folder; not a home or tailnet address:
+  not in a file, a test, a picture or a commit's text.
+  - **What was here:** these pages had called the computer that builds the releases by its own name
+    since December, as a nickname, on 29 lines of six files. They now say "the workstation". No
+    address, prompt or home folder was found, and every commit and tag is signed with GitHub's
+    no-reply address.
+  - **What keeps it out:** `tests/test_no_local_names.py`, the same test as Phosphor Local AI's. It
+    can't know the real names and must not, so it holds every file to a short list of made-up ones
+    and fails on any other prompt, home folder, tailnet name or address. It can't see a plain
+    nickname, a picture or a commit message: anything taken from a terminal, a log or a screenshot
+    is given made-up names before it reaches a file. And D66 keeps the name out of the package.
+  - **What stays as it was:** six earlier commit messages, and the copies of these pages inside the
+    packages of 0.1.1 to 0.1.3, still carry the name. Published history and published releases
+    aren't changed; whether that history is rewritten is Dennis's decision, as it was for the other
+    repositories.

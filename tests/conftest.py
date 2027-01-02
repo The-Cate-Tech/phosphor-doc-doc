@@ -21,7 +21,7 @@ os.environ["NO_PROXY"] = os.environ["no_proxy"] = "localhost,127.0.0.1"
 
 
 # When the engine gives up it ends the whole process at once, and pytest's report with it: the
-# 0.1.2 build stopped on Petra after 35 dots and nothing else. So the test being run is written
+# 0.1.2 release build stopped after 35 dots and nothing else. So the test being run is written
 # to a file as it starts; scripts/run-tests.sh prints it when the run ends badly.
 _NOW = os.environ.get("PDD_TEST_NOW")
 
